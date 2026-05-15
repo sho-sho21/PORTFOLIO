@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shaurya Thakur — Creative Director</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf9f6;
+      --bg2: #f2f0eb;
+      --bg3: #e8e5de;
+      --text: #1a1916;
+      --text2: #5a5750;
+      --text3: #8a8780;
+      --border: rgba(30,28,24,0.13);
+      --border2: rgba(30,28,24,0.22);
+      --gold: #c9a84c;
+      --red: #8b1a1a;
+      --info-bg: #eef4fb;
+      --info-text: #1a4a7a;
+      --warn-bg: #fdf3dc;
+      --warn-text: #7a4d0a;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --glass-bg: rgba(250, 249, 246, 0.82);
+      --glass-border: rgba(30,28,24,0.13);
+      /* Cinematic extras */
+      --vf-color: rgba(30,28,24,0.22);   /* viewfinder brackets */
+      --leak-gold: rgba(201,168,76,0.045);
+      --leak-red:  rgba(139,26,26,0.035);
+      --meta-opacity: 0.55;
+    }
+
+    /* ─── Dark Mode ─── */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141310;
+        --bg2: #1d1b18;
+        --bg3: #272420;
+        --text: #f0ede6;
+        --text2: #a09d96;
+        --text3: #6a6760;
+        --border: rgba(240,237,230,0.10);
+        --border2: rgba(240,237,230,0.20);
+        --info-bg: #0d2240;
+        --info-text: #7ab4ee;
+        --warn-bg: #2d1f06;
+        --warn-text: #e8b060;
+        --glass-bg: rgba(20, 19, 16, 0.55);
+        --glass-border: rgba(201, 168, 76, 0.13);
+        --vf-color: rgba(240,237,230,0.20);
+        --leak-gold: rgba(201,168,76,0.06);
+        --leak-red:  rgba(160,50,40,0.05);
+        --meta-opacity: 0.45;
+      }
+
+      .hero,
+      .about-card,
+      .society-card,
+      .contact-card,
+      .film-card {
+        background: var(--glass-bg) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-color: var(--glass-border) !important;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+        background-size: 256px 256px;
+      }
+    }
+
+    /* ─── Base ─── */
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══════════════════════════════════════════════
+       1. VIEWFINDER CROP MARKS
+    ══════════════════════════════════════════════ */
+    .vf-corner {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0.45;
+    }
+    .vf-corner::before,
+    .vf-corner::after {
+      content: '';
+      position: absolute;
+      background: var(--vf-color);
+    }
+    /* Horizontal bar */
+    .vf-corner::before { height: 1px; width: 100%; top: 0; left: 0; }
+    /* Vertical bar */
+    .vf-corner::after  { width: 1px;  height: 100%; top: 0; left: 0; }
+
+    /* Top-left */
+    .vf-tl { top: 18px;  left: 18px; }
+    /* Top-right: flip horizontal */
+    .vf-tr { top: 18px;  right: 18px; transform: scaleX(-1); }
+    /* Bottom-left: flip vertical */
+    .vf-bl { bottom: 18px; left: 18px;  transform: scaleY(-1); }
+    /* Bottom-right: flip both */
+    .vf-br { bottom: 18px; right: 18px; transform: scale(-1,-1); }
+
+    /* ══════════════════════════════════════════════
+       2. ATMOSPHERIC LIGHT LEAKS
+    ══════════════════════════════════════════════ */
+    .light-leak {
+      position: fixed;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(90px);
+    }
+    /* Top-right gold leak */
+    .leak-tr {
+      width: 520px;
+      height: 520px;
+      top: -180px;
+      right: -180px;
+      background: radial-gradient(ellipse at center, var(--leak-gold) 0%, transparent 68%);
+    }
+    /* Bottom-left red-cinematic leak */
+    .leak-bl {
+      width: 480px;
+      height: 480px;
+      bottom: -160px;
+      left: -160px;
+      background: radial-gradient(ellipse at center, var(--leak-red) 0%, transparent 68%);
+    }
+
+    /* ══════════════════════════════════════════════
+       3. FIXED SIDEBAR METADATA
+    ══════════════════════════════════════════════ */
+    .sidebar-meta {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .sidebar-meta.left  { left: 20px;  }
+    .sidebar-meta.right { right: 20px; }
+
+    .sidebar-meta span {
+      font-family: 'DM Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase;
+      opacity: var(--meta-opacity);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+
+    /* REC dot pulse */
+    .rec-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #c0392b;
+      margin-bottom: 3px;
+      animation: recPulse 1.8s ease-in-out infinite;
+      vertical-align: middle;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.15; }
+    }
+
+    /* Hide sidebars on screens where content is too close */
+    @media (max-width: 1060px) {
+      .sidebar-meta { display: none; }
+    }
+
+    /* ══════════════════════════════════════════════
+       4. LENS APERTURE SVG ILLUSTRATION
+    ══════════════════════════════════════════════ */
+    .lens-bg {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+      right: -120px;
+      top: 50%;
+      transform: translateY(-50%) rotate(12deg);
+      width: 420px;
+      height: 420px;
+      overflow: visible;
+    }
+
+    /* Society section wrapper for lens positioning */
+    .society-section-wrap {
+      position: relative;
+      overflow: visible;
+    }
+
+    /* ─── Page Load Animations ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero          { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.05s; }
+    .about-card    { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.15s; }
+    .role-grid     { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.25s; }
+    .section-label { animation: fadeSlideUp 0.5s  cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.08s; }
+
+    .films-grid { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+    .films-grid:nth-of-type(1) { animation-delay: 0.30s; }
+    .films-grid:nth-of-type(2) { animation-delay: 0.40s; }
+
+    .society-card  { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.48s; }
+    .stats-row     { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.54s; }
+    .contact-card  { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.60s; }
+    .footer        { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 0.68s; }
+
+    /* ─── Hero ─── */
+    .hero {
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-lg);
+      padding: 2.75rem 2.25rem 2.25rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      transition: border-color 0.35s ease;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--red) 50%, var(--gold) 100%);
+    }
+
+    /* ─── Animated Film Strip ─── */
+    .film-strip-wrapper {
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+    }
+
+    @keyframes filmScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .film-strip {
+      display: flex;
+      gap: 5px;
+      width: max-content;
+      animation: filmScroll 6s linear infinite;
+    }
+
+    .film-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: -1.5px;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      color: var(--text2);
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .gov-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .hero-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text2);
+      transition: color 0.3s ease;
+    }
+
+    .meta-item svg {
+      width: 15px; height: 15px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .meta-item a {
+      color: var(--info-text);
+      text-decoration: none;
+      transition: opacity 0.25s ease;
+    }
+    .meta-item a:hover { text-decoration: underline; opacity: 0.8; }
+
+    /* ─── Section Label ─── */
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--border);
+    }
+
+    /* ─── About ─── */
+    .about-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.6rem;
+      margin-bottom: 1.75rem;
+      background: var(--bg);
+      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .about-text { font-size: 15px; line-height: 1.8; color: var(--text2); }
+    .about-text strong { color: var(--text); font-weight: 500; }
+
+    /* ─── Skills ─── */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 1.75rem;
+    }
+
+    .role-pill {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .role-pill:hover {
+      border-color: var(--gold);
+      color: var(--text);
+      transform: translateY(-2px);
+    }
+
+    .role-pill svg {
+      width: 16px; height: 16px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ─── Film Cards ─── */
+    .films-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (max-width: 500px) { .films-grid { grid-template-columns: 1fr; } }
+
+    .film-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      background: var(--bg);
+      transition:
+        transform   0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        border-color 0.35s ease,
+        box-shadow  0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .film-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 0.5px var(--gold);
+    }
+
+    .film-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--bg2);
+      overflow: hidden;
+    }
+
+    .film-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1);
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .film-card:hover .film-thumb img { transform: scale(1.05); }
+
+    .film-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(0,0,0,0.72);
+      color: #f5f0e8;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 3px;
+    }
+
+    .play-btn {
+      position: absolute; bottom: 8px; right: 8px;
+      width: 28px; height: 28px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+    }
+
+    .film-card:hover .play-btn {
+      transform: scale(1.15);
+      background: rgba(255,255,255,1);
+    }
+
+    .play-btn svg { width: 12px; height: 12px; fill: #0e0d0b; margin-left: 2px; }
+    .film-info { padding: 12px 14px; }
+
+    .film-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 400;
+      margin-bottom: 4px;
+      line-height: 1.3;
+      transition: color 0.3s ease;
+    }
+
+    .film-card:hover .film-title { color: var(--gold); }
+
+    .film-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+    .film-tag {
+      display: inline-block;
+      margin-top: 7px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text3);
+      border: 0.5px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .film-card:hover .film-tag {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ─── Society ─── */
+    .society-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.6rem;
+      margin-bottom: 1.75rem;
+      background: var(--bg);
+      transition: border-color 0.35s ease, background 0.35s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .society-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 1rem; }
+
+    .society-logo {
+      width: 44px; height: 44px;
+      border-radius: var(--radius);
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.3s ease;
+    }
+
+    .society-logo svg {
+      width: 22px; height: 22px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .society-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 500; margin-bottom: 2px; }
+    .society-sub { font-size: 12px; color: var(--text2); }
+
+    .society-role {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 6px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius);
+    }
+
+    .society-role svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .society-body { font-size: 13.5px; color: var(--text2); line-height: 1.75; }
+    .society-body strong { color: var(--text); font-weight: 500; }
+    .society-links { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    .soc-link {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px;
+      color: var(--info-text);
+      text-decoration: none;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px 12px;
+      background: var(--bg);
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .soc-link:hover {
+      background: var(--bg2);
+      border-color: var(--border2);
+      transform: translateY(-1px);
+    }
+
+    .soc-link svg {
+      width: 14px; height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ─── Stats ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      border: 0.5px solid transparent;
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+    }
+
+    .stat-box:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 4px;
+      transition: color 0.3s ease;
+    }
+
+    .stat-box:hover .stat-num { color: var(--gold); }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--text2);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ─── Contact ─── */
+    .contact-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.6rem;
+      background: var(--bg);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .contact-head {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .contact-rows { display: flex; flex-direction: column; gap: 10px; }
+
+    .contact-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px;
+      color: var(--text2);
+      transition: color 0.3s ease;
+    }
+
+    .contact-row svg {
+      width: 16px; height: 16px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .contact-row a { color: var(--info-text); text-decoration: none; transition: opacity 0.25s ease; }
+    .contact-row a:hover { text-decoration: underline; opacity: 0.8; }
+
+    /* ─── Experience Cards ─── */
+    .exp-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    .exp-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      transition:
+        border-color 0.35s ease,
+        background   0.35s ease,
+        box-shadow   0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform    0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+    .exp-card:nth-child(1) { animation-delay: 0.35s; }
+    .exp-card:nth-child(2) { animation-delay: 0.45s; }
+
+    .exp-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.10);
+    }
+
+    /* Cinematic left-edge accent bar */
+    .exp-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 14px; bottom: 14px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--gold), var(--red));
+      opacity: 0.6;
+      transition: opacity 0.3s ease;
+    }
+    .exp-card:hover::before { opacity: 1; }
+
+    .exp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exp-org {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .exp-role-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .exp-role {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 1.8px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .exp-period {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: var(--text3);
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 2px 8px;
+      border: 0.5px solid var(--border);
+      border-radius: 4px;
+      transition: border-color 0.3s ease;
+    }
+    .exp-card:hover .exp-period { border-color: var(--border2); }
+
+    .exp-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .exp-bullets li {
+      font-size: 13.5px;
+      color: var(--text2);
+      line-height: 1.65;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .exp-bullets li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 15px;
+      line-height: 1.4;
+      opacity: 0.75;
+    }
+
+    .exp-bullets strong { color: var(--text); font-weight: 500; }
+
+    .exp-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exp-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text3);
+      border: 0.5px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+    .exp-card:hover .exp-tag {
+      border-color: var(--border2);
+      color: var(--text2);
+    }
+
+    /* AI / highlighted pill */
+    .role-pill.pill-ai {
+      border-color: var(--gold);
+      color: var(--text);
+      background: var(--warn-bg);
+      position: relative;
+    }
+    .role-pill.pill-ai svg { stroke: var(--gold); }
+
+    /* Dark-mode glassmorphism for exp cards */
+    @media (prefers-color-scheme: dark) {
+      .exp-card {
+        background: var(--glass-bg) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-color: var(--glass-border) !important;
+      }
+      .exp-card:hover { border-color: var(--gold) !important; }
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ 1. VIEWFINDER CROP MARKS ══ -->
+  <div class="vf-corner vf-tl" aria-hidden="true"></div>
+  <div class="vf-corner vf-tr" aria-hidden="true"></div>
+  <div class="vf-corner vf-bl" aria-hidden="true"></div>
+  <div class="vf-corner vf-br" aria-hidden="true"></div>
+
+  <!-- ══ 2. ATMOSPHERIC LIGHT LEAKS ══ -->
+  <div class="light-leak leak-tr" aria-hidden="true"></div>
+  <div class="light-leak leak-bl" aria-hidden="true"></div>
+
+  <!-- ══ 3. SIDEBAR METADATA — LEFT ══ -->
+  <aside class="sidebar-meta left" aria-hidden="true">
+    <span><span class="rec-dot"></span> REC</span>
+    <span id="timecode">00:00:00:00</span>
+    <span>ISO 400</span>
+  </aside>
+
+  <!-- ══ 3. SIDEBAR METADATA — RIGHT ══ -->
+  <aside class="sidebar-meta right" aria-hidden="true">
+    <span>4K RAW</span>
+    <span>23.976 FPS</span>
+    <span>SHUTTER 180°</span>
+  </aside>
+
+  <div class="page">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="film-strip-wrapper">
+        <div class="film-strip">
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <!-- Duplicate set for seamless loop -->
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+        </div>
+      </div>
+      <div class="hero-name">Shaurya Thakur</div>
+      <div class="hero-title">Creative Director &nbsp;·&nbsp; Film Director &nbsp;·&nbsp; IIT Kharagpur</div>
+      <div class="gov-badge">
+        <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M2 20h20M5 20V10l7-7 7 7v10"/></svg>
+        Governor, TFPS — 2024–25
+      </div>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24"><path d="M15 10l-4 4l6 6l4-16l-18 7l4 2l2 6l3-4"/></svg>
+          TFPS, IIT Kharagpur
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <a href="mailto:21shauryathakur@gmail.com">21shauryathakur@gmail.com</a>
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.9-.9a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+          <a href="tel:+918219027417">+91 82190 27417</a>
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+          <a href="https://www.instagram.com/tfps.iitkgp/" target="_blank">@tfps.iitkgp</a>
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="var(--bg)"/></svg>
+          <a href="https://www.youtube.com/@TFPSIITKgp" target="_blank">TFPS IITKgp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="section-label">About</div>
+    <div class="about-card">
+      <p class="about-text">
+        A storyteller, creative leader, and director from <strong>IIT Kharagpur</strong>, and the <strong>Head &amp; Governor of TFPS (2024–25)</strong> — IIT Kharagpur's official filmmaking &amp; photography society with <strong>100+ active members</strong>. I led the society's full creative and operational direction: managing a <strong>₹2 Lakh+ annual budget</strong>, helming competition films for the Inter-IIT circuit, directing passion projects, and overseeing a team of student filmmakers. I also scaled TFPS's Instagram presence to <strong>5,700+ followers</strong> through strategic content direction.
+      </p>
+    </div>
+
+    <!-- Skills -->
+    <div class="section-label">Skills</div>
+    <div class="role-grid">
+      <!-- AI pill — highlighted -->
+      <div class="role-pill pill-ai">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l1.5 3.5L17 7l-3.5 1.5L12 12l-1.5-3.5L7 7l3.5-1.5L12 2z"/>
+          <path d="M5 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/>
+          <path d="M18 14l.75 1.5 1.5.75-1.5.75L18 18.5l-.75-1.5-1.5-.75 1.5-.75L18 14z"/>
+        </svg>
+        AI-Driven Workflows
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Creative Leadership
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Team Management
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        Budgeting &amp; Logistics
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/></svg>
+        Direction
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Screenwriting
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Cinematography
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v5a2 2 0 0 1-2 2H9m-3 0v-1"/><path d="M15 3H9l-3 3 3 3h6l3-3z"/></svg>
+        Editing
+      </div>
+      <div class="role-pill">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+        Social Media
+      </div>
+    </div>
+
+    <!-- Professional Experience -->
+    <div class="section-label">Professional Experience</div>
+    <div class="exp-stack">
+
+      <!-- Laxmi Eent Udyog -->
+      <div class="exp-card">
+        <div class="exp-head">
+          <div>
+            <div class="exp-org">Laxmi Eent Udyog</div>
+            <div class="exp-role-line">
+              <span class="exp-role">Operations Intern</span>
+            </div>
+          </div>
+          <span class="exp-period">Summer 2024</span>
+        </div>
+        <ul class="exp-bullets">
+          <li>Directed daily operations for a <strong>70–80 person workforce</strong> on the production floor, coordinating shift schedules, task allocation, and throughput targets.</li>
+          <li>Managed end-to-end logistics for <strong>15,000+ brick units per day</strong> — from raw material intake to dispatch — optimising turnaround and minimising downtime.</li>
+          <li>Led a <strong>full digitisation initiative</strong>: replaced legacy paper-based record systems with structured Excel workflows, cutting reconciliation time significantly and improving data auditability.</li>
+          <li>Identified process bottlenecks through on-ground observation and implemented corrective SOPs in coordination with senior management.</li>
+        </ul>
+        <div class="exp-tags">
+          <span class="exp-tag">Operations</span>
+          <span class="exp-tag">Workforce Management</span>
+          <span class="exp-tag">Process Digitisation</span>
+          <span class="exp-tag">Excel</span>
+          <span class="exp-tag">Logistics</span>
+        </div>
+      </div>
+
+      <!-- Toto Infotainment -->
+      <div class="exp-card">
+        <div class="exp-head">
+          <div>
+            <div class="exp-org">
+              Toto Infotainment App
+              <a href="https://hometotoinfotainment.netlify.app/" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--info-text);text-decoration:none;border:0.5px solid var(--border);padding:2px 8px;border-radius:4px;vertical-align:middle;transition:border-color 0.3s ease,color 0.3s ease;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--info-text)'">
+                <svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Live App
+              </a>
+            </div>
+            <div class="exp-role-line">
+              <span class="exp-role">Content &amp; Data Intern</span>
+            </div>
+          </div>
+          <span class="exp-period">2023</span>
+        </div>
+        <ul class="exp-bullets">
+          <li>Coordinated a cross-functional content team, aligning editorial, data, and design stakeholders around delivery timelines and output standards.</li>
+          <li>Led <strong>large-scale data procurement</strong> efforts — sourcing, vetting, and structuring content datasets from multiple channels for platform ingestion.</li>
+          <li>Executed comprehensive <strong>data cleaning pipelines</strong>: standardising formats, resolving inconsistencies, and ensuring quality control across high-volume content records.</li>
+          <li>Contributed to strategic decisions on content categorisation and metadata frameworks, improving discoverability across the platform.</li>
+        </ul>
+        <div class="exp-tags">
+          <span class="exp-tag">Team Coordination</span>
+          <span class="exp-tag">Data Procurement</span>
+          <span class="exp-tag">Data Cleaning</span>
+          <span class="exp-tag">Content Strategy</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Inter IIT Films -->
+    <div class="section-label">Inter IIT Films</div>
+    <div class="films-grid">
+      <a class="film-card" href="https://youtu.be/oq31X5R87Ys" target="_blank">
+        <div class="film-thumb">
+          <img src="https://img.youtube.com/vi/oq31X5R87Ys/hqdefault.jpg" alt="Afsanay" loading="lazy" />
+          <span class="film-badge">Inter IIT</span>
+          <div class="play-btn">
+            <svg viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11"/></svg>
+          </div>
+        </div>
+        <div class="film-info">
+          <div class="film-title">Afsanay</div>
+          <div class="film-desc">Inter-IIT short film competition entry directed at TFPS IIT Kharagpur.</div>
+          <span class="film-tag">Competition</span>
+        </div>
+      </a>
+      <a class="film-card" href="https://youtu.be/V3cechi6Ovk" target="_blank">
+        <div class="film-thumb">
+          <img src="https://img.youtube.com/vi/V3cechi6Ovk/hqdefault.jpg" alt="Before I Forget" loading="lazy" />
+          <span class="film-badge">Inter IIT</span>
+          <div class="play-btn">
+            <svg viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11"/></svg>
+          </div>
+        </div>
+        <div class="film-info">
+          <div class="film-title">Before I Forget</div>
+          <div class="film-desc">Inter-IIT competition entry exploring memory, time, and the act of letting go.</div>
+          <span class="film-tag">Competition</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Passion Projects -->
+    <div class="section-label">Passion Projects</div>
+    <div class="films-grid">
+      <a class="film-card" href="https://youtu.be/0iGqS7aUc6I" target="_blank">
+        <div class="film-thumb">
+          <img src="https://img.youtube.com/vi/0iGqS7aUc6I/hqdefault.jpg" alt="Chiaroscuro: A Visual Study" loading="lazy" />
+          <span class="film-badge">Short Film</span>
+          <div class="play-btn">
+            <svg viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11"/></svg>
+          </div>
+        </div>
+        <div class="film-info">
+          <div class="film-title">Chiaroscuro: A Visual Study</div>
+          <div class="film-desc">A meditation on light and shadow — shot on location with a single source, sculpting mood through contrast.</div>
+          <span class="film-tag">Independent</span>
+        </div>
+      </a>
+      <a class="film-card" href="https://youtu.be/H4qab4yFVN4" target="_blank">
+        <div class="film-thumb">
+          <img src="https://img.youtube.com/vi/H4qab4yFVN4/hqdefault.jpg" alt="Echoes of Neo-Noir" loading="lazy" />
+          <span class="film-badge">Short Film</span>
+          <div class="play-btn">
+            <svg viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11"/></svg>
+          </div>
+        </div>
+        <div class="film-info">
+          <div class="film-title">Echoes of Neo-Noir</div>
+          <div class="film-desc">A rain-soaked descent into moral ambiguity — exploring atmosphere, dread, and the grammar of noir cinematography.</div>
+          <span class="film-tag">Independent</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Society — wrapped for lens illustration positioning -->
+    <div class="society-section-wrap">
+
+      <!-- ══ 4. LENS APERTURE BACKGROUND ILLUSTRATION ══ -->
+      <svg class="lens-bg" aria-hidden="true" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <!-- Outer ring -->
+        <circle cx="210" cy="210" r="200" stroke="currentColor" stroke-width="1.5" opacity="0.9"/>
+        <circle cx="210" cy="210" r="185" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.5"/>
+        <!-- Lens aperture blades — 8 blades -->
+        <g opacity="0.85">
+          <path d="M210 210 L210 50 A160 160 0 0 1 330 130 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L330 130 A160 160 0 0 1 370 210 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L370 210 A160 160 0 0 1 330 290 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L330 290 A160 160 0 0 1 210 370 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L210 370 A160 160 0 0 1 90 290 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L90 290 A160 160 0 0 1 50 210 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L50 210 A160 160 0 0 1 90 130 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+          <path d="M210 210 L90 130 A160 160 0 0 1 210 50 Z" stroke="currentColor" stroke-width="1" fill="none"/>
+        </g>
+        <!-- Inner aperture rings -->
+        <circle cx="210" cy="210" r="60"  stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+        <circle cx="210" cy="210" r="40"  stroke="currentColor" stroke-width="1"   opacity="0.5"/>
+        <circle cx="210" cy="210" r="18"  stroke="currentColor" stroke-width="1"   opacity="0.4"/>
+        <!-- Cross-hair -->
+        <line x1="210" y1="10"  x2="210" y2="410" stroke="currentColor" stroke-width="0.5" stroke-dasharray="4 8" opacity="0.3"/>
+        <line x1="10"  y1="210" x2="410" y2="210" stroke="currentColor" stroke-width="0.5" stroke-dasharray="4 8" opacity="0.3"/>
+        <!-- Outer tick marks -->
+        <g opacity="0.4" stroke="currentColor" stroke-width="1">
+          <line x1="210" y1="8"   x2="210" y2="20"/>
+          <line x1="210" y1="400" x2="210" y2="412"/>
+          <line x1="8"   y1="210" x2="20"  y2="210"/>
+          <line x1="400" y1="210" x2="412" y2="210"/>
+          <line x1="318" y1="35"  x2="312" y2="45"/>
+          <line x1="102" y1="35"  x2="108" y2="45"/>
+          <line x1="318" y1="385" x2="312" y2="375"/>
+          <line x1="102" y1="385" x2="108" y2="375"/>
+        </g>
+        <!-- Film reel sprocket holes around the outer edge -->
+        <g opacity="0.35" fill="currentColor">
+          <rect x="197" y="6"   width="8" height="5" rx="1"/>
+          <rect x="197" y="409" width="8" height="5" rx="1"/>
+          <rect x="6"   y="207" width="5" height="8" rx="1"/>
+          <rect x="409" y="207" width="5" height="8" rx="1"/>
+          <rect x="291" y="23"  width="7" height="5" rx="1" transform="rotate(45 294.5 25.5)"/>
+          <rect x="119" y="23"  width="7" height="5" rx="1" transform="rotate(-45 122.5 25.5)"/>
+          <rect x="291" y="391" width="7" height="5" rx="1" transform="rotate(-45 294.5 393.5)"/>
+          <rect x="119" y="391" width="7" height="5" rx="1" transform="rotate(45 122.5 393.5)"/>
+        </g>
+      </svg>
+
+      <div class="section-label">Society</div>
+      <div class="society-card">
+        <div class="society-head">
+          <div class="society-logo">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/></svg>
+          </div>
+          <div>
+            <div class="society-name">Technology Filmmaking &amp; Photography Society</div>
+            <div class="society-sub">IIT Kharagpur &nbsp;·&nbsp; Est. 2010</div>
+            <div class="society-role">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              Governor, 2024–2025
+            </div>
+          </div>
+        </div>
+        <div class="society-body">
+          TFPS is IIT Kharagpur's official student club for filmmaking, photography, and film appreciation. As <strong>Head &amp; Governor for the 2024–25 academic session</strong>, I led the creative and operational direction of a society with <strong>100+ active members</strong>, managed an <strong>annual budget of ₹2 Lakhs+</strong>, and oversaw end-to-end film productions from ideation to final cut. Notable alumni include <strong>Biswapati Sarkar of TVF</strong>, one of the society's founding members. I also drove the society's digital presence at <strong>@tfps.iitkgp</strong> to 5,700+ Instagram followers through consistent, curated content strategy.
+        </div>
+        <div class="society-links">
+          <a class="soc-link" href="https://www.youtube.com/@TFPSIITKgp" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="var(--bg)"/></svg>
+            YouTube
+          </a>
+          <a class="soc-link" href="https://www.instagram.com/tfps.iitkgp/" target="_blank">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+            Instagram
+          </a>
+        </div>
+      </div>
+    </div><!-- /society-section-wrap -->
+
+    <!-- Stats -->
+    <div class="section-label">At a glance</div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">4+</div>
+        <div class="stat-lbl">Films Directed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100+</div>
+        <div class="stat-lbl">Members Led</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">₹2L+</div>
+        <div class="stat-lbl">Budget Managed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">5.7K</div>
+        <div class="stat-lbl">IG Followers</div>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="section-label">Contact</div>
+    <div class="contact-card">
+      <div class="contact-head">Shaurya Thakur</div>
+      <div class="contact-rows">
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <a href="mailto:21shauryathakur@gmail.com">21shauryathakur@gmail.com</a>
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.9-.9a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+          <a href="tel:+918219027417">+91 82190 27417</a>
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Governor, TFPS IIT Kharagpur (2024–25)
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+          <a href="https://www.instagram.com/tfps.iitkgp/" target="_blank">@tfps.iitkgp</a>
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/></svg>
+          <a href="https://www.youtube.com/@TFPSIITKgp" target="_blank">youtube.com/@TFPSIITKgp</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Shaurya Thakur &nbsp;·&nbsp; Creative Director &nbsp;·&nbsp; Film Director &nbsp;·&nbsp; TFPS IIT Kharagpur</div>
+  </div>
+
+  <script>
+    /* ── Ticking Timecode ── */
+    (function () {
+      const el = document.getElementById('timecode');
+      if (!el) return;
+
+      // Start from a "cinematic" offset so it doesn't read 00:00:00:00 on load
+      let totalFrames = (4 * 3600 + 26 * 60 + 12) * 24; // 04:26:12:00 in frames
+      const FPS = 24;
+
+      function pad(n, w) { return String(n).padStart(w, '0'); }
+
+      function tick() {
+        totalFrames++;
+        const frames = totalFrames % FPS;
+        const secs   = Math.floor(totalFrames / FPS) % 60;
+        const mins   = Math.floor(totalFrames / (FPS * 60)) % 60;
+        const hrs    = Math.floor(totalFrames / (FPS * 3600)) % 24;
+        el.textContent = `${pad(hrs,2)}:${pad(mins,2)}:${pad(secs,2)}:${pad(frames,2)}`;
+      }
+
+      // Tick at ~24fps
+      setInterval(tick, 1000 / FPS);
+    })();
+  </script>
+</body>
+</html>
