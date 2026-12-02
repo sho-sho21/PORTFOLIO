@@ -6,22 +6,54 @@ import {
   playShutterTick,
 } from './core.js';
 import { MODULES } from '../data/portfolio.js';
-import { renderArtworkPlate } from './plates.js';
+import { ASSETS } from '../data/assets.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
+const PREVIEW_ASSET_MAP = {
+  'shosho-asu': 'shosho-asu',
+  'rbp-megoforex': 'rbp-finivis',
+  'amarys-hygge': 'amarys-manali',
+  'laxmi-eent': 'laxmi-01',
+  'toto-infotainment': 'toto-infotainment',
+  'tfps-iitkgp': 'tfps-production-night',
+  'lab-side-quests': 'mood-ai-lab',
+};
+
+function getPreviewAsset(mod) {
+  const key = mod.posterAsset || PREVIEW_ASSET_MAP[mod.id];
+  return (key && ASSETS[key]) || null;
+}
+
+function preloadPreviewAssets() {
+  MODULES.forEach((mod) => {
+    const asset = getPreviewAsset(mod);
+    if (asset?.path) {
+      const img = new Image();
+      img.src = asset.path;
+    }
+  });
+}
+
 function buildPosterMedia(mod) {
-  if (mod.id === 'lab-side-quests') {
+  const asset = getPreviewAsset(mod);
+  if (!asset) {
     return `
       <div class="fp-graphic">
-        <span>LOCAL // <strong>OLLAMA + FASTMCP SERVERS</strong></span>
-        <span>BRIDGES // <strong>CLAUDE CLI + GEMINI API</strong></span>
-        <span>CRAFT // <strong>NARRATIVE EDITING · PREMIERE</strong></span>
+        <span>ARCHIVE // <strong>${mod.code}</strong></span>
+        <span>PROOF // <strong>${mod.metric}</strong></span>
       </div>
     `;
   }
 
-  return renderArtworkPlate(mod.id, 'compact');
+  const isLab = mod.id === 'lab-side-quests';
+  return `
+    <div class="fp-photo-frame">
+      <img src="${asset.path}" alt="${mod.title}" class="fp-photo-frame__img" />
+      <div class="fp-photo-frame__vignette" aria-hidden="true"></div>
+      ${isLab ? '<span class="fp-photo-frame__tag">WORKSTATION / LAB</span>' : ''}
+    </div>
+  `;
 }
 
 function initWorkIndex() {
@@ -78,6 +110,7 @@ function initWorkIndex() {
 
   function hidePreview() {
     if (!canHover || !floatingPoster) return;
+    rotTo?.(0);
     gsap.to(floatingPoster, {
       autoAlpha: 0,
       scale: 0.92,
@@ -112,13 +145,19 @@ function initWorkIndex() {
             data-mod-id="${mod.id}"
             data-cursor="INSPECT"
           >
-            <span class="archive-row__idx">${num}</span>
+            <span class="archive-row__idx">
+              <span class="archive-row__clip"><span class="archive-row__line">${num}</span></span>
+            </span>
             <span class="archive-row__title">
               ${mod.live ? '<span class="archive-row__live-dot" aria-hidden="true"></span>' : ''}
-              ${mod.title}
+              <span class="archive-row__clip"><span class="archive-row__line">${mod.title}</span></span>
             </span>
-            <span class="archive-row__role">${mod.role}</span>
-            <span class="archive-row__metric">${mod.metric}</span>
+            <span class="archive-row__role">
+              <span class="archive-row__clip"><span class="archive-row__line">${mod.role}</span></span>
+            </span>
+            <span class="archive-row__metric">
+              <span class="archive-row__clip"><span class="archive-row__line">${mod.metric}</span></span>
+            </span>
             <span class="archive-row__period">
               <span>${mod.period}</span>
               <span class="archive-row__arrow" aria-hidden="true">&nearr;</span>
@@ -130,18 +169,21 @@ function initWorkIndex() {
 
     const rows = rowsContainer.querySelectorAll('.archive-row');
     if (!isReducedMotion) {
-      gsap.fromTo(
-        rows,
-        { y: 18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.45,
-          stagger: 0.045,
-          ease: 'power3.out',
-          clearProps: 'opacity,transform',
-        }
-      );
+      rows.forEach((row, idx) => {
+        const lines = row.querySelectorAll('.archive-row__line');
+        gsap.fromTo(
+          lines,
+          { yPercent: 108, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.52,
+            delay: idx * 0.045,
+            ease: 'power4.out',
+            clearProps: 'opacity,transform',
+          }
+        );
+      });
     }
 
     rows.forEach((row) => {
@@ -172,6 +214,17 @@ function initWorkIndex() {
   }
 
   if (lensBar) {
+    lensBar.querySelectorAll('.lens-tab').forEach((btn) => {
+      const key = btn.dataset.lens;
+      const numEl = btn.querySelector('.lens-tab__num');
+      if (!numEl) return;
+      const count =
+        key === 'all'
+          ? MODULES.length
+          : MODULES.filter((mod) => mod.lenses.includes(key)).length;
+      numEl.textContent = String(count).padStart(2, '0');
+    });
+
     lensBar.addEventListener('click', (event) => {
       const tab = event.target.closest('[data-lens]');
       if (!tab) return;
@@ -193,6 +246,7 @@ function initWorkIndex() {
     duration: 0.85,
   });
 
+  preloadPreviewAssets();
   renderRows('all');
 }
 

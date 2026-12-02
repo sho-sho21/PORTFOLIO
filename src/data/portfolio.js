@@ -330,6 +330,7 @@ export const MODULES = [
     featured: false,
     lenses: ['ai-ventures'],
     title: 'Lab / Side Quests',
+    posterAsset: 'mood-ai-lab',
     role: 'Local Multi-AI Orchestration & Visual Experiments',
     location: 'Local Workstation · IIT Kharagpur',
     summary:
