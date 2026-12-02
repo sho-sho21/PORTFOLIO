@@ -5,6 +5,7 @@ import {
   isReducedMotion,
   revealMaskedText,
   initImageCurtains,
+  initParallaxLayers,
   getLenis,
 } from './core.js';
 import {
@@ -19,6 +20,8 @@ import { renderArtworkPlate } from './plates.js';
 const HERO_PHOTO_ASSETS = {
   'shosho-asu': 'shosho-asu',
   'rbp-megoforex': 'rbp-finivis',
+  'amarys-hygge': 'amarys-manali',
+  'laxmi-eent': 'laxmi-01',
 };
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -247,6 +250,9 @@ function buildAmarysArtifact() {
             <h2 class="display-title cs-artifact__title" style="color:var(--ink-dark);">
               AMARYS &amp; HYGGE
             </h2>
+            <p class="amarys-lead">
+              Unified visual architecture from digital storefront to physical guest touchpoints — replacing fragmented OTA listings with cohesive Himalayan boutique hospitality.
+            </p>
             <ul class="amarys-deliverables">
               <li>01 · Brand Overhaul</li>
               <li>02 · Custom Website</li>
@@ -258,7 +264,14 @@ function buildAmarysArtifact() {
           </div>
 
           <aside class="amarys-award-card">
-            <span class="credit-meta amarys-award-card__badge">INDUSTRY RECOGNITION</span>
+            <div class="amarys-award-card__top">
+              <span class="credit-meta amarys-award-card__badge">INDUSTRY RECOGNITION</span>
+              <svg class="amarys-crest-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" />
+                <circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1" />
+                <path d="M13 28 L20 19 L25 24 L29 17 L35 28 Z" stroke="currentColor" stroke-width="1.3" fill="rgba(230,57,38,0.1)" />
+              </svg>
+            </div>
             <div class="amarys-award-card__title">
               MakeMyTrip “Hidden Gem of the Year”
             </div>
@@ -266,6 +279,10 @@ function buildAmarysArtifact() {
               Repositioned independent boutique stays above established regional resorts through
               unified visual print collateral, GMB discovery, and guest referral loops.
             </p>
+            <div class="amarys-award-card__meta">
+              <span class="credit-meta">OTA DISCOVERY · GMB SEO</span>
+              <span class="credit-meta">HIMACHAL PRADESH</span>
+            </div>
           </aside>
         </div>
       </div>
@@ -275,12 +292,64 @@ function buildAmarysArtifact() {
 
 function buildLaxmiArtifact() {
   const excel = LAXMI_OPS_MODES.excel;
+  const fieldFrames = [
+    {
+      code: '01A // KILN & PLINTH',
+      assetKey: 'laxmi-02',
+      label: 'Dusk yard oversight & raw-brick stack verification',
+      speed: '0.06',
+    },
+    {
+      code: '02A // FLOOR WORKFORCE',
+      assetKey: 'laxmi-03',
+      label: '70–80 person molding floor allocation & shift rhythm',
+      speed: '-0.05',
+    },
+    {
+      code: '03A // B2B LOGISTICS',
+      assetKey: 'laxmi-06',
+      label: 'Tractor-trolley intake & 15,000+ units/day dispatch',
+      speed: '0.06',
+    },
+  ];
+
+  const contactSheetHtml = fieldFrames
+    .map((f) => {
+      const asset = ASSETS[f.assetKey];
+      if (!asset) return '';
+      return `
+        <figure class="laxmi-frame">
+          <div class="laxmi-frame__viewport" data-reveal="curtain" data-parallax-trigger>
+            <div class="laxmi-frame__parallax" data-parallax="${f.speed}">
+              <img
+                src="${asset.path}"
+                alt="${f.label}"
+                class="laxmi-frame__img"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="laxmi-frame__vignette" aria-hidden="true"></div>
+          </div>
+          <figcaption class="laxmi-frame__cap">
+            <span class="credit-meta">${f.code}</span>
+            <span class="laxmi-frame__label">${f.label}</span>
+          </figcaption>
+        </figure>
+      `;
+    })
+    .join('');
+
   return `
-    <section class="cs-artifact" aria-label="Operations Digitization Comparison">
+    <section class="cs-artifact" aria-label="Field Operations Contact Sheet and Digitization">
       <div class="container">
         <div class="cs-artifact__head">
-          <span class="credit-meta">04 / FLOOR DIGITIZATION PLATE</span>
+          <span class="credit-meta">04 / FIELD OPERATIONS CONTACT SHEET</span>
           <span class="credit-meta">PILANI · BITS PILANI INSTITUTIONAL B2B</span>
+        </div>
+
+        <div class="laxmi-contact-sheet" aria-label="Laxmi Eent Udyog Field Operations Photography">
+          ${contactSheetHtml}
         </div>
 
         <div class="ops-plate" id="laxmi-ops-plate">
@@ -688,6 +757,7 @@ function initAnimations() {
     duration: 1.0,
   });
   initImageCurtains(document.querySelector('.cs-artifact'));
+  initParallaxLayers(document.querySelector('.cs-artifact'));
 
   if (isReducedMotion) return;
 
