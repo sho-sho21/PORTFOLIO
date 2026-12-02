@@ -1,5 +1,11 @@
 import '../styles/case-study.css';
-import { gsap, ScrollTrigger, isReducedMotion, revealMaskedText } from './core.js';
+import {
+  gsap,
+  ScrollTrigger,
+  isReducedMotion,
+  revealMaskedText,
+  getLenis,
+} from './core.js';
 import {
   MODULES,
   FILMS,
@@ -10,6 +16,79 @@ import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const CASE_STUDIES = MODULES.slice(0, 6);
+
+const CASE_METRICS = {
+  'shosho-asu': [
+    { target: 3, suffix: '-Tier', label: 'SaaS Packaging Architecture' },
+    { target: 0, suffix: '', label: 'Cloud Vendor Lock-In' },
+    { target: 2, suffix: '+', label: 'Hospitality Markets (HP & Goa)' },
+  ],
+  'rbp-megoforex': [
+    { target: 2, suffix: '', label: 'End-to-End Site Launches' },
+    { target: 4, suffix: '', label: 'Integrated Outbound & CRM Tools' },
+    { target: 1, suffix: '', label: 'RBI-Licensed FFMC Entity' },
+  ],
+  'amarys-hygge': [
+    { target: 1, prefix: '#', suffix: '', label: 'MakeMyTrip Hidden Gem Award' },
+    { target: 5, suffix: '+', label: 'Brand, Web & Print Touchpoints' },
+    { target: 2022, suffix: '', label: 'Year Brand Turnaround Started' },
+  ],
+  'laxmi-eent': [
+    { target: 15000, suffix: '+', comma: true, label: 'Daily Brick Units Dispatched' },
+    { target: 80, suffix: '', label: 'Peak Production Floor Workforce' },
+    { target: 100, suffix: '%', label: 'Paper Registers Digitized to Excel' },
+  ],
+  'toto-infotainment': [
+    { target: 3, suffix: '', label: 'Data, Duolingo & Taxonomy Pillars' },
+    { target: 2023, suffix: '', label: 'Applied Thesis Production Launch' },
+    { target: 1, suffix: '', label: 'Live Deployed Web Application' },
+  ],
+  'tfps-iitkgp': [
+    { target: 100, suffix: '+', label: 'Society Members Commanded' },
+    { target: 2, prefix: '₹', suffix: 'L+', label: 'Annual Operating Budget Secured' },
+    { target: 5.7, decimals: 1, suffix: 'K+', label: 'Organic Instagram Audience' },
+  ],
+};
+
+function formatMetricVal(spec, val) {
+  const prefix = spec.prefix || '';
+  const suffix = spec.suffix || '';
+  const decimals = spec.decimals || 0;
+  let numStr = decimals ? val.toFixed(decimals) : String(Math.round(val));
+  if (spec.comma) {
+    numStr = Number(numStr).toLocaleString('en-US');
+  }
+  return `${prefix}${numStr}${suffix}`;
+}
+
+function buildMetricsBand(caseId) {
+  const items = CASE_METRICS[caseId];
+  if (!items) return '';
+
+  return `
+    <section class="cs-metrics-band" aria-label="Key Production Metrics">
+      <div class="container cs-metrics-grid">
+        ${items
+          .map(
+            (m) => `
+          <div class="cs-metric-cell">
+            <div
+              class="cs-metric-num"
+              data-count-target="${m.target}"
+              data-count-prefix="${m.prefix || ''}"
+              data-count-suffix="${m.suffix || ''}"
+              data-count-decimals="${m.decimals || 0}"
+              data-count-comma="${m.comma ? '1' : '0'}"
+            >${formatMetricVal(m, m.target)}</div>
+            <div class="credit-meta">${m.label}</div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
 
 function buildShoshoArtifact() {
   return `
@@ -267,16 +346,15 @@ function buildTotoArtifact(mod) {
 function buildTfpsArtifact(mod) {
   const filmsHtml = FILMS.map(
     (film, i) => `
-      <a
-        href="${film.url}"
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
         class="screening-card"
+        data-film-index="${i}"
         data-cursor="SCREEN"
       >
         <div class="screening-card__frame">
           <img src="${film.thumb}" alt="${film.title} — ${film.badge}" />
-          <span class="screening-card__play">Watch Film &nearr;</span>
+          <span class="screening-card__play">Screen Film &#9654;</span>
         </div>
         <div class="screening-card__meta">
           <div class="screening-card__top">
@@ -286,7 +364,7 @@ function buildTfpsArtifact(mod) {
           <h3 class="screening-card__title">${film.title}</h3>
           <p class="screening-card__desc">${film.desc}</p>
         </div>
-      </a>
+      </button>
     `
   ).join('');
 
@@ -300,15 +378,15 @@ function buildTfpsArtifact(mod) {
 
         <div class="tfps-scale">
           <div class="tfps-stat">
-            <div class="tfps-stat__val">100+</div>
+            <div class="tfps-stat__val" data-count-target="100" data-count-suffix="+">100+</div>
             <div class="credit-meta">Members Commanded</div>
           </div>
           <div class="tfps-stat">
-            <div class="tfps-stat__val">₹2L+</div>
+            <div class="tfps-stat__val" data-count-target="2" data-count-prefix="₹" data-count-suffix="L+">₹2L+</div>
             <div class="credit-meta">Annual Budget Secured</div>
           </div>
           <div class="tfps-stat">
-            <div class="tfps-stat__val">5.7K+</div>
+            <div class="tfps-stat__val" data-count-target="5.7" data-count-decimals="1" data-count-suffix="K+">5.7K+</div>
             <div class="credit-meta">Organic IG Audience Scaled</div>
           </div>
         </div>
@@ -317,7 +395,7 @@ function buildTfpsArtifact(mod) {
           DIRECTED FILMOGRAPHY
         </h2>
 
-        <div class="tfps-gallery">
+        <div class="tfps-gallery" id="tfps-gallery">
           ${filmsHtml}
         </div>
 
@@ -336,6 +414,59 @@ function buildTfpsArtifact(mod) {
           `
             )
             .join('')}
+        </div>
+      </div>
+
+      <div
+        class="cinema-lightbox"
+        id="cinema-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="lightbox-title"
+      >
+        <div class="cinema-lightbox__panel">
+          <div class="cinema-lightbox__head">
+            <div class="cinema-lightbox__meta">
+              <span class="cinema-lightbox__kicker" id="lightbox-kicker"></span>
+              <h3 class="cinema-lightbox__title" id="lightbox-title"></h3>
+            </div>
+            <button type="button" class="cinema-lightbox__close" id="lightbox-close-btn">
+              ESC · CLOSE
+            </button>
+          </div>
+
+          <div class="cinema-lightbox__stage">
+            <iframe
+              id="lightbox-iframe"
+              src=""
+              title="TFPS Short Film Player"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="cinema-lightbox__foot">
+            <p class="cinema-lightbox__note" id="lightbox-note"></p>
+            <div class="cinema-lightbox__controls">
+              <button type="button" class="btn-archival btn-tfps" id="lightbox-prev-btn">
+                &larr; Prev Film
+              </button>
+              <button type="button" class="btn-archival btn-tfps" id="lightbox-next-btn">
+                Next Film &rarr;
+              </button>
+              <a
+                href="https://www.youtube.com/@TFPSIITKgp"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-archival btn-tfps"
+                id="lightbox-yt-link"
+                data-cursor="OPEN ↗"
+              >
+                Watch on YouTube &nearr;
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -408,10 +539,120 @@ function bindArtifactInteractions(mod) {
       });
     }
   }
+  if (mod.id === 'tfps-iitkgp') {
+    const gallery = document.getElementById('tfps-gallery');
+    const lightbox = document.getElementById('cinema-lightbox');
+    const iframe = document.getElementById('lightbox-iframe');
+    const kicker = document.getElementById('lightbox-kicker');
+    const title = document.getElementById('lightbox-title');
+    const note = document.getElementById('lightbox-note');
+    const ytLink = document.getElementById('lightbox-yt-link');
+    const closeBtn = document.getElementById('lightbox-close-btn');
+    const prevBtn = document.getElementById('lightbox-prev-btn');
+    const nextBtn = document.getElementById('lightbox-next-btn');
+
+    if (gallery && lightbox && iframe) {
+      let activeFilmIdx = 0;
+      let lastTrigger = null;
+
+      function loadFilm(idx) {
+        activeFilmIdx = (idx + FILMS.length) % FILMS.length;
+        const film = FILMS[activeFilmIdx];
+        if (!film) return;
+        kicker.textContent = `FRAME 0${activeFilmIdx + 1}A / 0${FILMS.length}A · ${film.badge.toUpperCase()}`;
+        title.textContent = film.title;
+        note.textContent = film.desc;
+        ytLink.href = film.url;
+        iframe.src = `https://www.youtube-nocookie.com/embed/${film.youtubeId}?autoplay=1&rel=0`;
+      }
+
+      function openLightbox(idx, triggerEl) {
+        lastTrigger = triggerEl || null;
+        loadFilm(idx);
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('lenis-stopped');
+        getLenis()?.stop();
+        closeBtn?.focus();
+      }
+
+      function closeLightbox() {
+        iframe.src = '';
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('lenis-stopped');
+        getLenis()?.start();
+        lastTrigger?.focus();
+      }
+
+      gallery.addEventListener('click', (event) => {
+        const card = event.target.closest('[data-film-index]');
+        if (!card) return;
+        openLightbox(Number(card.dataset.filmIndex), card);
+      });
+
+      closeBtn?.addEventListener('click', closeLightbox);
+      prevBtn?.addEventListener('click', () => loadFilm(activeFilmIdx - 1));
+      nextBtn?.addEventListener('click', () => loadFilm(activeFilmIdx + 1));
+
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (event.key === 'Escape') {
+          closeLightbox();
+        } else if (event.key === 'ArrowLeft') {
+          loadFilm(activeFilmIdx - 1);
+        } else if (event.key === 'ArrowRight') {
+          loadFilm(activeFilmIdx + 1);
+        }
+      });
+    }
+  }
+}
+
+function initCountUps() {
+  if (isReducedMotion) return;
+
+  document.querySelectorAll('[data-count-target]').forEach((el) => {
+    const target = Number(el.dataset.countTarget);
+    if (!Number.isFinite(target) || target === 0) return;
+
+    const spec = {
+      prefix: el.dataset.countPrefix || '',
+      suffix: el.dataset.countSuffix || '',
+      decimals: Number(el.dataset.countDecimals || 0),
+      comma: el.dataset.countComma === '1',
+    };
+
+    const state = { val: 0 };
+    gsap.to(state, {
+      val: target,
+      duration: 1.1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        once: true,
+      },
+      onUpdate: () => {
+        el.textContent = formatMetricVal(spec, state.val);
+      },
+      onComplete: () => {
+        el.textContent = formatMetricVal(spec, target);
+      },
+    });
+  });
 }
 
 function initAnimations() {
   if (isReducedMotion) return;
+
+  initCountUps();
 
   revealMaskedText(['.cs-title', '.cs-role'], {
     stagger: 0.1,
@@ -566,6 +807,8 @@ function renderCaseStudy() {
         </article>
       </div>
     </section>
+
+    ${buildMetricsBand(mod.id)}
 
     ${buildArtifactSection(mod)}
 
