@@ -271,6 +271,51 @@
       flex-shrink: 0;
     }
 
+    .sfx-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .sfx-toggle:hover {
+      border-color: var(--border-accent);
+      color: var(--text);
+      background: var(--glass-hover);
+    }
+
+    .sfx-toggle.is-on {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .sfx-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .sfx-toggle.is-on .sfx-dot {
+      background: #ff4d00;
+      box-shadow: 0 0 7px rgba(255, 77, 0, 0.75);
+    }
+
+    .magnetic-btn {
+      will-change: transform;
+    }
+
     .cmd-trigger {
       display: inline-flex;
       align-items: center;
@@ -672,13 +717,56 @@
         box-shadow 0.25s ease;
     }
 
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 77, 0, 0.11),
+        transparent 65%
+      );
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .bento-card:hover::before {
+        opacity: 1;
+      }
+    }
+
+    html.reveal-init .hero-module.reveal-pending,
+    html.reveal-init .bento-card.reveal-pending {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .hero-module.reveal-in,
+    .bento-card.reveal-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+      transition-delay: calc(var(--stagger, 0) * 55ms), calc(var(--stagger, 0) * 55ms), 0ms, 0ms, 0ms;
+    }
+
     .bento-card:hover,
-    .bento-card:focus-visible {
+    .bento-card:focus-visible,
+    .bento-card.reveal-in:hover,
+    .bento-card.reveal-in:focus-visible {
       outline: none;
       transform: translateY(-3px);
       border-color: var(--border-accent);
       background: var(--glass-hover);
       box-shadow: var(--shadow-card-hover);
+      transition-delay: 0ms;
     }
 
     .bento-card.span-12 { grid-column: span 12; }
@@ -2141,6 +2229,10 @@
       .theme-toggle-label {
         display: none;
       }
+      .sfx-toggle {
+        padding: 4px 6px;
+        font-size: 9.5px;
+      }
       .cmd-trigger {
         padding: 4px 8px;
         gap: 6px;
@@ -2229,6 +2321,20 @@
         font-size: 10px;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html.reveal-init .hero-module.reveal-pending,
+      html.reveal-init .bento-card.reveal-pending {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2248,12 +2354,16 @@
           <span class="sys-clock-loc">IIT Kharagpur · IST</span>
           <span id="ist-clock">--:--:--</span>
         </div>
+        <button type="button" class="sfx-toggle" id="sfx-toggle-btn" aria-pressed="false" aria-label="Toggle mechanical sound effects" title="Toggle mechanical sound effects">
+          <span class="sfx-dot" aria-hidden="true"></span>
+          <span id="sfx-label">SFX: OFF</span>
+        </button>
         <button type="button" class="theme-toggle" id="theme-toggle-btn" aria-label="Switch to light mode" title="Toggle Studio Paper / Dark theme">
           <svg id="theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="theme-icon-moon" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span class="theme-toggle-label" id="theme-toggle-label">Light</span>
         </button>
-        <button type="button" class="cmd-trigger" id="open-cmd-btn" aria-label="Open command palette">
+        <button type="button" class="cmd-trigger magnetic-btn" id="open-cmd-btn" aria-label="Open command palette">
           <span class="cmd-trigger-label">Command</span>
           <span class="kbd-chip" id="kbd-label">⌘K</span>
         </button>
@@ -2293,7 +2403,7 @@
 
         <div class="hero-actions">
           <div class="hero-links">
-            <button type="button" class="action-btn primary" id="hero-contact-btn">
+            <button type="button" class="action-btn primary magnetic-btn" id="hero-contact-btn">
               <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
               Contact Composer
             </button>
@@ -2793,6 +2903,144 @@
         document.body.removeChild(ta);
       }
 
+      /* ── Web Audio API Mechanical SFX (Muteable, Default OFF) ── */
+      const sfxToggleBtn = document.getElementById('sfx-toggle-btn');
+      const sfxLabel = document.getElementById('sfx-label');
+      let sfxEnabled = false;
+      let audioCtx = null;
+
+      try {
+        sfxEnabled = localStorage.getItem('shaurya-os-sfx') === 'on';
+      } catch (_) {}
+
+      function syncSfxUI() {
+        if (sfxToggleBtn) {
+          sfxToggleBtn.classList.toggle('is-on', sfxEnabled);
+          sfxToggleBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
+        }
+        if (sfxLabel) {
+          sfxLabel.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+        }
+      }
+
+      function playTick(freq = 640) {
+        if (!sfxEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + 0.022);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.026);
+        } catch (_) {}
+      }
+
+      function toggleSfx() {
+        sfxEnabled = !sfxEnabled;
+        try {
+          localStorage.setItem('shaurya-os-sfx', sfxEnabled ? 'on' : 'off');
+        } catch (_) {}
+        syncSfxUI();
+        if (sfxEnabled) playTick(760);
+        showToast(sfxEnabled ? 'Mechanical SFX: ON' : 'Mechanical SFX: OFF');
+      }
+
+      if (sfxToggleBtn) {
+        sfxToggleBtn.addEventListener('click', toggleSfx);
+      }
+      syncSfxUI();
+
+      /* ── Tactile Motion: Scroll Reveal, Spotlight, Magnetic Pull ── */
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      let revealObserver = null;
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('reveal-init');
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove('reveal-pending');
+              entry.target.classList.add('reveal-in');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
+      }
+
+      function registerReveal(el, staggerIdx) {
+        if (!revealObserver) {
+          el.classList.add('reveal-in');
+          return;
+        }
+        el.style.setProperty('--stagger', String(staggerIdx));
+        el.classList.add('reveal-pending');
+        revealObserver.observe(el);
+        setTimeout(() => {
+          if (el.classList.contains('reveal-pending')) {
+            el.classList.remove('reveal-pending');
+            el.classList.add('reveal-in');
+          }
+        }, 550 + staggerIdx * 60);
+      }
+
+      const heroEl = document.querySelector('.hero-module');
+      if (heroEl) registerReveal(heroEl, 0);
+
+      function attachSpotlight(card) {
+        if (!isFinePointer || prefersReducedMotion) return;
+        let rafId = 0;
+        let lastX = 0;
+        let lastY = 0;
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          lastX = e.clientX - rect.left;
+          lastY = e.clientY - rect.top;
+          if (!rafId) {
+            rafId = requestAnimationFrame(() => {
+              card.style.setProperty('--mx', `${lastX.toFixed(1)}px`);
+              card.style.setProperty('--my', `${lastY.toFixed(1)}px`);
+              rafId = 0;
+            });
+          }
+        });
+      }
+
+      function attachMagnetic(el) {
+        if (!el || !isFinePointer || prefersReducedMotion || el.dataset.magneticBound) return;
+        el.dataset.magneticBound = '1';
+        el.classList.add('magnetic-btn');
+        let rafId = 0;
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          const dx = Math.max(-4, Math.min(4, nx * 4));
+          const dy = Math.max(-4, Math.min(4, ny * 4));
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+          });
+        });
+        el.addEventListener('mouseleave', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          el.style.transform = '';
+        });
+      }
+
+      attachMagnetic(document.getElementById('hero-contact-btn'));
+      attachMagnetic(document.getElementById('open-cmd-btn'));
+
       /* ── Theme Toggle (Dark / Studio Paper Light) ── */
       const themeToggleBtn = document.getElementById('theme-toggle-btn');
       const themeIconSun = document.getElementById('theme-icon-sun');
@@ -2832,6 +3080,7 @@
       function toggleTheme() {
         const next = getCurrentTheme() === 'light' ? 'dark' : 'light';
         applyTheme(next);
+        playTick(next === 'light' ? 720 : 540);
         showToast(next === 'light' ? 'Theme: Studio Paper (Light)' : 'Theme: Tactile Obsidian (Dark)');
       }
 
@@ -3060,6 +3309,7 @@
             opsButtons.forEach(btn => {
               btn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                playTick(680);
                 activeOpsMode = btn.dataset.opsMode;
                 opsButtons.forEach(b => b.classList.toggle('active', b.dataset.opsMode === activeOpsMode));
                 const d = OPS_MODES[activeOpsMode];
@@ -3083,6 +3333,7 @@
             simButtons.forEach(btn => {
               btn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                playTick(660);
                 activeSimStep = btn.dataset.simStep;
                 simButtons.forEach(b => b.classList.toggle('active', b.dataset.simStep === activeSimStep));
                 simReadout.textContent = SIM_STEPS[activeSimStep];
@@ -3095,24 +3346,32 @@
           if (pingBtn && pingOut) {
             pingBtn.addEventListener('click', (e) => {
               e.stopPropagation();
+              playTick(740);
               routerPingIdx = (routerPingIdx + 1) % ROUTER_PINGS.length;
               pingOut.textContent = ROUTER_PINGS[routerPingIdx];
             });
           }
 
-          card.addEventListener('click', () => openDrawer(idx));
+          card.addEventListener('click', () => {
+            playTick(580);
+            openDrawer(idx);
+          });
           card.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
+              playTick(580);
               openDrawer(idx);
             }
           });
+          attachSpotlight(card);
+          registerReveal(card, visPos + 1);
           gridEl.appendChild(card);
         });
       }
 
       function setLens(lens) {
         activeLens = lens;
+        playTick(620);
         dockBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.lens === lens));
         lensLabelEl.textContent = `· [ ${LENS_NAMES[lens] || 'All'} ]`;
         renderGrid();
@@ -3130,6 +3389,7 @@
 
       document.querySelectorAll('.proof-sticker').forEach(sticker => {
         sticker.addEventListener('click', () => {
+          playTick(650);
           const modId = sticker.dataset.stickerModule;
           const action = sticker.dataset.stickerAction;
           if (modId) {
@@ -3231,7 +3491,9 @@
         if (mod.ctaAction) {
           const ctaBtn = document.getElementById('drawer-cta-action');
           if (ctaBtn) {
+            attachMagnetic(ctaBtn);
             ctaBtn.addEventListener('click', () => {
+              playTick(680);
               closeDrawer();
               openContactModal(mod.ctaAction.intent);
             });
@@ -3342,6 +3604,17 @@
           run: () => {
             closeCmdModal();
             toggleTheme();
+          }
+        },
+        {
+          group: 'Actions',
+          title: 'Toggle Sound Effects (SFX)',
+          sub: 'Mute or enable Web Audio mechanical tap feedback',
+          type: 'Audio',
+          search: 'sfx sound audio mute mechanical click toggle',
+          run: () => {
+            closeCmdModal();
+            toggleSfx();
           }
         },
         {
@@ -3464,6 +3737,7 @@
 
       function openCmdModal() {
         closeContactModal();
+        playTick(700);
         cmdSelection = 0;
         cmdInput.value = '';
         renderCmdResults('');
