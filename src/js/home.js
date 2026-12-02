@@ -9,14 +9,50 @@ import {
 } from './core.js';
 import {
   MODULES,
+  FILMS,
   CONTACT_INTENTS,
   PROFILE,
 } from '../data/portfolio.js';
 import { ASSETS } from '../data/assets.js';
-import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const REEL_MODULES = MODULES.slice(0, 6);
+
+function renderPosterMiddle(mod) {
+  if (mod.posterOverlayAsset && ASSETS[mod.posterOverlayAsset]) {
+    return `
+      <div class="poster__local-node" aria-hidden="true">
+        <img
+          src="${ASSETS[mod.posterOverlayAsset].path}"
+          alt=""
+          class="poster__local-node-img"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="poster__local-node-text">
+          <span>LOCAL-NODE MOOD</span>
+          <strong>SHOSHO · ASU COMPANION</strong>
+        </div>
+      </div>
+    `;
+  }
+
+  if (mod.id === 'tfps-iitkgp') {
+    const stills = FILMS.map(
+      (film) => `
+        <div class="film-still">
+          <div class="film-still__frame">
+            <img src="${film.thumb}" alt="${film.title}" loading="lazy" decoding="async" />
+          </div>
+          <span class="film-still__title">${film.title}</span>
+        </div>
+      `
+    ).join('');
+    return `<div class="poster__filmstrip" aria-label="TFPS 4-Frame Filmstrip">${stills}</div>`;
+  }
+
+  return '';
+}
 
 function renderShowcaseReel() {
   const track = document.getElementById('reel-track');
@@ -28,15 +64,32 @@ function renderShowcaseReel() {
     const badgeClass = mod.live
       ? 'poster__badge poster__badge--live'
       : 'poster__badge';
+    const displayTitle = mod.shortTitle || mod.title;
+    const bgAsset = mod.posterAsset ? ASSETS[mod.posterAsset] : null;
+    const backdropMarkup = bgAsset
+      ? `
+        <div class="poster__backdrop" aria-hidden="true">
+          <img
+            src="${bgAsset.path}"
+            alt=""
+            class="poster__backdrop-img"
+            loading="eager"
+            decoding="async"
+          />
+          <div class="poster__scrim"></div>
+        </div>
+      `
+      : '<div class="poster__backdrop" aria-hidden="true"><div class="poster__scrim"></div></div>';
 
     return `
       <a
         href="${BASE_URL}${mod.slug}"
         class="feature-poster${isTfps ? ' feature-poster--tfps' : ''}"
         data-reel-index="${idx}"
-        data-reel-title="${mod.title}"
+        data-reel-title="${displayTitle}"
         data-cursor="INSPECT"
       >
+        ${backdropMarkup}
         <span class="poster__index" aria-hidden="true">${num}</span>
 
         <div class="poster__top">
@@ -44,19 +97,22 @@ function renderShowcaseReel() {
             <span class="credit-meta">${mod.code}</span>
             <span class="${badgeClass}">${mod.period}</span>
           </div>
-          <h2 class="poster__title">${mod.title}</h2>
+          <h2 class="poster__title">${displayTitle}</h2>
           <div class="poster__role">${mod.role}</div>
         </div>
 
-        <div class="poster__visual">
-          <div class="plate-parallax">
-            ${renderArtworkPlate(mod.id, 'poster')}
-          </div>
+        <div class="poster__middle">
+          ${renderPosterMiddle(mod)}
         </div>
 
-        <div class="poster__bottom">
-          <p class="poster__summary">${mod.summary}</p>
-          <span class="poster__cta">Inspect Case Study &nearr;</span>
+        <div class="poster__bottom-wrap">
+          <div class="poster__metric-bar">
+            <span class="credit-meta">${mod.metric}</span>
+          </div>
+          <div class="poster__bottom">
+            <p class="poster__summary">${mod.summary}</p>
+            <span class="poster__cta">Inspect Case Study &nearr;</span>
+          </div>
         </div>
       </a>
     `;
@@ -162,7 +218,9 @@ function updateReelHud(progress) {
     ).padStart(2, '0')}`;
   }
   if (activeTitleEl && REEL_MODULES[idx]) {
-    activeTitleEl.textContent = REEL_MODULES[idx].title.toUpperCase();
+    activeTitleEl.textContent = (
+      REEL_MODULES[idx].shortTitle || REEL_MODULES[idx].title
+    ).toUpperCase();
   }
 }
 
@@ -332,16 +390,15 @@ function initChoreography() {
         },
       });
 
-      // Inner-frame parallax shift (scale 1.06 + gentle translateX) inside each poster
+      // True inner-image horizontal parallax (xPercent: -8 -> 8) inside each overflow-hidden poster
       reelTrack.querySelectorAll('.feature-poster').forEach((poster) => {
-        const inner = poster.querySelector('.plate-parallax');
-        if (!inner) return;
+        const bgImg = poster.querySelector('.poster__backdrop-img');
+        if (!bgImg) return;
         gsap.fromTo(
-          inner,
-          { xPercent: -4, scale: 1.06 },
+          bgImg,
+          { xPercent: -8 },
           {
-            xPercent: 4,
-            scale: 1.06,
+            xPercent: 8,
             ease: 'none',
             scrollTrigger: {
               trigger: poster,

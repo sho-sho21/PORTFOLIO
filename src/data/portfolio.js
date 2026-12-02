@@ -102,6 +102,9 @@ export const MODULES = [
     featured: true,
     lenses: ['ai-ventures', 'ops-growth', 'leadership'],
     title: 'SHOSHO & ASU',
+    shortTitle: 'SHOSHO & ASU',
+    posterAsset: 'shosho-asu',
+    posterOverlayAsset: 'mood-shosho-mascot',
     role: 'Co-Founder & Managing Director',
     location: 'Himachal Pradesh · Goa · Remote',
     summary:
@@ -136,6 +139,8 @@ export const MODULES = [
     featured: false,
     lenses: ['ai-ventures', 'ops-growth'],
     title: 'RBP Finivis & MegoForex',
+    shortTitle: 'RBP FINIVIS × MEGOFOREX',
+    posterAsset: 'rbp-finivis',
     role: 'Creative Direction, Marketing Lead & Operations Management Intern',
     location: 'Panchkula, Haryana (RBI-Licensed FFMC)',
     summary:
@@ -169,6 +174,8 @@ export const MODULES = [
     featured: false,
     lenses: ['ops-growth'],
     title: 'Amarys Boutique Stays & Hygge Home, Manali',
+    shortTitle: 'AMARYS & HYGGE',
+    posterAsset: 'amarys-manali',
     role: 'Brand & Marketing Strategist',
     location: 'Kullu / Manali, Himachal Pradesh',
     summary:
@@ -201,6 +208,8 @@ export const MODULES = [
     featured: false,
     lenses: ['ops-growth', 'leadership'],
     title: 'Laxmi Eent Udyog, Pilani',
+    shortTitle: 'LAXMI EENT UDYOG',
+    posterAsset: 'laxmi-01',
     role: 'Operations Manager Intern & B2B Client Relations',
     location: 'Pilani, Rajasthan',
     summary:
@@ -233,6 +242,8 @@ export const MODULES = [
     featured: false,
     lenses: ['ai-ventures', 'ops-growth'],
     title: 'Toto Infotainment App',
+    shortTitle: 'TOTO INFOTAINMENT',
+    posterAsset: 'toto-infotainment',
     role: 'Content, Data & Product Strategy Lead (Applied Thesis)',
     location: 'Remote',
     summary:
@@ -274,6 +285,8 @@ export const MODULES = [
     lenses: ['leadership', 'ops-growth'],
     cinemaTheme: true,
     title: 'TFPS, IIT Kharagpur',
+    shortTitle: 'TFPS, IIT KHARAGPUR',
+    posterAsset: 'tfps-production-night',
     role: 'Governor & Head',
     location: 'IIT Kharagpur · Est. 2010',
     summary:
