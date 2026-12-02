@@ -4,6 +4,7 @@ import {
   ScrollTrigger,
   isReducedMotion,
   revealMaskedText,
+  initImageCurtains,
   showToast,
   playShutterTick,
 } from './core.js';
@@ -13,6 +14,7 @@ import {
   MODULES,
   LAB_ROUTER_PINGS,
 } from '../data/portfolio.js';
+import { ASSETS } from '../data/assets.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -24,6 +26,23 @@ const CHRONOLOGY_IDS = [
   'toto-infotainment',
   'amarys-hygge',
 ];
+
+function hydratePressAssets() {
+  const portraitEl = document.getElementById('dossier-portrait-img');
+  if (portraitEl && ASSETS['portrait-dossier']) {
+    portraitEl.src = ASSETS['portrait-dossier'].path;
+  }
+
+  const shoreEl = document.getElementById('lab-atmosphere-shore');
+  if (shoreEl && ASSETS['mood-red-shore']) {
+    shoreEl.src = ASSETS['mood-red-shore'].path;
+  }
+
+  const aiEl = document.getElementById('lab-atmosphere-ai');
+  if (aiEl && ASSETS['mood-ai-lab']) {
+    aiEl.src = ASSETS['mood-ai-lab'].path;
+  }
+}
 
 function renderTelemetry() {
   const container = document.getElementById('dossier-telemetry');
@@ -76,6 +95,7 @@ function renderTimeline() {
               </a>
             </div>
           </div>
+          <span class="timeline-entry__rule" aria-hidden="true"></span>
         </article>
       `;
     })
@@ -180,6 +200,21 @@ function initCvSlot() {
 }
 
 function initAnimations() {
+  initImageCurtains(document.querySelector('.dossier-hero'), {
+    immediate: true,
+    duration: 0.95,
+  });
+  initImageCurtains(document.querySelector('#lab'));
+
+  document.querySelectorAll('.cap-col').forEach((col) => {
+    if (!col.querySelector('.cap-col__rule')) {
+      const rule = document.createElement('span');
+      rule.className = 'cap-col__rule';
+      rule.setAttribute('aria-hidden', 'true');
+      col.prepend(rule);
+    }
+  });
+
   if (isReducedMotion) return;
 
   revealMaskedText(['.dossier-title', '.dossier-positioning'], {
@@ -196,6 +231,26 @@ function initAnimations() {
     },
   });
 
+  gsap.utils.toArray('.timeline-entry').forEach((entry) => {
+    const rule = entry.querySelector('.timeline-entry__rule');
+    if (rule) {
+      gsap.fromTo(
+        rule,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: entry,
+            start: 'top 92%',
+            end: 'top 56%',
+            scrub: 0.5,
+          },
+        }
+      );
+    }
+  });
+
   gsap.from('.timeline-entry', {
     y: 26,
     opacity: 0,
@@ -209,6 +264,22 @@ function initAnimations() {
     },
   });
 
+  gsap.fromTo(
+    '.cap-col__rule',
+    { scaleX: 0 },
+    {
+      scaleX: 1,
+      stagger: 0.08,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.capabilities-section',
+        start: 'top 88%',
+        end: 'top 48%',
+        scrub: 0.5,
+      },
+    }
+  );
+
   gsap.from('.cap-col', {
     y: 24,
     opacity: 0,
@@ -217,7 +288,20 @@ function initAnimations() {
     ease: 'power3.out',
     scrollTrigger: {
       trigger: '.capabilities-section',
-      start: 'top 85%',
+      start: 'top 82%',
+      once: true,
+    },
+  });
+
+  gsap.from('.cap-col__list li', {
+    y: 12,
+    opacity: 0,
+    duration: 0.45,
+    stagger: 0.03,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '.cap-grid',
+      start: 'top 82%',
       once: true,
     },
   });
@@ -230,6 +314,7 @@ function initAnimations() {
 }
 
 function initDossier() {
+  hydratePressAssets();
   renderTelemetry();
   renderTimeline();
   initLabSection();

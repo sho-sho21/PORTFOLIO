@@ -55,6 +55,24 @@
             </div>
           </div>
 
+          <figure class="dossier-portrait-plate" aria-label="Shaurya Thakur Press Kit Portrait">
+            <div class="dossier-portrait-plate__frame" data-reveal="curtain">
+              <img
+                id="dossier-portrait-img"
+                src=""
+                alt="Shaurya Thakur — 0-to-1 Generalist editorial portrait"
+                class="dossier-portrait-plate__img"
+                loading="eager"
+                decoding="async"
+              />
+              <span class="dossier-portrait-plate__mark credit-meta">PLATE ST-02</span>
+            </div>
+            <figcaption class="dossier-portrait-plate__caption credit-meta">
+              <span>IIT KHARAGPUR '27</span>
+              <span>35MM PRESS PORTRAIT</span>
+            </figcaption>
+          </figure>
+
           <aside class="dossier-contact-card" id="contact" aria-label="Direct Contact Channels">
             <div class="credit-meta dossier-contact-card__label">DIRECT DISPATCH</div>
 
@@ -123,43 +141,75 @@
         <div class="timeline-list" id="timeline-list"></div>
       </section>
 
-      <section class="lab-section container" id="lab" aria-label="Local AI Orchestration Lab">
-        <div class="section-head">
-          <span class="credit-meta">02 · LAB / SIDE QUESTS</span>
-          <span class="credit-meta">LOCAL WORKSTATION · IIT KHARAGPUR</span>
+      <section class="lab-section" id="lab" aria-label="Local AI Orchestration Lab">
+        <div class="lab-atmosphere-backdrop" aria-hidden="true">
+          <img
+            id="lab-atmosphere-shore"
+            src=""
+            alt=""
+            class="lab-atmosphere-backdrop__img"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
-        <div class="lab-grid">
-          <div class="lab-editorial">
-            <h2 class="display-title lab-title">LOCAL AI ORCHESTRATION LAB</h2>
-            <p class="lab-lead editorial-serif">
-              Personal infrastructure connecting <em>Ollama</em> local models, <em>FastMCP</em>
-              servers, <em>Claude CLI</em>, and <em>Gemini API</em> bridges — paired with
-              screenwriting and narrative editing in Adobe Premiere Pro.
-            </p>
-            <ul class="lab-notes" id="lab-notes"></ul>
+        <div class="container lab-section__inner">
+          <div class="section-head">
+            <span class="credit-meta">02 · LAB / SIDE QUESTS</span>
+            <span class="credit-meta">LOCAL WORKSTATION · IIT KHARAGPUR</span>
           </div>
 
-          <div class="lab-terminal" aria-label="Local AI Router Interactive Terminal">
-            <div class="lab-terminal__bar">
-              <div class="lab-terminal__dots">
-                <span class="lab-dot" aria-hidden="true"></span>
-                <span class="credit-meta">LOCAL-ROUTER.SH</span>
-              </div>
-              <button type="button" class="ping-trigger credit-meta" id="lab-ping-btn">
-                PING ROUTER
-              </button>
+          <div class="lab-grid">
+            <div class="lab-editorial">
+              <h2 class="display-title lab-title">LOCAL AI ORCHESTRATION LAB</h2>
+              <p class="lab-lead editorial-serif">
+                Personal infrastructure connecting <em>Ollama</em> local models, <em>FastMCP</em>
+                servers, <em>Claude CLI</em>, and <em>Gemini API</em> bridges — paired with
+                screenwriting and narrative editing in Adobe Premiere Pro.
+              </p>
+              <ul class="lab-notes" id="lab-notes"></ul>
             </div>
 
-            <div class="lab-terminal__screen">
-              <div class="term-line">&gt; route --local ollama -&gt; fastmcp</div>
-              <div class="term-line">
-                &gt; bridge claude-cli | gemini-api <span class="term-status">[READY]</span>
-              </div>
-              <div class="term-line term-line--active" id="lab-ping-output"></div>
-            </div>
+            <div class="lab-terminal-col">
+              <div class="lab-terminal" aria-label="Local AI Router Interactive Terminal">
+                <div class="lab-terminal__bar">
+                  <div class="lab-terminal__dots">
+                    <span class="lab-dot" aria-hidden="true"></span>
+                    <span class="credit-meta">LOCAL-ROUTER.SH</span>
+                  </div>
+                  <button type="button" class="ping-trigger credit-meta" id="lab-ping-btn">
+                    PING ROUTER
+                  </button>
+                </div>
 
-            <div class="lab-terminal__steps" id="lab-ping-steps" role="tablist" aria-label="Router Diagnostic Pings"></div>
+                <div class="lab-terminal__screen">
+                  <div class="term-line">&gt; route --local ollama -&gt; fastmcp</div>
+                  <div class="term-line">
+                    &gt; bridge claude-cli | gemini-api <span class="term-status">[READY]</span>
+                  </div>
+                  <div class="term-line term-line--active" id="lab-ping-output"></div>
+                </div>
+
+                <div class="lab-terminal__steps" id="lab-ping-steps" role="tablist" aria-label="Router Diagnostic Pings"></div>
+              </div>
+
+              <figure class="lab-mood-plate" aria-label="Visual atmosphere plate for local AI workstation">
+                <div class="lab-mood-plate__frame" data-reveal="curtain">
+                  <img
+                    id="lab-atmosphere-ai"
+                    src=""
+                    alt=""
+                    class="lab-mood-plate__img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="lab-mood-plate__scrim" aria-hidden="true"></div>
+                  <span class="lab-mood-plate__tag credit-meta">
+                    VISUAL ATMOSPHERE · NON-CLIENT WORKSTATION STUDY
+                  </span>
+                </div>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
