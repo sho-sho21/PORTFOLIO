@@ -85,7 +85,7 @@ body {
   background-color: var(--bg-celluloid);
   color: var(--ink-cream);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
