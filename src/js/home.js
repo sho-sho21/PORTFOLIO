@@ -5,6 +5,7 @@ import {
   isReducedMotion,
   revealMaskedText,
   isPreloaderActive,
+  playShutterTick,
 } from './core.js';
 import {
   MODULES,
@@ -121,6 +122,7 @@ function initContactSlate() {
   intentGroup.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-intent]');
     if (!btn) return;
+    playShutterTick('tick');
     selectIntent(btn.dataset.intent);
   });
 

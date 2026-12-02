@@ -1,5 +1,12 @@
 import '../styles/dossier.css';
-import { gsap, ScrollTrigger, isReducedMotion, revealMaskedText } from './core.js';
+import {
+  gsap,
+  ScrollTrigger,
+  isReducedMotion,
+  revealMaskedText,
+  showToast,
+  playShutterTick,
+} from './core.js';
 import {
   PROFILE,
   TELEMETRY,
@@ -147,6 +154,31 @@ function initCopyEmail() {
   });
 }
 
+function initCvSlot() {
+  const cvBtn = document.getElementById('dossier-cv-btn');
+  if (!cvBtn) return;
+
+  // Set HAS_CV_PDF = true after placing Shaurya_Thakur_CV.pdf inside public/
+  const HAS_CV_PDF = false;
+
+  cvBtn.addEventListener('click', () => {
+    playShutterTick('tick');
+    if (HAS_CV_PDF) {
+      const a = document.createElement('a');
+      a.href = `${BASE_URL}Shaurya_Thakur_CV.pdf`;
+      a.download = 'Shaurya_Thakur_CV.pdf';
+      a.click();
+      return;
+    }
+
+    document.getElementById('contact')?.scrollIntoView({
+      behavior: isReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+    showToast('Drop Shaurya_Thakur_CV.pdf into public/ to enable direct download');
+  });
+}
+
 function initAnimations() {
   if (isReducedMotion) return;
 
@@ -202,6 +234,7 @@ function initDossier() {
   renderTimeline();
   initLabSection();
   initCopyEmail();
+  initCvSlot();
   initAnimations();
 }
 

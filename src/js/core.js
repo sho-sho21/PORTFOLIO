@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const INTRO_STORAGE_KEY = 'st-intro-seen';
+const SOUND_STORAGE_KEY = 'st-sound-enabled';
 
 export const isReducedMotion =
   typeof window !== 'undefined' &&
@@ -15,6 +16,76 @@ export const isReducedMotion =
 let lenisInstance = null;
 let isNavigating = false;
 let preloaderPlayed = false;
+let soundEnabled = false;
+let audioCtx = null;
+let toastTimer = null;
+
+try {
+  soundEnabled = localStorage.getItem(SOUND_STORAGE_KEY) === '1';
+} catch {
+  soundEnabled = false;
+}
+
+export function playShutterTick(variant = 'tick') {
+  if (!soundEnabled || isReducedMotion) return;
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    filter.type = 'bandpass';
+    filter.frequency.value = variant === 'shutter' ? 980 : 1480;
+    filter.Q.value = 2.2;
+
+    osc.type = variant === 'shutter' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(variant === 'shutter' ? 240 : 420, now);
+    osc.frequency.exponentialRampToValueAtTime(
+      variant === 'shutter' ? 75 : 130,
+      now + 0.032
+    );
+
+    gain.gain.setValueAtTime(0.038, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.036);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.04);
+  } catch {
+    // Ignore audio context restrictions gracefully
+  }
+}
+
+export function showToast(message) {
+  let toast = document.querySelector('.editorial-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'editorial-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 3800);
+}
 
 export function normalizeRoutePath(pathname) {
   const baseNoSlash = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
@@ -182,11 +253,39 @@ function mountCinematicNav() {
         <li>
           <a href="${BASE_URL}dossier.html#contact" class="cinematic-nav__link">CONTACT</a>
         </li>
+        <li>
+          <button
+            type="button"
+            class="sound-toggle"
+            id="sound-toggle-btn"
+            aria-pressed="${soundEnabled ? 'true' : 'false'}"
+            aria-label="Toggle subtle UI shutter sound"
+          >
+            SOUND: ${soundEnabled ? 'ON' : 'OFF'}
+          </button>
+        </li>
       </ul>
     </nav>
   `;
 
   document.body.prepend(header);
+
+  const soundBtn = header.querySelector('#sound-toggle-btn');
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? '1' : '0');
+      } catch {
+        // Ignore storage error
+      }
+      soundBtn.textContent = `SOUND: ${soundEnabled ? 'ON' : 'OFF'}`;
+      soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+      if (soundEnabled) {
+        playShutterTick('tick');
+      }
+    });
+  }
 
   const onScroll = () => {
     header.classList.toggle('is-scrolled', window.scrollY > 24);
@@ -241,6 +340,7 @@ function revealCurtain(curtain) {
 
 export function navigateWithCurtain(targetUrl) {
   if (isNavigating) return;
+  playShutterTick('shutter');
   if (isReducedMotion) {
     window.location.assign(targetUrl);
     return;
@@ -423,7 +523,7 @@ function initEditorialCursor() {
   const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3.out' });
 
   const HALO_SELECTOR =
-    '.btn-archival, .cinematic-nav__link, .cinematic-nav__brand, .act-two__index-link, .intent-pill, .lens-tab, .sim-stage-btn, .ops-switch__btn, .ping-trigger, .lab-step-btn, .copy-pill, .copy-chip, .cs-back-link, .cs-next, .timeline-link';
+    '.btn-archival, .cinematic-nav__link, .cinematic-nav__brand, .sound-toggle, .act-two__index-link, .intent-pill, .lens-tab, .sim-stage-btn, .ops-switch__btn, .ping-trigger, .lab-step-btn, .copy-pill, .copy-chip, .cs-back-link, .cs-next, .timeline-link';
 
   document.addEventListener(
     'pointermove',

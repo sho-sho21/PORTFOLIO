@@ -1,5 +1,10 @@
 import '../styles/work.css';
-import { gsap, isReducedMotion, revealMaskedText } from './core.js';
+import {
+  gsap,
+  isReducedMotion,
+  revealMaskedText,
+  playShutterTick,
+} from './core.js';
 import { MODULES } from '../data/portfolio.js';
 import { renderArtworkPlate } from './plates.js';
 
@@ -178,6 +183,7 @@ function initWorkIndex() {
         btn.setAttribute('aria-selected', String(active));
       });
 
+      playShutterTick('tick');
       renderRows(selectedLens);
     });
   }
