@@ -1,5 +1,5 @@
 import '../styles/work.css';
-import { gsap, isReducedMotion } from './core.js';
+import { gsap, isReducedMotion, revealMaskedText } from './core.js';
 import { MODULES, FILMS } from '../data/portfolio.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -233,6 +233,11 @@ function initWorkIndex() {
       renderRows(selectedLens);
     });
   }
+
+  revealMaskedText(['.work-title', '.work-subtitle'], {
+    stagger: 0.08,
+    duration: 0.85,
+  });
 
   renderRows('all');
 }

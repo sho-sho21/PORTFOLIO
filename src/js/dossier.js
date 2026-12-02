@@ -1,5 +1,5 @@
 import '../styles/dossier.css';
-import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
+import { gsap, ScrollTrigger, isReducedMotion, revealMaskedText } from './core.js';
 import {
   PROFILE,
   TELEMETRY,
@@ -149,6 +149,20 @@ function initCopyEmail() {
 
 function initAnimations() {
   if (isReducedMotion) return;
+
+  revealMaskedText(['.dossier-title', '.dossier-positioning'], {
+    stagger: 0.1,
+    duration: 0.85,
+  });
+
+  revealMaskedText('.lab-title', {
+    duration: 0.85,
+    scrollTrigger: {
+      trigger: '#lab',
+      start: 'top 84%',
+      once: true,
+    },
+  });
 
   gsap.from('.timeline-entry', {
     y: 26,

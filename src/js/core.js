@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
+const INTRO_STORAGE_KEY = 'st-intro-seen';
 
 export const isReducedMotion =
   typeof window !== 'undefined' &&
@@ -13,8 +14,9 @@ export const isReducedMotion =
 
 let lenisInstance = null;
 let isNavigating = false;
+let preloaderPlayed = false;
 
-function normalizeRoutePath(pathname) {
+export function normalizeRoutePath(pathname) {
   const baseNoSlash = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
   let rel = pathname;
   if (baseNoSlash && rel.startsWith(baseNoSlash)) {
@@ -66,6 +68,94 @@ function mountEditorialCurtain() {
     document.body.appendChild(curtain);
   }
   return curtain;
+}
+
+function runFirstVisitPreloader(curtain) {
+  if (isReducedMotion) return false;
+  if (normalizeRoutePath(window.location.pathname) !== 'index.html') {
+    return false;
+  }
+
+  let alreadySeen = false;
+  try {
+    alreadySeen = sessionStorage.getItem(INTRO_STORAGE_KEY) === '1';
+  } catch {
+    alreadySeen = false;
+  }
+  if (alreadySeen) return false;
+
+  try {
+    sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+
+  if (curtain) {
+    gsap.set(curtain, { autoAlpha: 0 });
+  }
+
+  const preloader = document.createElement('div');
+  preloader.className = 'film-preloader';
+  preloader.setAttribute('aria-hidden', 'true');
+  preloader.innerHTML = `
+    <div class="film-preloader__slate">
+      <div class="film-preloader__top">
+        <span class="film-preloader__label">SHAURYA THAKUR · PRODUCTION 0&rarr;1</span>
+        <span class="film-preloader__counter" id="preloader-counter">00</span>
+      </div>
+      <div class="film-preloader__rule-wrap">
+        <div class="film-preloader__rule" id="preloader-rule"></div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(preloader);
+
+  const counterEl = preloader.querySelector('#preloader-counter');
+  const ruleEl = preloader.querySelector('#preloader-rule');
+  const state = { val: 0 };
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      preloader.remove();
+    },
+  });
+
+  tl.to(
+    state,
+    {
+      val: 100,
+      duration: 0.45,
+      ease: 'power2.out',
+      onUpdate: () => {
+        if (counterEl) {
+          const rounded = Math.round(state.val);
+          counterEl.textContent =
+            rounded < 100 ? String(rounded).padStart(2, '0') : '100';
+        }
+      },
+    },
+    0
+  )
+    .to(
+      ruleEl,
+      {
+        scaleX: 1,
+        duration: 0.45,
+        ease: 'power2.out',
+      },
+      0
+    )
+    .to(
+      preloader,
+      {
+        yPercent: -100,
+        duration: 0.4,
+        ease: 'power4.inOut',
+      },
+      0.45
+    );
+
+  return true;
 }
 
 function mountCinematicNav() {
@@ -234,8 +324,80 @@ function bindCurtainNavigation() {
   });
 }
 
+/**
+ * Wraps target elements' child nodes inside an overflow-hidden mask and wipes
+ * them vertically into place, adding a subtle heavy display settle when appropriate.
+ */
+export function revealMaskedText(targets, options = {}) {
+  const {
+    stagger = 0.1,
+    duration = 0.85,
+    delay = 0,
+    ease = 'power4.out',
+    scrollTrigger = null,
+    heavyDisplay = null,
+  } = options;
+
+  const elements = gsap.utils.toArray(targets).filter(Boolean);
+  if (!elements.length || isReducedMotion) return null;
+
+  const lines = elements.map((el) => {
+    const existing = el.querySelector(':scope > .mask-clip > .mask-line');
+    if (existing) return existing;
+
+    const clip = document.createElement('span');
+    clip.className = 'mask-clip';
+
+    const inner = document.createElement('span');
+    inner.className = 'mask-line';
+
+    while (el.firstChild) {
+      inner.appendChild(el.firstChild);
+    }
+
+    clip.appendChild(inner);
+    el.appendChild(clip);
+    return inner;
+  });
+
+  const useHeavy =
+    heavyDisplay !== null
+      ? heavyDisplay
+      : elements.some((el) => el.classList.contains('display-title'));
+
+  const fromVars = {
+    yPercent: 108,
+    scaleX: useHeavy ? 1.028 : 1,
+    scaleY: useHeavy ? 1.045 : 1,
+  };
+
+  const toVars = {
+    yPercent: 0,
+    scaleX: 1,
+    scaleY: 1,
+    duration,
+    delay,
+    stagger,
+    ease,
+    clearProps: 'transform',
+  };
+
+  if (scrollTrigger) {
+    toVars.scrollTrigger =
+      typeof scrollTrigger === 'object'
+        ? { start: 'top 86%', once: true, ...scrollTrigger }
+        : scrollTrigger;
+  }
+
+  return gsap.fromTo(lines, fromVars, toVars);
+}
+
 export function getLenis() {
   return lenisInstance;
+}
+
+export function isPreloaderActive() {
+  return preloaderPlayed;
 }
 
 export function initCore() {
@@ -245,7 +407,11 @@ export function initCore() {
   const curtain = mountEditorialCurtain();
   initSmoothScroll();
   bindCurtainNavigation();
-  revealCurtain(curtain);
+
+  preloaderPlayed = runFirstVisitPreloader(curtain);
+  if (!preloaderPlayed) {
+    revealCurtain(curtain);
+  }
 
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {

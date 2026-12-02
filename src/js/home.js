@@ -1,5 +1,11 @@
 import '../styles/home.css';
-import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
+import {
+  gsap,
+  ScrollTrigger,
+  isReducedMotion,
+  revealMaskedText,
+  isPreloaderActive,
+} from './core.js';
 import {
   MODULES,
   FILMS,
@@ -271,17 +277,17 @@ function initChoreography() {
   }
 
   const mm = gsap.matchMedia();
+  const introDelay = isPreloaderActive() ? 0.54 : 0.08;
+
+  revealMaskedText(['#title-first', '#title-last'], {
+    delay: introDelay,
+    stagger: 0.08,
+    duration: 0.9,
+    heavyDisplay: true,
+  });
 
   // Desktop (>= 769px): Pinned Act I + Pinned Vertical-to-Horizontal Showcase Reel
   mm.add('(min-width: 769px)', () => {
-    gsap.from('.title-line', {
-      y: 28,
-      opacity: 0,
-      duration: 0.85,
-      stagger: 0.08,
-      ease: 'power3.out',
-    });
-
     if (actOne && titleFirst && titleLast && editorialPlate) {
       gsap.set(editorialPlate, { scale: 0.88, opacity: 0.28 });
 
@@ -390,12 +396,10 @@ function initChoreography() {
 
   const manifestoLines = document.querySelectorAll('.manifesto-line');
   if (manifestoLines.length) {
-    gsap.from(manifestoLines, {
-      y: 36,
-      opacity: 0,
+    revealMaskedText(manifestoLines, {
+      stagger: 0.14,
       duration: 0.85,
-      stagger: 0.16,
-      ease: 'power3.out',
+      heavyDisplay: false,
       scrollTrigger: {
         trigger: '#manifesto-copy',
         start: 'top 84%',
@@ -404,14 +408,12 @@ function initChoreography() {
     });
   }
 
-  // Act IV — Closing Slate Reveal
+  // Act IV — Closing Slate Masked Reveal
   const closingHeadline = document.querySelector('.act-four__headline');
   if (closingHeadline) {
-    gsap.from(closingHeadline, {
-      y: 40,
-      opacity: 0,
-      duration: 0.85,
-      ease: 'power3.out',
+    revealMaskedText(closingHeadline, {
+      duration: 0.9,
+      heavyDisplay: true,
       scrollTrigger: {
         trigger: '#act-4',
         start: 'top 82%',

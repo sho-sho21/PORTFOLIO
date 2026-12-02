@@ -442,3 +442,98 @@ svg {
     letter-spacing: 0.12em;
   }
 }
+
+/* ─── Accessibility Utility ─── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── Masked Editorial Reveal Wrappers ─── */
+.mask-clip {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+.mask-line {
+  display: block;
+  will-change: transform;
+  transform-origin: left bottom;
+}
+
+/* ─── First-Visit Film-Leader Preloader (index.html only) ─── */
+.film-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background-color: var(--bg-celluloid);
+  color: var(--ink-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.film-preloader__slate {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.film-preloader__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.film-preloader__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.film-preloader__counter {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.film-preloader__rule-wrap {
+  width: 100%;
+  height: 1px;
+  background-color: var(--rule);
+  overflow: hidden;
+}
+
+.film-preloader__rule {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent-crimson);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-preloader {
+    display: none !important;
+  }
+}

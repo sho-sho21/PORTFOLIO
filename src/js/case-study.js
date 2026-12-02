@@ -1,5 +1,5 @@
 import '../styles/case-study.css';
-import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
+import { gsap, ScrollTrigger, isReducedMotion, revealMaskedText } from './core.js';
 import {
   MODULES,
   FILMS,
@@ -408,6 +408,20 @@ function bindArtifactInteractions(mod) {
 
 function initAnimations() {
   if (isReducedMotion) return;
+
+  revealMaskedText(['.cs-title', '.cs-role'], {
+    stagger: 0.1,
+    duration: 0.85,
+  });
+
+  revealMaskedText('.cs-artifact__title', {
+    duration: 0.85,
+    scrollTrigger: {
+      trigger: '.cs-artifact',
+      start: 'top 85%',
+      once: true,
+    },
+  });
 
   const heroBg = document.querySelector('.cs-hero__bg');
   if (heroBg) {
