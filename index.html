@@ -861,6 +861,236 @@
       transform: translateY(-1px);
     }
 
+    /* ─── Embedded Proof-of-Work Card Widgets ─── */
+    .card-widget {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      cursor: default;
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .widget-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 1. SHOSHO & ASU Local AI Workflow Simulator */
+    .sim-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sim-step {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .sim-step:hover {
+      border-color: var(--border-accent);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .sim-step.active {
+      border-color: #ff4d00;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 1px rgba(255, 77, 0, 0.22);
+    }
+
+    .sim-arrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .sim-readout {
+      margin-top: 0.6rem;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--surface-tint);
+      border-left: 2px solid #ff4d00;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* 2. RBP Finivis & MegoForex Growth Pipeline */
+    .pipeline-track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .pipeline-node {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 5px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pipeline-wire {
+      position: relative;
+      flex: 1;
+      min-width: 12px;
+      height: 1px;
+      background: var(--border-strong);
+      overflow: visible;
+    }
+
+    .pipeline-dot {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ff4d00;
+      box-shadow: 0 0 8px rgba(255, 77, 0, 0.75);
+      transform: translateY(-50%);
+      animation: signalFlow 2.1s linear infinite;
+    }
+
+    .pipeline-wire:nth-of-type(4) .pipeline-dot {
+      animation-delay: 0.4s;
+    }
+
+    .pipeline-wire:nth-of-type(6) .pipeline-dot {
+      animation-delay: 0.8s;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+    }
+
+    .bento-card:hover .pipeline-dot {
+      animation-duration: 0.95s;
+    }
+
+    @keyframes signalFlow {
+      0% { left: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: calc(100% - 5px); opacity: 0; }
+    }
+
+    /* 3. Lab / Side Quests Local AI Router Terminal */
+    .terminal-widget {
+      background: #10100e;
+      border-color: rgba(243, 241, 235, 0.14);
+      color: #f3f1eb;
+    }
+
+    html[data-theme="light"] .terminal-widget {
+      background: #181816;
+      border-color: rgba(17, 17, 17, 0.24);
+      color: #f3f1eb;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid rgba(243, 241, 235, 0.10);
+    }
+
+    .terminal-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #a8a29e;
+    }
+
+    .terminal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(243, 241, 235, 0.22);
+    }
+
+    .terminal-dot.live {
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
+    }
+
+    .ping-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #ffd7c4;
+      background: rgba(255, 77, 0, 0.16);
+      border: 1px solid rgba(255, 77, 0, 0.45);
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .ping-btn:hover {
+      background: rgba(255, 77, 0, 0.28);
+      border-color: #ff4d00;
+      transform: translateY(-1px);
+    }
+
+    .terminal-lines {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .term-cmd {
+      color: #d6d3cd;
+      word-break: break-word;
+    }
+
+    .term-ready {
+      color: #34d399;
+    }
+
+    .term-ping-line {
+      color: #ff8a57;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
     /* ─── Floating Bottom Glass Dock ─── */
     .dock-wrap {
       position: fixed;
@@ -1674,6 +1904,27 @@
         font-size: 11px;
         padding: 6px 10px;
       }
+      .card-widget {
+        padding: 0.65rem 0.7rem;
+      }
+      .sim-step {
+        font-size: 9.5px;
+        padding: 4px 7px;
+      }
+      .pipeline-track {
+        gap: 2px;
+      }
+      .pipeline-node {
+        font-size: 7.75px;
+        letter-spacing: -0.02em;
+        padding: 3px 4px;
+      }
+      .pipeline-wire {
+        min-width: 6px;
+      }
+      .terminal-lines {
+        font-size: 9.5px;
+      }
       .bento-card.span-12,
       .bento-card.span-7,
       .bento-card.span-5,
@@ -2180,6 +2431,20 @@
       let activeIntent = 'founders-office';
       let cmdSelection = 0;
       let filteredCmdItems = [];
+      let activeSimStep = '2';
+      let routerPingIdx = 0;
+
+      const SIM_STEPS = {
+        '1': 'WhatsApp booking query captured locally',
+        '2': 'Drafted rate-card reply via local model (0 cloud lock-in)',
+        '3': 'UPI payment link dispatched · ₹0 manual follow-up'
+      };
+
+      const ROUTER_PINGS = [
+        '[PING 1/3] ollama (qwen2.5-coder:7b) · 18ms · 0 cloud tokens',
+        '[PING 2/3] fastmcp tools synced · 4 local bridges active',
+        '[PING 3/3] claude-cli <-> gemini-api fallback [ARMED]'
+      ];
 
       const gridEl = document.getElementById('bento-grid');
       const lensLabelEl = document.getElementById('active-lens-label');
@@ -2339,6 +2604,61 @@
 
           const visibleTags = mod.tags.slice(0, 4).map(t => `<span class="tag">${t}</span>`).join('');
 
+          let widgetHtml = '';
+          if (mod.id === 'shosho-asu') {
+            widgetHtml = `
+              <div class="card-widget sim-widget" data-widget="shosho-sim">
+                <div class="widget-label">
+                  <span>Local AI Workflow Simulator</span>
+                  <span>Interactive</span>
+                </div>
+                <div class="sim-steps">
+                  <button type="button" class="sim-step${activeSimStep === '1' ? ' active' : ''}" data-sim-step="1">01. Guest Inquiry</button>
+                  <span class="sim-arrow" aria-hidden="true">→</span>
+                  <button type="button" class="sim-step${activeSimStep === '2' ? ' active' : ''}" data-sim-step="2">02. Local AI Agent</button>
+                  <span class="sim-arrow" aria-hidden="true">→</span>
+                  <button type="button" class="sim-step${activeSimStep === '3' ? ' active' : ''}" data-sim-step="3">03. Razorpay / UPI</button>
+                </div>
+                <div class="sim-readout" data-sim-readout>${SIM_STEPS[activeSimStep]}</div>
+              </div>
+            `;
+          } else if (mod.id === 'rbp-megoforex') {
+            widgetHtml = `
+              <div class="card-widget pipeline-widget" data-widget="rbp-pipeline">
+                <div class="widget-label">
+                  <span>Growth Stack Signal Flow</span>
+                  <span>Live Telemetry</span>
+                </div>
+                <div class="pipeline-track" aria-label="Growth pipeline: PhantomBuster to Instantly.ai to Zoho Flow to Interakt">
+                  <span class="pipeline-node">PhantomBuster</span>
+                  <span class="pipeline-wire" aria-hidden="true"><span class="pipeline-dot"></span></span>
+                  <span class="pipeline-node">Instantly.ai</span>
+                  <span class="pipeline-wire" aria-hidden="true"><span class="pipeline-dot"></span></span>
+                  <span class="pipeline-node">Zoho Flow</span>
+                  <span class="pipeline-wire" aria-hidden="true"><span class="pipeline-dot"></span></span>
+                  <span class="pipeline-node">Interakt</span>
+                </div>
+              </div>
+            `;
+          } else if (mod.id === 'lab-side-quests') {
+            widgetHtml = `
+              <div class="card-widget terminal-widget" data-widget="lab-router">
+                <div class="terminal-head">
+                  <span class="terminal-dots">
+                    <span class="terminal-dot live" aria-hidden="true"></span>
+                    <span>local-router.sh</span>
+                  </span>
+                  <button type="button" class="ping-btn" data-ping-router>Ping Router</button>
+                </div>
+                <div class="terminal-lines">
+                  <div class="term-cmd">&gt; route --local ollama -&gt; fastmcp</div>
+                  <div class="term-cmd">&gt; bridge claude-cli | gemini-api <span class="term-ready">[READY]</span></div>
+                  <div class="term-ping-line" data-ping-output>${ROUTER_PINGS[routerPingIdx]}</div>
+                </div>
+              </div>
+            `;
+          }
+
           card.innerHTML = `
             <div>
               <div class="card-top">
@@ -2348,6 +2668,7 @@
               <h3 class="card-title">${mod.title}${extBadgeHtml}</h3>
               <div class="card-role">${mod.role}</div>
               <p class="card-desc">${mod.summary}</p>
+              ${widgetHtml}
             </div>
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div class="card-metric"><span class="card-metric-dot"></span><span>${mod.metric}</span></div>
@@ -2357,6 +2678,34 @@
               </div>
             </div>
           `;
+
+          card.querySelectorAll('.card-widget').forEach(widget => {
+            widget.addEventListener('click', (e) => e.stopPropagation());
+            widget.addEventListener('keydown', (e) => e.stopPropagation());
+          });
+
+          const simButtons = card.querySelectorAll('[data-sim-step]');
+          const simReadout = card.querySelector('[data-sim-readout]');
+          if (simButtons.length && simReadout) {
+            simButtons.forEach(btn => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                activeSimStep = btn.dataset.simStep;
+                simButtons.forEach(b => b.classList.toggle('active', b.dataset.simStep === activeSimStep));
+                simReadout.textContent = SIM_STEPS[activeSimStep];
+              });
+            });
+          }
+
+          const pingBtn = card.querySelector('[data-ping-router]');
+          const pingOut = card.querySelector('[data-ping-output]');
+          if (pingBtn && pingOut) {
+            pingBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              routerPingIdx = (routerPingIdx + 1) % ROUTER_PINGS.length;
+              pingOut.textContent = ROUTER_PINGS[routerPingIdx];
+            });
+          }
 
           card.addEventListener('click', () => openDrawer(idx));
           card.addEventListener('keydown', (e) => {
