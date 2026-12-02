@@ -1104,9 +1104,38 @@
     align-items: flex-start;
   }
 
+  .act-two__sticky {
+    height: auto;
+    min-height: 0;
+    padding-top: 2.75rem;
+    padding-bottom: 2.25rem;
+    gap: 1.25rem;
+  }
+
+  .reel-viewport {
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block: 0.5rem;
+  }
+
+  .reel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reel-track {
+    touch-action: pan-x pan-y;
+  }
+
   .feature-poster {
-    width: 88vw;
+    width: 86vw;
+    min-height: 460px;
+    height: auto;
     padding: 1.25rem;
+    scroll-snap-align: center;
+    touch-action: pan-x pan-y;
   }
 
   .poster__top {
@@ -1134,5 +1163,25 @@
   .reel-hud__bar-wrap,
   .reel-hud__hint {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-two__sticky {
+    height: auto;
+    min-height: 0;
+    padding-block: 3rem;
+    gap: 1.5rem;
+  }
+
+  .reel-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .feature-poster {
+    min-height: 480px;
+    height: auto;
+    scroll-snap-align: start;
   }
 }

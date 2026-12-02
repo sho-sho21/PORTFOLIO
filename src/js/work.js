@@ -1,5 +1,5 @@
 import '../styles/work.css';
-import { gsap } from './core.js';
+import { gsap, isReducedMotion } from './core.js';
 import { MODULES, FILMS } from '../data/portfolio.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -8,7 +8,7 @@ function buildPosterMedia(mod) {
   if (mod.id === 'tfps-iitkgp') {
     return `
       <div class="fp-film-grid">
-        ${FILMS.map((f) => `<img src="${f.thumb}" alt="${f.title}" loading="lazy" />`).join('')}
+        ${FILMS.map((f) => `<img src="${f.thumb}" alt="${f.title}" />`).join('')}
       </div>
     `;
   }
@@ -176,18 +176,20 @@ function initWorkIndex() {
       .join('');
 
     const rows = rowsContainer.querySelectorAll('.archive-row');
-    gsap.fromTo(
-      rows,
-      { y: 18, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.45,
-        stagger: 0.045,
-        ease: 'power3.out',
-        clearProps: 'opacity,transform',
-      }
-    );
+    if (!isReducedMotion) {
+      gsap.fromTo(
+        rows,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.045,
+          ease: 'power3.out',
+          clearProps: 'opacity,transform',
+        }
+      );
+    }
 
     rows.forEach((row) => {
       const mod = MODULES.find((m) => m.id === row.dataset.modId);

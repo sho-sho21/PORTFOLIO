@@ -1,5 +1,5 @@
 import '../styles/home.css';
-import { gsap, ScrollTrigger } from './core.js';
+import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
 import {
   MODULES,
   FILMS,
@@ -80,7 +80,7 @@ function buildPosterVisual(mod) {
         (film) => `
           <div class="film-still">
             <div class="film-still__frame">
-              <img src="${film.thumb}" alt="${film.title}" loading="lazy" />
+              <img src="${film.thumb}" alt="${film.title}" />
             </div>
             <span class="film-still__title">${film.title}</span>
           </div>
@@ -217,6 +217,41 @@ function initContactSlate() {
   selectIntent(activeKey);
 }
 
+function updateReelHud(progress) {
+  const progressBar = document.getElementById('reel-progress-bar');
+  const counterEl = document.getElementById('reel-counter');
+  const activeTitleEl = document.getElementById('reel-active-title');
+
+  if (progressBar) {
+    progressBar.style.transform = `scaleX(${progress})`;
+  }
+  const total = REEL_MODULES.length;
+  const idx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+  if (counterEl) {
+    counterEl.textContent = `REEL ${String(idx + 1).padStart(2, '0')} / ${String(
+      total
+    ).padStart(2, '0')}`;
+  }
+  if (activeTitleEl && REEL_MODULES[idx]) {
+    activeTitleEl.textContent = REEL_MODULES[idx].title.toUpperCase();
+  }
+}
+
+function bindMobileSnapHud() {
+  const viewport = document.querySelector('.reel-viewport');
+  if (!viewport) return undefined;
+
+  const onViewportScroll = () => {
+    const maxScroll = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
+    const ratio = Math.min(1, Math.max(0, viewport.scrollLeft / maxScroll));
+    updateReelHud(ratio);
+  };
+
+  viewport.addEventListener('scroll', onViewportScroll, { passive: true });
+  onViewportScroll();
+  return () => viewport.removeEventListener('scroll', onViewportScroll);
+}
+
 function initChoreography() {
   const actOne = document.getElementById('act-1');
   const titleFirst = document.getElementById('title-first');
@@ -224,138 +259,109 @@ function initChoreography() {
   const ghostMark = document.querySelector('.ghost-mark');
   const editorialPlate = document.querySelector('.editorial-plate');
   const actOneCredits = document.querySelector('.act-one__credits');
-
-  // Subtle initial entrance on wrapper lines so scroll transforms on #title-first/#title-last never conflict
-  gsap.from('.title-line', {
-    y: 28,
-    opacity: 0,
-    duration: 0.85,
-    stagger: 0.08,
-    ease: 'power3.out',
-  });
-
-  // Act I — Pinned 3-Layer Parallax Opening Sequence
-  if (actOne && titleFirst && titleLast && editorialPlate) {
-    gsap.set(editorialPlate, { scale: 0.88, opacity: 0.28 });
-
-    const actOneTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: actOne,
-        start: 'top top',
-        end: '+=105%',
-        pin: true,
-        scrub: 0.65,
-        anticipatePin: 1,
-      },
-    });
-
-    actOneTl
-      .to(
-        ghostMark,
-        {
-          scale: 1.12,
-          yPercent: -10,
-          opacity: 0.02,
-          ease: 'none',
-        },
-        0
-      )
-      .to(
-        titleFirst,
-        {
-          xPercent: -16,
-          yPercent: -24,
-          opacity: 0.1,
-          ease: 'power1.inOut',
-        },
-        0
-      )
-      .to(
-        titleLast,
-        {
-          xPercent: 16,
-          yPercent: 24,
-          opacity: 0.1,
-          ease: 'power1.inOut',
-        },
-        0
-      )
-      .to(
-        actOneCredits,
-        {
-          y: -24,
-          opacity: 0,
-          ease: 'power1.out',
-        },
-        0
-      )
-      .to(
-        editorialPlate,
-        {
-          scale: 1.02,
-          opacity: 1,
-          ease: 'power2.out',
-          duration: 0.65,
-        },
-        0
-      )
-      .to(
-        editorialPlate,
-        {
-          yPercent: -14,
-          scale: 0.94,
-          opacity: 0.18,
-          ease: 'power1.in',
-          duration: 0.35,
-        },
-        0.65
-      );
-  }
-
-  // Act II — Pinned Vertical-to-Horizontal Showcase Reel
   const actTwo = document.getElementById('act-2');
   const reelTrack = document.getElementById('reel-track');
-  const progressBar = document.getElementById('reel-progress-bar');
-  const counterEl = document.getElementById('reel-counter');
-  const activeTitleEl = document.getElementById('reel-active-title');
 
-  if (actTwo && reelTrack) {
-    const getScrollDistance = () =>
-      Math.max(1, reelTrack.scrollWidth - window.innerWidth);
-
-    gsap.to(reelTrack, {
-      x: () => -getScrollDistance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: actTwo,
-        start: 'top top',
-        end: () => `+=${getScrollDistance()}`,
-        pin: true,
-        scrub: 0.75,
-        invalidateOnRefresh: true,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          if (progressBar) {
-            progressBar.style.transform = `scaleX(${self.progress})`;
-          }
-          const total = REEL_MODULES.length;
-          const idx = Math.min(
-            total - 1,
-            Math.max(0, Math.round(self.progress * (total - 1)))
-          );
-          if (counterEl) {
-            counterEl.textContent = `REEL ${String(idx + 1).padStart(
-              2,
-              '0'
-            )} / ${String(total).padStart(2, '0')}`;
-          }
-          if (activeTitleEl && REEL_MODULES[idx]) {
-            activeTitleEl.textContent = REEL_MODULES[idx].title.toUpperCase();
-          }
-        },
-      },
-    });
+  if (isReducedMotion) {
+    if (editorialPlate) {
+      gsap.set(editorialPlate, { opacity: 0.35, scale: 0.96 });
+    }
+    bindMobileSnapHud();
+    return;
   }
+
+  const mm = gsap.matchMedia();
+
+  // Desktop (>= 769px): Pinned Act I + Pinned Vertical-to-Horizontal Showcase Reel
+  mm.add('(min-width: 769px)', () => {
+    gsap.from('.title-line', {
+      y: 28,
+      opacity: 0,
+      duration: 0.85,
+      stagger: 0.08,
+      ease: 'power3.out',
+    });
+
+    if (actOne && titleFirst && titleLast && editorialPlate) {
+      gsap.set(editorialPlate, { scale: 0.88, opacity: 0.28 });
+
+      const actOneTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: actOne,
+          start: 'top top',
+          end: '+=105%',
+          pin: true,
+          scrub: 0.65,
+          anticipatePin: 1,
+        },
+      });
+
+      actOneTl
+        .to(
+          ghostMark,
+          { scale: 1.12, yPercent: -10, opacity: 0.02, ease: 'none' },
+          0
+        )
+        .to(
+          titleFirst,
+          { xPercent: -16, yPercent: -24, opacity: 0.1, ease: 'power1.inOut' },
+          0
+        )
+        .to(
+          titleLast,
+          { xPercent: 16, yPercent: 24, opacity: 0.1, ease: 'power1.inOut' },
+          0
+        )
+        .to(actOneCredits, { y: -24, opacity: 0, ease: 'power1.out' }, 0)
+        .to(
+          editorialPlate,
+          { scale: 1.02, opacity: 1, ease: 'power2.out', duration: 0.65 },
+          0
+        )
+        .to(
+          editorialPlate,
+          {
+            yPercent: -14,
+            scale: 0.94,
+            opacity: 0.18,
+            ease: 'power1.in',
+            duration: 0.35,
+          },
+          0.65
+        );
+    }
+
+    if (actTwo && reelTrack) {
+      const getScrollDistance = () =>
+        Math.max(1, reelTrack.scrollWidth - window.innerWidth);
+
+      gsap.to(reelTrack, {
+        x: () => -getScrollDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: actTwo,
+          start: 'top top',
+          end: () => `+=${getScrollDistance()}`,
+          pin: true,
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+          onUpdate: (self) => updateReelHud(self.progress),
+        },
+      });
+    }
+  });
+
+  // Mobile (<= 768px): Zero pin traps — native vertical flow + touch horizontal snap track
+  mm.add('(max-width: 768px)', () => {
+    if (editorialPlate) {
+      gsap.set(editorialPlate, { scale: 0.92, opacity: 0.35 });
+    }
+    const cleanupSnap = bindMobileSnapHud();
+    return () => {
+      cleanupSnap?.();
+    };
+  });
 
   // Act III — Archival Paper Horizontal Drift & Staggered Manifesto Reveal
   const ledgerRows = document.querySelectorAll('.ledger-row');
@@ -364,7 +370,7 @@ function initChoreography() {
     const dir = Number(row.dataset.drift || 1);
     if (!track) return;
 
-    const shift = window.innerWidth < 768 ? 12 : 28;
+    const shift = window.innerWidth < 768 ? 10 : 28;
     gsap.fromTo(
       track,
       { x: -dir * shift },

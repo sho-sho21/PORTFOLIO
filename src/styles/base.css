@@ -113,6 +113,41 @@ svg {
   color: var(--bg-celluloid);
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent-active);
+  outline-offset: 3px;
+}
+
+/* ─── Top Scroll Progress Hairline (2px) ─── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9200;
+  pointer-events: none;
+  background-color: var(--accent-active);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .page-curtain {
+    display: none !important;
+  }
+}
+
 /* ─── Global 16mm Film Grain Overlay ─── */
 .film-grain {
   position: fixed;

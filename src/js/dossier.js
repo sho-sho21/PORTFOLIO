@@ -1,5 +1,5 @@
 import '../styles/dossier.css';
-import { gsap, ScrollTrigger } from './core.js';
+import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
 import {
   PROFILE,
   TELEMETRY,
@@ -148,6 +148,8 @@ function initCopyEmail() {
 }
 
 function initAnimations() {
+  if (isReducedMotion) return;
+
   gsap.from('.timeline-entry', {
     y: 26,
     opacity: 0,

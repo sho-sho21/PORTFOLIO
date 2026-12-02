@@ -7,6 +7,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
+export const isReducedMotion =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let lenisInstance = null;
 let isNavigating = false;
 
@@ -28,13 +32,37 @@ function mountFilmGrain() {
   document.body.appendChild(grain);
 }
 
+function mountScrollProgress() {
+  let bar = document.querySelector('.scroll-progress');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+  }
+
+  const updateProgress = () => {
+    const maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    bar.style.transform = `scaleX(${ratio})`;
+  };
+
+  updateProgress();
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+}
+
 function mountEditorialCurtain() {
   let curtain = document.querySelector('.page-curtain');
   if (!curtain) {
     curtain = document.createElement('div');
     curtain.className = 'page-curtain';
     curtain.setAttribute('aria-hidden', 'true');
-    curtain.innerHTML = '<span class="page-curtain__mark">SHAURYA THAKUR · ARCHIVE</span>';
+    curtain.innerHTML =
+      '<span class="page-curtain__mark">SHAURYA THAKUR · ARCHIVE</span>';
     document.body.appendChild(curtain);
   }
   return curtain;
@@ -78,16 +106,18 @@ function mountCinematicNav() {
 }
 
 function initSmoothScroll() {
+  if (isReducedMotion) return null;
   if (lenisInstance) return lenisInstance;
 
+  // Desktop wheel/trackpad smooth scroll; syncTouch stays false so mobile touch stays 100% native
   lenisInstance = new Lenis({
-    duration: 1.15,
+    duration: 1.05,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     orientation: 'vertical',
     gestureOrientation: 'vertical',
     smoothWheel: true,
-    wheelMultiplier: 1,
-    touchMultiplier: 1.5,
+    syncTouch: false,
+    wheelMultiplier: 0.95,
   });
 
   lenisInstance.on('scroll', ScrollTrigger.update);
@@ -103,11 +133,15 @@ function initSmoothScroll() {
 
 function revealCurtain(curtain) {
   isNavigating = false;
+  if (isReducedMotion) {
+    gsap.set(curtain, { autoAlpha: 0 });
+    return;
+  }
   gsap.killTweensOf(curtain);
   gsap.set(curtain, { autoAlpha: 1, yPercent: 0 });
   gsap.to(curtain, {
     yPercent: -100,
-    duration: 0.65,
+    duration: 0.6,
     ease: 'power3.inOut',
     onComplete: () => {
       gsap.set(curtain, { autoAlpha: 0 });
@@ -117,6 +151,11 @@ function revealCurtain(curtain) {
 
 export function navigateWithCurtain(targetUrl) {
   if (isNavigating) return;
+  if (isReducedMotion) {
+    window.location.assign(targetUrl);
+    return;
+  }
+
   const curtain = mountEditorialCurtain();
   isNavigating = true;
 
@@ -128,7 +167,7 @@ export function navigateWithCurtain(targetUrl) {
   gsap.set(curtain, { autoAlpha: 1, yPercent: 100 });
   gsap.to(curtain, {
     yPercent: 0,
-    duration: 0.45,
+    duration: 0.42,
     ease: 'power3.inOut',
     onComplete: () => {
       window.location.assign(targetUrl);
@@ -173,16 +212,19 @@ function bindCurtainNavigation() {
       return;
     }
 
-    // Same-page hash navigation uses Lenis smooth scroll instead of a full curtain reload
-    if (
-      destination.pathname === window.location.pathname &&
-      destination.search === window.location.search &&
-      destination.hash
-    ) {
+    const sameRoute =
+      normalizeRoutePath(destination.pathname) ===
+      normalizeRoutePath(window.location.pathname);
+
+    if (sameRoute && destination.search === window.location.search && destination.hash) {
       const targetEl = document.querySelector(destination.hash);
-      if (targetEl && lenisInstance) {
+      if (targetEl) {
         event.preventDefault();
-        lenisInstance.scrollTo(targetEl, { offset: -72 });
+        if (lenisInstance && !isReducedMotion) {
+          lenisInstance.scrollTo(targetEl, { offset: -72 });
+        } else {
+          targetEl.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth' });
+        }
       }
       return;
     }
@@ -198,13 +240,13 @@ export function getLenis() {
 
 export function initCore() {
   mountFilmGrain();
+  mountScrollProgress();
   mountCinematicNav();
   const curtain = mountEditorialCurtain();
   initSmoothScroll();
   bindCurtainNavigation();
   revealCurtain(curtain);
 
-  // Ensure bfcache back/forward navigations never leave the curtain blocking the screen
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
       lenisInstance?.start();

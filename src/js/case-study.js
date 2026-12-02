@@ -1,5 +1,5 @@
 import '../styles/case-study.css';
-import { gsap, ScrollTrigger } from './core.js';
+import { gsap, ScrollTrigger, isReducedMotion } from './core.js';
 import {
   MODULES,
   FILMS,
@@ -407,6 +407,8 @@ function bindArtifactInteractions(mod) {
 }
 
 function initAnimations() {
+  if (isReducedMotion) return;
+
   const heroBg = document.querySelector('.cs-hero__bg');
   if (heroBg) {
     gsap.to(heroBg, {
