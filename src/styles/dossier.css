@@ -48,7 +48,7 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--rule);
   background-color: #0d0d0b;
 }
 
@@ -57,7 +57,12 @@
   height: 100%;
   object-fit: cover;
   object-position: center 18%;
-  filter: contrast(1.06) saturate(0.92);
+  filter: contrast(1.06) saturate(0.88) brightness(0.92);
+  transition: filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dossier-portrait-plate__frame:hover .dossier-portrait-plate__img {
+  filter: contrast(1.08) saturate(1.0) brightness(0.98);
 }
 
 .dossier-portrait-plate__mark {
