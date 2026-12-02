@@ -4,8 +4,10 @@ import {
   ScrollTrigger,
   isReducedMotion,
   revealMaskedText,
+  initMaskedReveals,
   isPreloaderActive,
   playShutterTick,
+  showToast,
 } from './core.js';
 import {
   MODULES,
@@ -187,14 +189,17 @@ function initContactSlate() {
 
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
+      playShutterTick('tick');
       try {
         await navigator.clipboard.writeText(PROFILE.email);
-        copyBtn.textContent = 'COPIED';
+        copyBtn.textContent = 'COPIED ✓';
+        showToast(`COPIED · ${PROFILE.email}`);
         setTimeout(() => {
           copyBtn.textContent = 'COPY';
-        }, 1600);
+        }, 1800);
       } catch {
         copyBtn.textContent = PROFILE.email;
+        showToast(`EMAIL · ${PROFILE.email}`);
       }
     });
   }
@@ -247,6 +252,10 @@ function hydrateHeroAssets() {
   const atmosphereImg = document.getElementById('hero-atmosphere-img');
   if (atmosphereImg && ASSETS['mood-wires']) {
     atmosphereImg.src = ASSETS['mood-wires'].path;
+  }
+  const closingAtmosphereImg = document.getElementById('closing-atmosphere-img');
+  if (closingAtmosphereImg && ASSETS['mood-red-shore']) {
+    closingAtmosphereImg.src = ASSETS['mood-red-shore'].path;
   }
 }
 
@@ -427,14 +436,32 @@ function initChoreography() {
     };
   });
 
-  // Act III — Archival Paper Horizontal Drift & Staggered Manifesto Reveal
+  // Act III — Archival Paper Horizontal Drift, Drawing Hairline Rules & Masked Manifesto
+  const ledgerRules = document.querySelectorAll('.ledger-rule');
+  ledgerRules.forEach((rule) => {
+    gsap.fromTo(
+      rule,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        duration: 0.78,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: rule,
+          start: 'top 90%',
+          once: true,
+        },
+      }
+    );
+  });
+
   const ledgerRows = document.querySelectorAll('.ledger-row');
   ledgerRows.forEach((row) => {
     const track = row.querySelector('.ledger-row__track');
     const dir = Number(row.dataset.drift || 1);
     if (!track) return;
 
-    const shift = window.innerWidth < 768 ? 10 : 28;
+    const shift = window.innerWidth < 768 ? 10 : 24;
     gsap.fromTo(
       track,
       { x: -dir * shift },
@@ -452,17 +479,12 @@ function initChoreography() {
     );
   });
 
-  const manifestoLines = document.querySelectorAll('.manifesto-line');
-  if (manifestoLines.length) {
-    revealMaskedText(manifestoLines, {
+  const manifestoCopy = document.getElementById('manifesto-copy');
+  if (manifestoCopy) {
+    initMaskedReveals(manifestoCopy, {
       stagger: 0.14,
       duration: 0.85,
-      heavyDisplay: false,
-      scrollTrigger: {
-        trigger: '#manifesto-copy',
-        start: 'top 84%',
-        once: true,
-      },
+      start: 'top 84%',
     });
   }
 
@@ -480,6 +502,7 @@ function initChoreography() {
     });
   }
 
+  ScrollTrigger.refresh();
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => {
       ScrollTrigger.refresh();
