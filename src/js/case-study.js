@@ -6,6 +6,7 @@ import {
   SHOSHO_SIM_STEPS,
   LAXMI_OPS_MODES,
 } from '../data/portfolio.js';
+import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const CASE_STUDIES = MODULES.slice(0, 6);
@@ -279,7 +280,7 @@ function buildTfpsArtifact(mod) {
         </div>
         <div class="screening-card__meta">
           <div class="screening-card__top">
-            <span class="credit-meta">REEL 0${i + 1}</span>
+            <span class="credit-meta">FRAME 0${i + 1}A</span>
             <span class="credit-meta screening-card__badge">${film.badge}</span>
           </div>
           <h3 class="screening-card__title">${film.title}</h3>
@@ -496,6 +497,7 @@ function renderCaseStudy() {
   root.innerHTML = `
     <section class="cs-hero">
       <div class="cs-hero__bg" aria-hidden="true">
+        <div class="cs-hero__artwork">${renderArtworkPlate(mod.id, 'hero')}</div>
         <span class="cs-hero__ghost">${num}</span>
       </div>
 

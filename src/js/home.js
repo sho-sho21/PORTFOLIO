@@ -8,96 +8,13 @@ import {
 } from './core.js';
 import {
   MODULES,
-  FILMS,
   CONTACT_INTENTS,
   PROFILE,
 } from '../data/portfolio.js';
+import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const REEL_MODULES = MODULES.slice(0, 6);
-
-function buildPosterVisual(mod) {
-  switch (mod.id) {
-    case 'shosho-asu':
-      return `
-        <div class="vis-orbital" aria-hidden="true">
-          <div class="vis-orbital__rings">
-            <span></span><span></span><span></span>
-          </div>
-          <div class="vis-data-stack">
-            <span>MODE // <strong>LOCAL-FIRST DESKTOP COMPANION</strong></span>
-            <span>STACK // <strong>OLLAMA + FASTMCP + RAZORPAY / UPI</strong></span>
-            <span>MARKETS // <strong>HIMACHAL · GOA · INDIAN SMBS</strong></span>
-          </div>
-        </div>
-      `;
-    case 'rbp-megoforex':
-      return `
-        <div class="vis-pipeline" aria-hidden="true">
-          <div class="vis-node">01 · PhantomBuster</div>
-          <div class="vis-node">02 · Instantly.ai</div>
-          <div class="vis-node">03 · Zoho Flow</div>
-          <div class="vis-node">04 · Interakt</div>
-        </div>
-      `;
-    case 'amarys-hygge':
-      return `
-        <div class="vis-hospitality" aria-hidden="true">
-          <div class="vis-seal">
-            <span class="vis-seal__kicker">MAKEMYTRIP RECOGNITION</span>
-            <span class="vis-seal__award">“Hidden Gem of the Year”</span>
-          </div>
-          <svg class="vis-contours" viewBox="0 0 260 80" fill="none">
-            <path d="M2 74 L58 26 L98 54 L154 12 L210 48 L258 20" stroke="rgba(236,231,220,0.45)" stroke-width="1.2" />
-            <path d="M2 78 L72 44 L120 64 L178 28 L258 62" stroke="rgba(230,57,38,0.65)" stroke-width="1" />
-          </svg>
-        </div>
-      `;
-    case 'laxmi-eent':
-      return `
-        <div class="vis-strata" aria-hidden="true">
-          <div class="vis-bricks">
-            <span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div class="vis-data-stack">
-            <span>THROUGHPUT // <strong>15,000+ BRICK UNITS / DAY</strong></span>
-            <span>FLOOR // <strong>70–80 WORKFORCE · BITS PILANI B2B · EXCEL SOPS</strong></span>
-          </div>
-        </div>
-      `;
-    case 'toto-infotainment':
-      return `
-        <div class="vis-toto" aria-hidden="true">
-          <div class="vis-data-stack">
-            <span>BENCHMARK // <strong>DUOLINGO TAXONOMY TEARDOWN</strong></span>
-            <span>SURFACE // <strong>HOMETOTOINFOTAINMENT.NETLIFY.APP</strong></span>
-          </div>
-          <div class="vis-bars">
-            <span style="height:28%"></span>
-            <span style="height:46%"></span>
-            <span style="height:64%"></span>
-            <span style="height:92%"></span>
-          </div>
-        </div>
-      `;
-    case 'tfps-iitkgp': {
-      const frames = FILMS.map(
-        (film) => `
-          <div class="film-still">
-            <div class="film-still__frame">
-              <img src="${film.thumb}" alt="${film.title}" />
-            </div>
-            <span class="film-still__title">${film.title}</span>
-          </div>
-        `
-      ).join('');
-      return `<div class="vis-filmstrip" aria-label="TFPS Directed Filmography">${frames}</div>`;
-    }
-    default:
-      return '';
-  }
-}
 
 function renderShowcaseReel() {
   const track = document.getElementById('reel-track');
@@ -130,7 +47,9 @@ function renderShowcaseReel() {
         </div>
 
         <div class="poster__visual">
-          ${buildPosterVisual(mod)}
+          <div class="plate-parallax">
+            ${renderArtworkPlate(mod.id, 'poster')}
+          </div>
         </div>
 
         <div class="poster__bottom">
@@ -342,7 +261,7 @@ function initChoreography() {
       const getScrollDistance = () =>
         Math.max(1, reelTrack.scrollWidth - window.innerWidth);
 
-      gsap.to(reelTrack, {
+      const reelTween = gsap.to(reelTrack, {
         x: () => -getScrollDistance(),
         ease: 'none',
         scrollTrigger: {
@@ -355,6 +274,28 @@ function initChoreography() {
           anticipatePin: 1,
           onUpdate: (self) => updateReelHud(self.progress),
         },
+      });
+
+      // Inner-frame parallax shift (scale 1.06 + gentle translateX) inside each poster
+      reelTrack.querySelectorAll('.feature-poster').forEach((poster) => {
+        const inner = poster.querySelector('.plate-parallax');
+        if (!inner) return;
+        gsap.fromTo(
+          inner,
+          { xPercent: -4, scale: 1.06 },
+          {
+            xPercent: 4,
+            scale: 1.06,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: poster,
+              containerAnimation: reelTween,
+              start: 'left right',
+              end: 'right left',
+              scrub: true,
+            },
+          }
+        );
       });
     }
   });

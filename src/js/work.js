@@ -1,58 +1,11 @@
 import '../styles/work.css';
 import { gsap, isReducedMotion, revealMaskedText } from './core.js';
-import { MODULES, FILMS } from '../data/portfolio.js';
+import { MODULES } from '../data/portfolio.js';
+import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
 function buildPosterMedia(mod) {
-  if (mod.id === 'tfps-iitkgp') {
-    return `
-      <div class="fp-film-grid">
-        ${FILMS.map((f) => `<img src="${f.thumb}" alt="${f.title}" />`).join('')}
-      </div>
-    `;
-  }
-
-  if (mod.id === 'rbp-megoforex') {
-    return `
-      <div class="fp-graphic">
-        <span>PIPELINE // <strong>PHANTOMBUSTER → INSTANTLY</strong></span>
-        <span>CRM // <strong>ZOHO FLOW → INTERAKT</strong></span>
-        <span>SCOPE // <strong>2 END-TO-END SITE LAUNCHES</strong></span>
-      </div>
-    `;
-  }
-
-  if (mod.id === 'amarys-hygge') {
-    return `
-      <div class="fp-graphic">
-        <span>AWARD // <strong>MAKEMYTRIP HIDDEN GEM</strong></span>
-        <span>CHANNELS // <strong>BRAND · PRINT · GMB SEO</strong></span>
-        <span>REGION // <strong>MANALI, HIMACHAL PRADESH</strong></span>
-      </div>
-    `;
-  }
-
-  if (mod.id === 'laxmi-eent') {
-    return `
-      <div class="fp-graphic">
-        <span>THROUGHPUT // <strong>15,000+ UNITS / DAY</strong></span>
-        <span>FLOOR // <strong>70–80 WORKFORCE · EXCEL OPS</strong></span>
-        <span>B2B // <strong>BITS PILANI INSTITUTIONAL</strong></span>
-      </div>
-    `;
-  }
-
-  if (mod.id === 'toto-infotainment') {
-    return `
-      <div class="fp-graphic">
-        <span>BENCHMARK // <strong>DUOLINGO TEARDOWN</strong></span>
-        <span>SYSTEM // <strong>DATA CLEANING + TAXONOMY</strong></span>
-        <span>LIVE // <strong>HOMETOTOINFOTAINMENT.NETLIFY.APP</strong></span>
-      </div>
-    `;
-  }
-
   if (mod.id === 'lab-side-quests') {
     return `
       <div class="fp-graphic">
@@ -63,13 +16,7 @@ function buildPosterMedia(mod) {
     `;
   }
 
-  return `
-    <div class="fp-graphic">
-      <span>MODEL // <strong>LOCAL-FIRST DESKTOP AI SAAS</strong></span>
-      <span>BILLING // <strong>3-TIER · RAZORPAY / UPI</strong></span>
-      <span>MARKETS // <strong>HIMACHAL · GOA · REMOTE</strong></span>
-    </div>
-  `;
+  return renderArtworkPlate(mod.id, 'compact');
 }
 
 function initWorkIndex() {
