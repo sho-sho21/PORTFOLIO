@@ -5,7 +5,7 @@
 .work-main {
   min-height: 100vh;
   padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vh, 5rem));
-  padding-bottom: clamp(3rem, 7vh, 5.5rem);
+  padding-bottom: clamp(2.5rem, 5vh, 4rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -742,7 +742,8 @@
 }
 
 .dossier-footer {
-  padding-block: 2rem;
+  padding-top: 1.75rem;
+  padding-bottom: clamp(2.5rem, 5vh, 4rem);
   display: flex;
   justify-content: space-between;
   align-items: center;

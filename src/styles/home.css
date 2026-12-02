@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--nav-height) var(--gutter) 2rem;
+  padding: var(--nav-height) 0 2rem;
 }
 
 /* Layer 0 (Atmosphere): Ultra-faint mood plate */
@@ -211,6 +211,7 @@
   z-index: 3;
   width: 100%;
   max-width: var(--max-width);
+  padding-inline: var(--gutter);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -248,8 +249,8 @@
 .act-one__credits {
   position: absolute;
   bottom: clamp(1rem, 3.5vh, 2.5rem);
-  left: 0;
-  right: 0;
+  left: var(--gutter);
+  right: var(--gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -378,7 +379,7 @@
   display: flex;
   align-items: stretch;
   gap: clamp(1.25rem, 3vw, 2.75rem);
-  padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
   width: max-content;
   will-change: transform;
   touch-action: pan-y;
@@ -976,7 +977,7 @@
 .act-three {
   position: relative;
   width: 100%;
-  padding-block: clamp(5rem, 12vh, 9rem);
+  padding-block: clamp(6rem, 12vh, 10rem);
   overflow-x: clip;
   border-top: 1px solid var(--rule);
 }
@@ -985,7 +986,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 1.5rem;
+  padding-bottom: 1.75rem;
 }
 
 .ledger-list {
@@ -1004,7 +1005,8 @@
 
 .ledger-row {
   position: relative;
-  padding: clamp(1.35rem, 3.2vh, 2.5rem) var(--gutter);
+  padding-block: clamp(1.5rem, 3.4vh, 2.75rem);
+  padding-inline: 0;
   overflow: hidden;
 }
 
@@ -1017,7 +1019,8 @@
 
 .ledger-row__track {
   max-width: var(--max-width);
-  margin: 0 auto;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
   display: grid;
   grid-template-columns: minmax(max-content, 34%) 1fr auto;
   align-items: baseline;
@@ -1051,7 +1054,7 @@
 }
 
 .act-three__manifesto {
-  margin-top: clamp(3.5rem, 8vh, 6rem);
+  margin-top: clamp(4.25rem, 9vh, 7rem);
   display: flex;
   flex-direction: column;
   gap: 2.25rem;
@@ -1102,7 +1105,7 @@
       rgba(7, 7, 6, 0) 70%
     ),
     var(--bg-celluloid);
-  padding-top: clamp(5rem, 11vh, 8.5rem);
+  padding-top: clamp(6rem, 12vh, 9.5rem);
   padding-bottom: clamp(2.5rem, 5vh, 4rem);
   border-top: 1px solid var(--rule);
 }

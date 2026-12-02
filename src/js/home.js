@@ -213,15 +213,16 @@ function initContactSlate() {
 }
 
 function updateReelHud(progress) {
+  const clamped = Math.min(1, Math.max(0, Number(progress) || 0));
   const progressBar = document.getElementById('reel-progress-bar');
   const counterEl = document.getElementById('reel-counter');
   const activeTitleEl = document.getElementById('reel-active-title');
 
   if (progressBar) {
-    progressBar.style.transform = `scaleX(${progress})`;
+    progressBar.style.transform = `scaleX(${clamped})`;
   }
   const total = REEL_MODULES.length;
-  const idx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+  const idx = Math.min(total - 1, Math.max(0, Math.round(clamped * (total - 1))));
   if (counterEl) {
     counterEl.textContent = `REEL ${String(idx + 1).padStart(2, '0')} / ${String(
       total
@@ -297,21 +298,21 @@ function initChoreography() {
     heavyDisplay: true,
   });
 
-  // Desktop (>= 769px): Pinned 3-plane Act I choreography (~120vh) + Pinned Showcase Reel
+  // Desktop (>= 769px): Pinned 3-plane Act I choreography (~125vh) + Pinned Showcase Reel
   mm.add('(min-width: 769px)', () => {
     if (actOne && titleFirst && titleLast && actOneFront) {
       gsap.set(actOneFront, { opacity: 0, scale: 0.92 });
       if (heroPhoto) {
-        gsap.set(heroPhoto, { scale: 1.12 });
+        gsap.set(heroPhoto, { scale: 1.1 });
       }
 
       const actOneTl = gsap.timeline({
         scrollTrigger: {
           trigger: actOne,
           start: 'top top',
-          end: '+=120%',
+          end: '+=125%',
           pin: true,
-          scrub: 1,
+          scrub: 0.65,
           anticipatePin: 1,
         },
       });
@@ -319,7 +320,7 @@ function initChoreography() {
       if (atmosphere) {
         actOneTl.to(
           atmosphere,
-          { yPercent: -6, scale: 1.04, ease: 'none', duration: 1 },
+          { yPercent: -6, scale: 1.04, ease: 'none', duration: 0.8 },
           0
         );
       }
@@ -327,7 +328,7 @@ function initChoreography() {
       if (ghostMark) {
         actOneTl.to(
           ghostMark,
-          { scale: 1.1, yPercent: -8, opacity: 0.02, ease: 'none', duration: 1 },
+          { scale: 1.1, yPercent: -8, opacity: 0.02, ease: 'none', duration: 0.8 },
           0
         );
       }
@@ -340,7 +341,7 @@ function initChoreography() {
             yPercent: -48,
             opacity: 0.08,
             ease: 'power1.inOut',
-            duration: 0.72,
+            duration: 0.64,
           },
           0
         )
@@ -351,13 +352,13 @@ function initChoreography() {
             yPercent: 48,
             opacity: 0.08,
             ease: 'power1.inOut',
-            duration: 0.72,
+            duration: 0.64,
           },
           0
         )
         .to(
           actOneCredits,
-          { y: -24, opacity: 0, ease: 'power1.out', duration: 0.45 },
+          { y: -24, opacity: 0, ease: 'power1.out', duration: 0.42 },
           0
         )
         .fromTo(
@@ -365,9 +366,9 @@ function initChoreography() {
           { opacity: 0, scale: 0.92 },
           {
             opacity: 1,
-            scale: 1.04,
+            scale: 1,
             ease: 'power2.out',
-            duration: 0.75,
+            duration: 0.68,
           },
           0.08
         );
@@ -375,17 +376,18 @@ function initChoreography() {
       if (heroPhoto) {
         actOneTl.fromTo(
           heroPhoto,
-          { scale: 1.12 },
-          { scale: 1.0, ease: 'power2.out', duration: 0.9 },
+          { scale: 1.1 },
+          { scale: 1.0, ease: 'power2.out', duration: 0.7 },
           0.08
         );
       }
 
-      // Hold the framed 35mm portrait clean at full focus as the pin finishes
-      actOneTl.to({}, { duration: 0.02 }, 0.98);
+      // Hold the framed 35mm portrait clean at full focus before releasing into Act II
+      actOneTl.to({}, { duration: 0.22 }, 0.78);
     }
 
     if (actTwo && reelTrack) {
+      updateReelHud(0);
       const getScrollDistance = () =>
         Math.max(1, reelTrack.scrollWidth - window.innerWidth);
 
@@ -395,12 +397,14 @@ function initChoreography() {
         scrollTrigger: {
           trigger: actTwo,
           start: 'top top',
-          end: () => `+=${getScrollDistance()}`,
+          end: () => `+=${Math.round(getScrollDistance() * 1.15)}`,
           pin: true,
-          scrub: 0.75,
+          scrub: 0.85,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => updateReelHud(self.progress),
+          onLeave: () => updateReelHud(1),
+          onLeaveBack: () => updateReelHud(0),
         },
       });
 

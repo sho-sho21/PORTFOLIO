@@ -30,7 +30,7 @@
 
   /* Layout */
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --max-width: 1400px;
+  --max-width: 1380px;
   --nav-height: 72px;
 }
 
@@ -273,10 +273,8 @@ img[src*='rbp-finivis'] {
   right: 0;
   z-index: 8000;
   height: var(--nav-height);
-  padding: 0 var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   border-bottom: 1px solid transparent;
   background: linear-gradient(
     to bottom,
@@ -285,6 +283,13 @@ img[src*='rbp-finivis'] {
     rgba(7, 7, 6, 0) 100%
   );
   transition: border-color 0.35s ease, background-color 0.35s ease, backdrop-filter 0.35s ease;
+}
+
+.cinematic-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .cinematic-nav.is-scrolled {
@@ -458,8 +463,8 @@ img[src*='rbp-finivis'] {
 .container {
   width: 100%;
   max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
 .hairline-rule {

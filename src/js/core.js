@@ -281,31 +281,33 @@ function mountCinematicNav() {
   header.className = 'cinematic-nav';
   header.setAttribute('role', 'banner');
   header.innerHTML = `
-    <a href="${BASE_URL}" class="cinematic-nav__brand">SHAURYA THAKUR</a>
-    <nav aria-label="Primary Navigation">
-      <ul class="cinematic-nav__links">
-        <li>
-          <a href="${BASE_URL}work.html" class="cinematic-nav__link${isWorkActive ? ' is-active' : ''}">WORK</a>
-        </li>
-        <li>
-          <a href="${BASE_URL}dossier.html" class="cinematic-nav__link${isDossierActive ? ' is-active' : ''}">DOSSIER</a>
-        </li>
-        <li>
-          <a href="${BASE_URL}dossier.html#contact" class="cinematic-nav__link">CONTACT</a>
-        </li>
-        <li>
-          <button
-            type="button"
-            class="sound-toggle"
-            id="sound-toggle-btn"
-            aria-pressed="${soundEnabled ? 'true' : 'false'}"
-            aria-label="Toggle subtle UI shutter sound"
-          >
-            SOUND: ${soundEnabled ? 'ON' : 'OFF'}
-          </button>
-        </li>
-      </ul>
-    </nav>
+    <div class="cinematic-nav__inner container">
+      <a href="${BASE_URL}" class="cinematic-nav__brand">SHAURYA THAKUR</a>
+      <nav aria-label="Primary Navigation">
+        <ul class="cinematic-nav__links">
+          <li>
+            <a href="${BASE_URL}work.html" class="cinematic-nav__link${isWorkActive ? ' is-active' : ''}">WORK</a>
+          </li>
+          <li>
+            <a href="${BASE_URL}dossier.html" class="cinematic-nav__link${isDossierActive ? ' is-active' : ''}">DOSSIER</a>
+          </li>
+          <li>
+            <a href="${BASE_URL}dossier.html#contact" class="cinematic-nav__link">CONTACT</a>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="sound-toggle"
+              id="sound-toggle-btn"
+              aria-pressed="${soundEnabled ? 'true' : 'false'}"
+              aria-label="Toggle subtle UI shutter sound"
+            >
+              SOUND: ${soundEnabled ? 'ON' : 'OFF'}
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
   `;
 
   document.body.prepend(header);

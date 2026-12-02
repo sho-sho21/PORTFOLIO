@@ -23,7 +23,7 @@
 .cs-hero {
   position: relative;
   min-height: 82svh;
-  padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vh, 4.5rem));
+  padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vh, 5rem));
   padding-bottom: clamp(3rem, 7vh, 5rem);
   display: flex;
   flex-direction: column;
