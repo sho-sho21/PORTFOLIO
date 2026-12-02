@@ -146,6 +146,34 @@ svg {
   .page-curtain {
     display: none !important;
   }
+
+  [data-reveal='curtain'],
+  [data-reveal='curtain'] img,
+  [data-reveal='curtain'] .curtain-media,
+  [data-reveal='mask'] .mask-line,
+  [data-parallax] {
+    clip-path: inset(0% 0 0 0) !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ─── Reusable Motion Primitives (Curtains & Parallax) ─── */
+[data-parallax] {
+  will-change: transform;
+}
+
+[data-reveal='curtain'] {
+  position: relative;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+[data-reveal='curtain'] img,
+[data-reveal='curtain'] video,
+[data-reveal='curtain'] .curtain-media {
+  will-change: transform;
+  transform-origin: center center;
 }
 
 /* ─── Global 16mm Film Grain Overlay ─── */
@@ -161,7 +189,7 @@ svg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* ─── Editorial Full-Screen Black Curtain ─── */
+/* ─── Editorial 2-Stage Theatrical Black Curtain ─── */
 .page-curtain {
   position: fixed;
   inset: 0;
@@ -171,15 +199,45 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--gutter);
   will-change: transform, opacity;
+}
+
+.page-curtain__band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--accent-crimson);
+  transform-origin: left center;
+}
+
+.page-curtain__slate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: 100%;
+}
+
+.page-curtain__rule {
+  width: 18px;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  flex-shrink: 0;
+  transform-origin: left center;
 }
 
 .page-curtain__mark {
   font-family: var(--font-mono);
   font-size: 0.72rem;
+  font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ─── Fixed Cinematic Top Nav ─── */

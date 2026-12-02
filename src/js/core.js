@@ -8,6 +8,19 @@ gsap.registerPlugin(ScrollTrigger);
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const INTRO_STORAGE_KEY = 'st-intro-seen';
 const SOUND_STORAGE_KEY = 'st-sound-enabled';
+const CURTAIN_LABEL_KEY = 'st-curtain-label';
+
+const ROUTE_CURTAIN_LABELS = {
+  'index.html': 'ARCHIVE · HOME',
+  'work.html': 'LOADING · WORK INDEX',
+  'dossier.html': 'LOADING · DOSSIER',
+  'work/shosho-asu.html': 'LOADING · SHOSHO & ASU',
+  'work/rbp-megoforex.html': 'LOADING · RBP FINIVIS',
+  'work/amarys-hygge.html': 'LOADING · AMARYS & HYGGE',
+  'work/laxmi-eent.html': 'LOADING · LAXMI EENT UDYOG',
+  'work/toto-infotainment.html': 'LOADING · TOTO INFOTAINMENT',
+  'work/tfps.html': 'LOADING · TFPS IIT KHARAGPUR',
+};
 
 export const isReducedMotion =
   typeof window !== 'undefined' &&
@@ -128,14 +141,41 @@ function mountScrollProgress() {
   window.addEventListener('resize', updateProgress, { passive: true });
 }
 
+function getCurtainRouteLabel(targetUrl, anchorEl = null) {
+  try {
+    const parsed = new URL(targetUrl, window.location.href);
+    const route = normalizeRoutePath(parsed.pathname);
+    if (ROUTE_CURTAIN_LABELS[route]) {
+      return ROUTE_CURTAIN_LABELS[route];
+    }
+    const slug = route.replace(/\.html$/, '').split('/').pop();
+    if (slug) {
+      return `LOADING · ${slug.replace(/[-_]+/g, ' ').toUpperCase()}`;
+    }
+  } catch {
+    // Fallback to anchor text below
+  }
+
+  const label = anchorEl?.dataset?.curtainLabel || anchorEl?.textContent?.trim();
+  if (label) {
+    return `LOADING · ${label.replace(/\s+/g, ' ').slice(0, 32).toUpperCase()}`;
+  }
+  return 'SHAURYA THAKUR · ARCHIVE';
+}
+
 function mountEditorialCurtain() {
   let curtain = document.querySelector('.page-curtain');
   if (!curtain) {
     curtain = document.createElement('div');
     curtain.className = 'page-curtain';
     curtain.setAttribute('aria-hidden', 'true');
-    curtain.innerHTML =
-      '<span class="page-curtain__mark">SHAURYA THAKUR · ARCHIVE</span>';
+    curtain.innerHTML = `
+      <div class="page-curtain__band"></div>
+      <div class="page-curtain__slate">
+        <span class="page-curtain__rule"></span>
+        <span class="page-curtain__mark">SHAURYA THAKUR · ARCHIVE</span>
+      </div>
+    `;
     document.body.appendChild(curtain);
   }
   return curtain;
@@ -298,15 +338,14 @@ function initSmoothScroll() {
   if (isReducedMotion) return null;
   if (lenisInstance) return lenisInstance;
 
-  // Desktop wheel/trackpad smooth scroll; syncTouch stays false so mobile touch stays 100% native
+  // Desktop wheel/trackpad inertia; syncTouch stays false so mobile touch stays 100% native
   lenisInstance = new Lenis({
-    duration: 1.05,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    lerp: 0.085,
+    smoothWheel: true,
+    wheelMultiplier: 0.9,
+    syncTouch: false,
     orientation: 'vertical',
     gestureOrientation: 'vertical',
-    smoothWheel: true,
-    syncTouch: false,
-    wheelMultiplier: 0.95,
   });
 
   lenisInstance.on('scroll', ScrollTrigger.update);
@@ -320,25 +359,81 @@ function initSmoothScroll() {
   return lenisInstance;
 }
 
-function revealCurtain(curtain) {
+function revealCurtain(curtain, { immediate = false } = {}) {
   isNavigating = false;
-  if (isReducedMotion) {
-    gsap.set(curtain, { autoAlpha: 0 });
+  if (!curtain) return;
+
+  const mark = curtain.querySelector('.page-curtain__mark');
+  const rule = curtain.querySelector('.page-curtain__rule');
+  const band = curtain.querySelector('.page-curtain__band');
+
+  let storedLabel = '';
+  try {
+    storedLabel = sessionStorage.getItem(CURTAIN_LABEL_KEY) || '';
+    sessionStorage.removeItem(CURTAIN_LABEL_KEY);
+  } catch {
+    storedLabel = '';
+  }
+
+  if (mark) {
+    mark.textContent = storedLabel || getCurtainRouteLabel(window.location.href);
+  }
+
+  gsap.killTweensOf([curtain, mark, rule, band].filter(Boolean));
+
+  if (isReducedMotion || immediate) {
+    gsap.set(curtain, { autoAlpha: 0, yPercent: -100 });
     return;
   }
-  gsap.killTweensOf(curtain);
+
   gsap.set(curtain, { autoAlpha: 1, yPercent: 0 });
-  gsap.to(curtain, {
-    yPercent: -100,
-    duration: 0.6,
-    ease: 'power3.inOut',
+  if (mark) gsap.set(mark, { autoAlpha: 1, y: 0 });
+  if (rule) gsap.set(rule, { scaleX: 1 });
+  if (band) gsap.set(band, { scaleX: 1 });
+
+  // 2-stage reveal: slate label clears first, then dark panel sweeps off-screen
+  const tl = gsap.timeline({
     onComplete: () => {
-      gsap.set(curtain, { autoAlpha: 0 });
+      gsap.set(curtain, { autoAlpha: 0, yPercent: -100 });
     },
   });
+
+  if (mark) {
+    tl.to(
+      mark,
+      {
+        autoAlpha: 0,
+        y: -8,
+        duration: 0.16,
+        ease: 'power2.in',
+      },
+      0
+    );
+  }
+  if (rule) {
+    tl.to(
+      rule,
+      {
+        scaleX: 0,
+        duration: 0.14,
+        ease: 'power2.in',
+      },
+      0
+    );
+  }
+
+  tl.to(
+    curtain,
+    {
+      yPercent: -100,
+      duration: 0.38,
+      ease: 'power4.inOut',
+    },
+    0.06
+  );
 }
 
-export function navigateWithCurtain(targetUrl) {
+export function navigateWithCurtain(targetUrl, anchorEl = null) {
   if (isNavigating) return;
   playShutterTick('shutter');
   if (isReducedMotion) {
@@ -347,22 +442,83 @@ export function navigateWithCurtain(targetUrl) {
   }
 
   const curtain = mountEditorialCurtain();
-  isNavigating = true;
+  const mark = curtain.querySelector('.page-curtain__mark');
+  const rule = curtain.querySelector('.page-curtain__rule');
+  const band = curtain.querySelector('.page-curtain__band');
+  const routeLabel = getCurtainRouteLabel(targetUrl, anchorEl);
 
-  if (lenisInstance) {
-    lenisInstance.stop();
+  if (mark) mark.textContent = routeLabel;
+  try {
+    sessionStorage.setItem(CURTAIN_LABEL_KEY, routeLabel);
+  } catch {
+    // Ignore storage errors
   }
 
-  gsap.killTweensOf(curtain);
+  isNavigating = true;
+  lenisInstance?.stop();
+
+  gsap.killTweensOf([curtain, mark, rule, band].filter(Boolean));
   gsap.set(curtain, { autoAlpha: 1, yPercent: 100 });
-  gsap.to(curtain, {
-    yPercent: 0,
-    duration: 0.42,
-    ease: 'power3.inOut',
+  if (mark) gsap.set(mark, { autoAlpha: 0, y: 10 });
+  if (rule) gsap.set(rule, { scaleX: 0 });
+  if (band) gsap.set(band, { scaleX: 0 });
+
+  // 2-stage theatrical curtain wipe (~0.42s total before navigation)
+  const tl = gsap.timeline({
     onComplete: () => {
       window.location.assign(targetUrl);
     },
   });
+
+  tl.to(
+    curtain,
+    {
+      yPercent: 0,
+      duration: 0.28,
+      ease: 'power4.inOut',
+    },
+    0
+  );
+
+  if (band) {
+    tl.to(
+      band,
+      {
+        scaleX: 1,
+        duration: 0.26,
+        ease: 'power3.out',
+      },
+      0.06
+    );
+  }
+
+  if (rule) {
+    tl.to(
+      rule,
+      {
+        scaleX: 1,
+        duration: 0.2,
+        ease: 'power3.out',
+      },
+      0.16
+    );
+  }
+
+  if (mark) {
+    tl.to(
+      mark,
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.22,
+        ease: 'power3.out',
+      },
+      0.18
+    );
+  }
+
+  // Reserve a tight ~0.42s total curtain transition before assigning location
+  tl.to({}, { duration: 0.02 }, 0.4);
 }
 
 function bindCurtainNavigation() {
@@ -420,7 +576,7 @@ function bindCurtainNavigation() {
     }
 
     event.preventDefault();
-    navigateWithCurtain(destination.href);
+    navigateWithCurtain(destination.href, anchor);
   });
 }
 
@@ -490,6 +646,203 @@ export function revealMaskedText(targets, options = {}) {
   }
 
   return gsap.fromTo(lines, fromVars, toVars);
+}
+
+/**
+ * Scrubs smooth GPU-accelerated yPercent parallax for `[data-parallax="speed"]` layers.
+ */
+export function initParallaxLayers(root = document) {
+  const scope = root || document;
+  const targets = gsap.utils
+    .toArray('[data-parallax]', scope)
+    .filter((el) => el.dataset.parallaxBound !== '1');
+
+  if (!targets.length) return [];
+
+  if (isReducedMotion) {
+    targets.forEach((el) => {
+      el.dataset.parallaxBound = '1';
+      gsap.set(el, { clearProps: 'transform' });
+    });
+    return [];
+  }
+
+  const tweens = [];
+  targets.forEach((el) => {
+    const raw = parseFloat(el.getAttribute('data-parallax') || '0.15');
+    if (Number.isNaN(raw) || raw === 0) return;
+
+    const scaled = Math.abs(raw) <= 1.5 ? raw * 100 : raw;
+    const range = Math.max(-45, Math.min(45, scaled));
+    el.dataset.parallaxBound = '1';
+
+    const tween = gsap.fromTo(
+      el,
+      { yPercent: -range },
+      {
+        yPercent: range,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el.closest('[data-parallax-trigger]') || el.parentElement || el,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
+    tweens.push(tween);
+  });
+
+  return tweens;
+}
+
+/**
+ * Wraps `[data-reveal="mask"]` lines in `overflow: hidden` spans and animates `yPercent: 110 -> 0` with `power4.out`.
+ */
+export function initMaskedReveals(root = document, options = {}) {
+  const {
+    stagger = 0.08,
+    duration = 0.85,
+    start = 'top 88%',
+    immediate = false,
+  } = options;
+
+  const scope = root || document;
+  const targets = gsap.utils
+    .toArray('[data-reveal="mask"]', scope)
+    .filter((el) => el.dataset.revealBound !== '1');
+
+  if (!targets.length) return [];
+
+  if (isReducedMotion) {
+    targets.forEach((el) => {
+      el.dataset.revealBound = '1';
+      gsap.set(el, { autoAlpha: 1, clearProps: 'transform' });
+    });
+    return [];
+  }
+
+  const animations = [];
+  targets.forEach((el, index) => {
+    el.dataset.revealBound = '1';
+
+    let lines = Array.from(el.querySelectorAll(':scope > .mask-clip > .mask-line'));
+    if (!lines.length) {
+      const clip = document.createElement('span');
+      clip.className = 'mask-clip';
+
+      const inner = document.createElement('span');
+      inner.className = 'mask-line';
+
+      while (el.firstChild) {
+        inner.appendChild(el.firstChild);
+      }
+
+      clip.appendChild(inner);
+      el.appendChild(clip);
+      lines = [inner];
+    }
+
+    const vars = {
+      yPercent: 0,
+      duration,
+      ease: 'power4.out',
+      stagger,
+      delay: immediate ? index * stagger : 0,
+      clearProps: 'transform',
+    };
+
+    if (!immediate) {
+      vars.scrollTrigger = {
+        trigger: el,
+        start,
+        once: true,
+      };
+    }
+
+    animations.push(gsap.fromTo(lines, { yPercent: 110 }, vars));
+  });
+
+  return animations;
+}
+
+/**
+ * Reveals `[data-reveal="curtain"]` image frames with `clip-path: inset(100% 0 0 0) -> inset(0% 0 0 0)`
+ * paired with a subtle `scale(1.12 -> 1.0)` optical settle.
+ */
+export function initImageCurtains(root = document, options = {}) {
+  const {
+    duration = 0.95,
+    start = 'top 86%',
+    immediate = false,
+  } = options;
+
+  const scope = root || document;
+  const frames = gsap.utils
+    .toArray('[data-reveal="curtain"]', scope)
+    .filter((el) => el.dataset.revealBound !== '1');
+
+  if (!frames.length) return [];
+
+  if (isReducedMotion) {
+    frames.forEach((frame) => {
+      frame.dataset.revealBound = '1';
+      const media = frame.matches('img, video')
+        ? frame
+        : frame.querySelector('img, video, .curtain-media') || frame;
+      gsap.set(frame, { clipPath: 'inset(0% 0 0 0)', autoAlpha: 1 });
+      gsap.set(media, { scale: 1, clearProps: 'transform' });
+    });
+    return [];
+  }
+
+  const timelines = [];
+  frames.forEach((frame) => {
+    frame.dataset.revealBound = '1';
+    const media = frame.matches('img, video')
+      ? frame
+      : frame.querySelector('img, video, .curtain-media') || frame;
+
+    const tl = gsap.timeline(
+      immediate
+        ? undefined
+        : {
+            scrollTrigger: {
+              trigger: frame,
+              start,
+              once: true,
+            },
+          }
+    );
+
+    tl.fromTo(
+      frame,
+      { clipPath: 'inset(100% 0% 0% 0%)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration,
+        ease: 'power4.out',
+        clearProps: 'clip-path',
+      },
+      0
+    );
+
+    tl.fromTo(
+      media,
+      { scale: 1.12 },
+      {
+        scale: 1,
+        duration: duration + 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      },
+      0
+    );
+
+    timelines.push(tl);
+  });
+
+  return timelines;
 }
 
 function mountVignette() {
@@ -669,9 +1022,16 @@ export function initCore() {
     revealCurtain(curtain);
   }
 
+  initParallaxLayers();
+  initMaskedReveals();
+  initImageCurtains();
+
   window.addEventListener('pageshow', (event) => {
+    isNavigating = false;
+    lenisInstance?.start();
     if (event.persisted) {
-      lenisInstance?.start();
+      revealCurtain(curtain, { immediate: true });
+    } else if (parseFloat(getComputedStyle(curtain).opacity) > 0) {
       revealCurtain(curtain);
     }
   });
