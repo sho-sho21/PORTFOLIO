@@ -22,6 +22,7 @@ const HERO_PHOTO_ASSETS = {
   'rbp-megoforex': 'rbp-finivis',
   'amarys-hygge': 'amarys-manali',
   'laxmi-eent': 'laxmi-01',
+  'toto-infotainment': 'toto-infotainment',
 };
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -390,6 +391,10 @@ function buildLaxmiArtifact() {
 function buildTotoArtifact(mod) {
   const liveUrl =
     mod.externalBadge?.url || 'https://hometotoinfotainment.netlify.app/';
+  const screenAsset = ASSETS['toto-infotainment'];
+  const reportPdfUrl =
+    ASSETS['toto-report']?.path || `${BASE_URL}assets/toto-report.pdf`;
+
   return `
     <section class="cs-artifact" aria-label="Product and Taxonomy Frame">
       <div class="container">
@@ -408,35 +413,64 @@ function buildTotoArtifact(mod) {
           </div>
 
           <div class="toto-browser__body">
-            <div class="toto-pillars">
-              <div class="toto-pillar">
-                <strong>01 · Data Procurement &amp; Cleaning</strong>
-                <span>Standardized formatting across high-volume infotainment records.</span>
-              </div>
-              <div class="toto-pillar">
-                <strong>02 · Duolingo Benchmarking</strong>
-                <span>Teardowns translated into demographic retention and discovery pitches.</span>
-              </div>
-              <div class="toto-pillar">
-                <strong>03 · Content Taxonomy &amp; SEO</strong>
-                <span>End-to-end metadata rebuild lifting organic search traffic.</span>
+            <div>
+              ${
+                screenAsset
+                  ? `
+                <div class="toto-browser__screen" data-reveal="curtain">
+                  <img
+                    src="${screenAsset.path}"
+                    alt="Toto Infotainment learning platform hero interface"
+                    class="toto-browser__img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="toto-browser__vignette" aria-hidden="true"></div>
+                </div>
+              `
+                  : ''
+              }
+              <div class="toto-pillars">
+                <div class="toto-pillar">
+                  <strong>01 · Data Procurement &amp; Cleaning</strong>
+                  <span>Standardized formatting across high-volume infotainment records.</span>
+                </div>
+                <div class="toto-pillar">
+                  <strong>02 · Duolingo Benchmarking</strong>
+                  <span>Teardowns translated into demographic retention and discovery pitches.</span>
+                </div>
+                <div class="toto-pillar">
+                  <strong>03 · Content Taxonomy &amp; SEO</strong>
+                  <span>End-to-end metadata rebuild lifting organic search traffic.</span>
+                </div>
               </div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:1rem;align-items:flex-start;">
-              <span class="credit-meta">LIVE DEPLOYMENT</span>
+            <div class="toto-browser__aside">
+              <span class="credit-meta">LIVE DEPLOYMENT &amp; ARCHIVE</span>
               <p style="font-size:0.95rem;color:var(--ink-muted);line-height:1.55;">
-                Inspect the deployed web experience directly in production.
+                Inspect the deployed interactive learning portal for children of Totopara, or review the archived platform overview PDF.
               </p>
-              <a
-                href="${liveUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-archival btn-archival--crimson"
-                data-cursor="OPEN ↗"
-              >
-                Launch Live App &nearr;
-              </a>
+              <div class="toto-browser__actions">
+                <a
+                  href="${liveUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-archival btn-archival--crimson"
+                  data-cursor="OPEN ↗"
+                >
+                  Launch Live App &nearr;
+                </a>
+                <a
+                  href="${reportPdfUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-archival"
+                  data-cursor="OPEN ↗"
+                >
+                  Read Applied Thesis / Report (PDF) &nearr;
+                </a>
+              </div>
             </div>
           </div>
         </div>
