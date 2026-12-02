@@ -1418,6 +1418,7 @@
   .act-one__mid {
     order: 1;
     height: auto;
+    padding-inline: 0;
     align-items: flex-start;
     gap: 1.5rem;
   }
@@ -1428,7 +1429,8 @@
 
   .monumental-word {
     text-align: left;
-    font-size: clamp(2.4rem, 10.6vw, 3.2rem);
+    font-size: clamp(2.5rem, 11vw, 3.35rem);
+    line-height: 0.96;
   }
 
   .act-one__credits {
@@ -1466,10 +1468,18 @@
     gap: 1.25rem;
   }
 
+  .act-two__index-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .reel-viewport {
     overflow-x: auto;
     overflow-y: visible;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-block: 0.5rem;
@@ -1480,26 +1490,34 @@
   }
 
   .reel-track {
+    gap: 1rem;
+    padding-inline: var(--gutter);
     touch-action: pan-x pan-y;
   }
 
   .feature-poster {
-    width: 86vw;
+    width: 84vw;
     min-height: 460px;
     height: auto;
     padding: 1.25rem;
-    scroll-snap-align: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     touch-action: pan-x pan-y;
   }
 
   .poster__top {
     max-width: 100%;
+    padding-right: clamp(3.75rem, 14vw, 5.5rem);
   }
 
   .poster__bottom {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+
+  .poster__cta {
+    min-height: 44px;
   }
 
   .poster__filmstrip {
@@ -1512,7 +1530,7 @@
   }
 
   .poster__title {
-    max-width: 82%;
+    max-width: 100%;
     font-size: clamp(1.38rem, 5.4vw, 1.85rem);
   }
 
@@ -1526,7 +1544,45 @@
   }
 
   .act-four__headline {
-    font-size: clamp(1.95rem, 8vw, 2.55rem);
+    font-size: clamp(2rem, 8.4vw, 2.75rem);
+    max-width: 100%;
+  }
+
+  .intent-group {
+    gap: 0.75rem;
+  }
+
+  .intent-pill {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.05rem;
+  }
+
+  .direct-row__actions {
+    gap: 0.85rem;
+  }
+
+  .direct-link,
+  .act-four__socials a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .copy-pill {
+    min-height: 44px;
+    min-width: 60px;
+    padding: 0.55rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .act-four__socials {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.35rem;
   }
 }
 

@@ -1473,13 +1473,26 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .cs-title {
-    font-size: clamp(1.42rem, 6vw, 2.2rem);
+    font-size: clamp(1.75rem, 7.2vw, 2.5rem);
+    line-height: 1.04;
   }
 
   .cs-next__title {
-    font-size: clamp(1.38rem, 5.8vw, 2rem);
+    font-size: clamp(1.65rem, 6.8vw, 2.35rem);
+  }
+
+  .cs-back-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sim-stage-btn,
+  .ops-switch__btn,
+  .cinema-lightbox__close {
+    min-height: 44px;
   }
 
   .shosho-sim__stages,

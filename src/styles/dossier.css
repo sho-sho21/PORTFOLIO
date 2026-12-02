@@ -833,21 +833,44 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .dossier-spread {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .dossier-title {
-    font-size: clamp(1.75rem, 8.6vw, 2.75rem);
+    font-size: clamp(2rem, 8.8vw, 2.9rem);
   }
 
   .lab-title {
-    font-size: clamp(1.32rem, 5.6vw, 1.85rem);
+    font-size: clamp(1.48rem, 6.2vw, 2.1rem);
   }
 
   .dossier-portrait-plate {
     max-width: 340px;
+  }
+
+  .copy-chip {
+    min-height: 44px;
+    min-width: 60px;
+    padding: 0.55rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dossier-contact-row__val a,
+  .dossier-contact-socials a,
+  .timeline-link,
+  .dossier-footer__links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ping-trigger,
+  .lab-step-btn {
+    min-height: 44px;
   }
 }
 
