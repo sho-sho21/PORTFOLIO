@@ -9,9 +9,11 @@
   <meta property="og:description" content="Co-Founder & MD at SHOSHO & ASU, IIT Kharagpur. Building AI workflows, running ground operations, and shaping brand strategy." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sho-sho21.github.io/PORTFOLIO/" />
-  <meta name="twitter:card" content="summary" />
+  <!-- <meta property="og:image" content="https://sho-sho21.github.io/PORTFOLIO/og-cover.png" /> -->
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Shaurya Thakur — shaurya.os | 0-to-1 Generalist" />
   <meta name="twitter:description" content="Co-Founder & MD at SHOSHO & ASU, IIT Kharagpur. Building AI workflows, running ground operations, and shaping brand strategy." />
+  <!-- <meta name="twitter:image" content="https://sho-sho21.github.io/PORTFOLIO/og-cover.png" /> -->
   <script>
     try {
       if (localStorage.getItem('shaurya-os-theme') === 'light') {
@@ -353,7 +355,7 @@
       z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 2.25rem 1.5rem 7.5rem;
+      padding: 1.5rem 1.5rem 7.5rem;
     }
 
     /* ─── Hero Module ─── */
@@ -363,8 +365,8 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 2.25rem;
-      margin-bottom: 1.75rem;
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.35rem;
       position: relative;
       overflow: hidden;
       box-shadow: var(--shadow-glass);
@@ -385,9 +387,9 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1.25rem;
       flex-wrap: wrap;
-      margin-bottom: 1.35rem;
+      margin-bottom: 1rem;
     }
 
     .hero-identity {
@@ -445,9 +447,9 @@
       color: var(--emerald-ink);
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      margin-bottom: 1.15rem;
+      margin-bottom: 0.85rem;
     }
 
     .hero-name {
@@ -493,21 +495,9 @@
 
     /* ─── Interactive Proof Stickers Tray ─── */
     .proof-tray {
-      padding: 0.25rem 0 1.35rem;
+      padding: 0.1rem 0 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .proof-tray-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .proof-stickers {
@@ -622,7 +612,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      padding-top: 1.35rem;
+      padding-top: 1rem;
       border-top: 1px solid var(--border);
     }
 
@@ -630,7 +620,7 @@
       background: var(--surface-inset);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.85rem 1rem;
+      padding: 0.65rem 0.85rem;
     }
 
     .telemetry-val {
@@ -1597,7 +1587,7 @@
       height: 34px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-tint);
       color: var(--text-secondary);
       cursor: pointer;
       display: inline-flex;
@@ -1611,8 +1601,8 @@
 
     .close-btn:hover {
       color: var(--text);
-      border-color: var(--border-strong);
-      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-accent);
+      background: var(--accent-soft);
     }
 
     .drawer-body {
@@ -2230,8 +2220,7 @@
         display: none;
       }
       .sfx-toggle {
-        padding: 4px 6px;
-        font-size: 9.5px;
+        display: none;
       }
       .cmd-trigger {
         padding: 4px 8px;
@@ -2272,15 +2261,18 @@
         padding: 4px 7px;
       }
       .pipeline-track {
-        gap: 2px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px 5px;
       }
       .pipeline-node {
-        font-size: 7.75px;
-        letter-spacing: -0.02em;
-        padding: 3px 4px;
+        font-size: 10px;
+        letter-spacing: 0;
+        padding: 4px 7px;
       }
       .pipeline-wire {
-        min-width: 6px;
+        flex: 0 0 16px;
+        min-width: 16px;
       }
       .terminal-lines {
         font-size: 9.5px;
@@ -2421,7 +2413,6 @@
 
       <!-- Interactive Proof Stickers Tray -->
       <div class="proof-tray" aria-label="Proof stickers">
-        <div class="proof-tray-label">Proof Stickers · Tap to inspect</div>
         <div class="proof-stickers" id="proof-stickers">
           <button type="button" class="proof-sticker" style="--tilt: -1.6deg;" data-sticker-module="shosho-asu">
             <span class="sticker-pin" aria-hidden="true"></span>
@@ -3144,7 +3135,7 @@
             ? `<span class="badge-live"><span class="sys-dot" style="width:6px;height:6px;"></span>${mod.period}</span>`
             : `<span class="badge-period">${mod.period}</span>`;
 
-          const visibleTags = mod.tags.slice(0, 4).map(t => `<span class="tag">${t}</span>`).join('');
+          const visibleTags = mod.tags.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('');
 
           let widgetHtml = '';
           if (mod.id === 'shosho-asu') {
@@ -3246,11 +3237,6 @@
               </div>
             `).join('');
             widgetHtml = `
-              <div class="tfps-lead-pills">
-                <span class="tfps-lead-pill"><span>100+</span> Members</span>
-                <span class="tfps-lead-pill"><span>₹2L+</span> Budget</span>
-                <span class="tfps-lead-pill"><span>5.7K+</span> IG Growth</span>
-              </div>
               <div class="card-widget filmstrip-widget" data-widget="tfps-filmstrip">
                 <div class="widget-label">
                   <span>Screening Room Preview · 4 Films</span>
@@ -3289,12 +3275,9 @@
               <p class="card-desc">${mod.summary}</p>
               ${widgetHtml}
             </div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="card-metric"><span class="card-metric-dot"></span><span>${mod.metric}</span></div>
-              <div class="card-bottom">
-                <div class="tag-row">${visibleTags}</div>
-                <span class="card-cta">Inspect ↗</span>
-              </div>
+            <div class="card-bottom">
+              <div class="tag-row">${visibleTags}</div>
+              <span class="card-cta">Inspect ↗</span>
             </div>
           `;
 
