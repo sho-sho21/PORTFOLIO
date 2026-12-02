@@ -41,12 +41,38 @@
   align-items: center;
   justify-content: flex-end;
   padding-right: var(--gutter);
+  overflow: hidden;
   background: radial-gradient(
     circle at 75% 32%,
     rgba(230, 57, 38, 0.14) 0%,
     rgba(7, 7, 6, 0) 60%
   );
   will-change: transform;
+}
+
+.cs-hero__photo-curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.cs-hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  filter: contrast(1.06) saturate(0.92) brightness(0.84);
+}
+
+.cs-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(7, 7, 6, 0.72) 0%, rgba(7, 7, 6, 0.42) 45%, rgba(7, 7, 6, 0.92) 100%);
+  pointer-events: none;
 }
 
 [data-theme='tfps'] .cs-hero__bg {
@@ -58,6 +84,8 @@
 }
 
 .cs-hero__ghost {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(10rem, 30vw, 28rem);
@@ -65,6 +93,10 @@
   letter-spacing: -0.06em;
   color: rgba(236, 231, 220, 0.04);
   user-select: none;
+}
+
+.cs-hero__bg--photo .cs-hero__ghost {
+  color: rgba(236, 231, 220, 0.09);
 }
 
 [data-theme='tfps'] .cs-hero__ghost {
@@ -117,14 +149,19 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-width: 18ch;
+  width: 100%;
+  max-width: 100%;
+  text-shadow: 0 2px 22px rgba(7, 7, 6, 0.68);
 }
 
 .cs-title {
-  font-size: clamp(2.25rem, 7.6vw, 7rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  overflow-wrap: break-word;
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .cs-role {
@@ -343,13 +380,67 @@
   margin-bottom: 1.25rem;
 }
 
-/* 01: SHOSHO & ASU Interactive 3-Stage Diagram */
+/* 01: SHOSHO & ASU Visual Gallery + Interactive 3-Stage Diagram */
+.shosho-showcase {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.35fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: stretch;
+}
+
+.shosho-gallery-plate {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  background-color: #0b0b09;
+  overflow: hidden;
+}
+
+.shosho-gallery-plate__frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 220px;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+}
+
+.shosho-gallery-plate__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  filter: contrast(1.06) saturate(0.95);
+}
+
+.shosho-gallery-plate__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 48%, rgba(7, 7, 6, 0.66) 100%);
+  pointer-events: none;
+}
+
+.shosho-gallery-plate__cap {
+  padding: 0.85rem 1.05rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shosho-gallery-plate__cap .credit-meta {
+  font-size: 0.62rem;
+}
+
 .shosho-sim {
   border: 1px solid var(--rule);
   background-color: #0b0b09;
   padding: clamp(1.25rem, 3vw, 2.25rem);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1.5rem;
 }
 
@@ -948,10 +1039,11 @@
 }
 
 .cs-next__title {
-  font-size: clamp(2rem, 6vw, 5.25rem);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  overflow-wrap: break-word;
+  font-size: clamp(2rem, 5.6vw, 4.9rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  word-break: normal;
+  overflow-wrap: normal;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -985,6 +1077,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .shosho-showcase,
   .amarys-grid,
   .toto-browser__body,
   .tfps-gallery {
@@ -1007,6 +1100,14 @@
 }
 
 @media (max-width: 640px) {
+  .cs-title {
+    font-size: clamp(1.7rem, 7.2vw, 2.4rem);
+  }
+
+  .cs-next__title {
+    font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+  }
+
   .shosho-sim__stages,
   .rbp-pipeline,
   .ops-plate__metrics,

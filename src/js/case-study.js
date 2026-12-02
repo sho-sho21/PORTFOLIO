@@ -4,6 +4,7 @@ import {
   ScrollTrigger,
   isReducedMotion,
   revealMaskedText,
+  initImageCurtains,
   getLenis,
 } from './core.js';
 import {
@@ -12,7 +13,13 @@ import {
   SHOSHO_SIM_STEPS,
   LAXMI_OPS_MODES,
 } from '../data/portfolio.js';
+import { ASSETS } from '../data/assets.js';
 import { renderArtworkPlate } from './plates.js';
+
+const HERO_PHOTO_ASSETS = {
+  'shosho-asu': 'shosho-asu',
+  'rbp-megoforex': 'rbp-finivis',
+};
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const CASE_STUDIES = MODULES.slice(0, 6);
@@ -91,6 +98,28 @@ function buildMetricsBand(caseId) {
 }
 
 function buildShoshoArtifact() {
+  const mascotAsset = ASSETS['mood-shosho-mascot'];
+  const galleryPlate = mascotAsset
+    ? `
+      <figure class="shosho-gallery-plate" aria-label="SHOSHO brand atmosphere artwork">
+        <div class="shosho-gallery-plate__frame" data-reveal="curtain">
+          <img
+            src="${mascotAsset.path}"
+            alt="SHOSHO & ASU brand atmosphere art — meditating wolf in mountain valley"
+            class="shosho-gallery-plate__img"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="shosho-gallery-plate__vignette" aria-hidden="true"></div>
+        </div>
+        <figcaption class="shosho-gallery-plate__cap">
+          <span class="credit-meta">BRAND ATMOSPHERE · LOCAL-FIRST SPIRIT</span>
+          <span class="credit-meta">MOOD PLATE · SHOSHO</span>
+        </figcaption>
+      </figure>
+    `
+    : '';
+
   return `
     <section class="cs-artifact" aria-label="Local AI Workflow Architecture">
       <div class="container">
@@ -101,33 +130,37 @@ function buildShoshoArtifact() {
 
         <h2 class="display-title cs-artifact__title">LOCAL AI WORKFLOW SIMULATOR</h2>
 
-        <div class="shosho-sim" id="shosho-sim">
-          <div class="shosho-sim__stages" role="tablist" aria-label="Workflow Stages">
-            <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="1" aria-selected="false">
-              <span class="credit-meta">STAGE 01</span>
-              <span class="sim-stage-btn__title">Guest Inquiry</span>
-            </button>
-            <button type="button" role="tab" class="sim-stage-btn is-active" data-sim-stage="2" aria-selected="true">
-              <span class="credit-meta">STAGE 02</span>
-              <span class="sim-stage-btn__title">Local AI Agent</span>
-            </button>
-            <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="3" aria-selected="false">
-              <span class="credit-meta">STAGE 03</span>
-              <span class="sim-stage-btn__title">Razorpay / UPI</span>
-            </button>
-          </div>
+        <div class="shosho-showcase">
+          ${galleryPlate}
 
-          <div class="shosho-sim__readout">
-            <div>
-              <div class="credit-meta" style="margin-bottom:0.35rem;">ACTIVE TELEMETRY</div>
-              <div class="shosho-sim__output" id="shosho-sim-output">${SHOSHO_SIM_STEPS[2]}</div>
+          <div class="shosho-sim" id="shosho-sim">
+            <div class="shosho-sim__stages" role="tablist" aria-label="Workflow Stages">
+              <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="1" aria-selected="false">
+                <span class="credit-meta">STAGE 01</span>
+                <span class="sim-stage-btn__title">Guest Inquiry</span>
+              </button>
+              <button type="button" role="tab" class="sim-stage-btn is-active" data-sim-stage="2" aria-selected="true">
+                <span class="credit-meta">STAGE 02</span>
+                <span class="sim-stage-btn__title">Local AI Agent</span>
+              </button>
+              <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="3" aria-selected="false">
+                <span class="credit-meta">STAGE 03</span>
+                <span class="sim-stage-btn__title">Razorpay / UPI</span>
+              </button>
             </div>
-            <a
-              href="${BASE_URL}index.html?intent=ai-automation#contact-slate"
-              class="btn-archival btn-archival--crimson"
-            >
-              Request Demo / Deck &rarr;
-            </a>
+
+            <div class="shosho-sim__readout">
+              <div>
+                <div class="credit-meta" style="margin-bottom:0.35rem;">ACTIVE TELEMETRY</div>
+                <div class="shosho-sim__output" id="shosho-sim-output">${SHOSHO_SIM_STEPS[2]}</div>
+              </div>
+              <a
+                href="${BASE_URL}index.html?intent=ai-automation#contact-slate"
+                class="btn-archival btn-archival--crimson"
+              >
+                Request Demo / Deck &rarr;
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -650,6 +683,12 @@ function initCountUps() {
 }
 
 function initAnimations() {
+  initImageCurtains(document.querySelector('.cs-hero'), {
+    immediate: true,
+    duration: 1.0,
+  });
+  initImageCurtains(document.querySelector('.cs-artifact'));
+
   if (isReducedMotion) return;
 
   initCountUps();
@@ -735,11 +774,31 @@ function renderCaseStudy() {
     `
     : '';
 
+  const heroAssetKey = HERO_PHOTO_ASSETS[mod.id];
+  const heroAsset = heroAssetKey ? ASSETS[heroAssetKey] : null;
+  const heroBgContent = heroAsset
+    ? `
+      <div class="cs-hero__photo-curtain" data-reveal="curtain">
+        <img
+          src="${heroAsset.path}"
+          alt=""
+          class="cs-hero__photo"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <div class="cs-hero__scrim"></div>
+      <span class="cs-hero__ghost">${num}</span>
+    `
+    : `
+      <div class="cs-hero__artwork">${renderArtworkPlate(mod.id, 'hero')}</div>
+      <span class="cs-hero__ghost">${num}</span>
+    `;
+
   root.innerHTML = `
     <section class="cs-hero">
-      <div class="cs-hero__bg" aria-hidden="true">
-        <div class="cs-hero__artwork">${renderArtworkPlate(mod.id, 'hero')}</div>
-        <span class="cs-hero__ghost">${num}</span>
+      <div class="cs-hero__bg${heroAsset ? ' cs-hero__bg--photo' : ''}" aria-hidden="true">
+        ${heroBgContent}
       </div>
 
       <div class="container cs-hero__inner">
