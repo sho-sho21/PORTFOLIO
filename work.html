@@ -6,43 +6,84 @@
     <title>Selected Work — Shaurya Thakur</title>
     <meta
       name="description"
-      content="Case studies across AI ventures, fintech growth, hospitality brand strategy, ground operations, product data, and filmmaking."
+      content="Archive Index of 07 productions across AI ventures, fintech growth, hospitality brand strategy, ground operations, product data, and filmmaking."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070706'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23e63926'/%3E%3Ctext x='12' y='45' fill='%23ece7dc' font-family='Georgia,serif' font-style='italic' font-size='32'%3EST%3C/text%3E%3C/svg%3E"
     />
   </head>
-  <body>
-    <main class="page-shell container">
-      <section class="placeholder-hero">
-        <div class="placeholder-kicker">
-          <span class="placeholder-kicker__dot" aria-hidden="true"></span>
-          <span class="credit-meta">REEL INDEX · 06 CASE STUDIES</span>
+  <body class="work-page">
+    <main class="work-main container">
+      <!-- Monumental Archive Header -->
+      <header class="work-header">
+        <div class="work-header__kicker">
+          <span class="credit-meta">ARCHIVE INDEX · REEL 01—07</span>
+          <span class="credit-meta">CURATED PRODUCTIONS · 2022–2026</span>
         </div>
-        <h1 class="display-title placeholder-title">Selected Work</h1>
-        <p class="placeholder-lead">
-          Six productions spanning <em class="editorial-serif-italic">0-to-1 AI SaaS</em>,
-          fintech growth pipelines, hospitality turnarounds, industrial floor ops, and cinema.
-        </p>
-        <div class="placeholder-actions">
-          <a href="work/shosho-asu.html" class="btn-archival">01 · SHOSHO &amp; ASU</a>
-          <a href="work/rbp-megoforex.html" class="btn-archival">02 · RBP &amp; MegoForex</a>
-          <a href="work/amarys-hygge.html" class="btn-archival">03 · Amarys &amp; Hygge</a>
-          <a href="work/laxmi-eent.html" class="btn-archival">04 · Laxmi Eent Udyog</a>
-          <a href="work/toto-infotainment.html" class="btn-archival">05 · Toto Infotainment</a>
-          <a href="work/tfps.html" class="btn-archival">06 · TFPS IIT Kharagpur</a>
+
+        <div class="work-header__title-row">
+          <h1 class="display-title work-title">
+            SELECTED WORK<sup class="work-count" id="work-count">(07)</sup>
+          </h1>
+          <p class="work-subtitle editorial-serif">
+            Click any entry to enter the <em>case study</em>, or filter by operational lens.
+          </p>
+        </div>
+
+        <!-- Minimal Editorial Lens Filter Bar -->
+        <div class="lens-bar" id="lens-bar" role="tablist" aria-label="Filter projects by lens">
+          <button type="button" role="tab" class="lens-tab is-active" data-lens="all" aria-selected="true">
+            ALL <span class="lens-tab__num">07</span>
+          </button>
+          <button type="button" role="tab" class="lens-tab" data-lens="ai-ventures" aria-selected="false">
+            AI &amp; VENTURES <span class="lens-tab__num">04</span>
+          </button>
+          <button type="button" role="tab" class="lens-tab" data-lens="ops-growth" aria-selected="false">
+            OPS &amp; GROWTH <span class="lens-tab__num">05</span>
+          </button>
+          <button type="button" role="tab" class="lens-tab" data-lens="leadership" aria-selected="false">
+            LEADERSHIP <span class="lens-tab__num">03</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Full-Width A24 Index Table -->
+      <section class="archive-table" aria-label="Projects Archive Table">
+        <div class="archive-table__head credit-meta" aria-hidden="true">
+          <span>NO.</span>
+          <span>PRODUCTION</span>
+          <span>ROLE</span>
+          <span>KEY PROOF</span>
+          <span>PERIOD</span>
+        </div>
+        <div class="archive-rows" id="archive-rows">
+          <!-- Populated from src/data/portfolio.js by src/js/work.js -->
         </div>
       </section>
 
-      <section class="credit-strip" aria-label="Archive Navigation">
-        <div>
-          <div class="credit-item__label">Index Status</div>
-          <div class="credit-item__value">Step 1 Placeholder · Routes Verified</div>
-        </div>
-        <div>
-          <div class="credit-item__label">Next Reel</div>
-          <div class="credit-item__value"><a href="dossier.html">Operator Dossier →</a></div>
-        </div>
-      </section>
+      <footer class="work-footer">
+        <span class="credit-meta">SHAURYA THAKUR · ARCHIVE INDEX</span>
+        <a href="dossier.html" class="credit-meta work-footer__link">OPEN OPERATOR DOSSIER &rarr;</a>
+      </footer>
     </main>
 
-    <script type="module" src="/src/js/core.js"></script>
+    <!-- Cursor-Tracking Floating Preview Stage (Desktop Hover Only) -->
+    <div class="preview-stage" aria-hidden="true">
+      <div class="floating-poster" id="floating-poster">
+        <div class="floating-poster__head">
+          <span class="credit-meta" id="fp-code"></span>
+          <span class="credit-meta" id="fp-period"></span>
+        </div>
+        <div class="floating-poster__media" id="fp-media"></div>
+        <div class="floating-poster__body">
+          <div class="floating-poster__title" id="fp-title"></div>
+          <div class="floating-poster__metric credit-meta" id="fp-metric"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/js/work.js"></script>
   </body>
 </html>
