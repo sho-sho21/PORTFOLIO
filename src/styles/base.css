@@ -108,6 +108,19 @@ svg {
   max-width: 100%;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  line-height: 1.65;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
 ::selection {
   background-color: var(--accent-active);
   color: var(--bg-celluloid);
@@ -232,7 +245,8 @@ svg {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
   text-transform: uppercase;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -273,7 +287,7 @@ svg {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-cream);
   display: inline-flex;
@@ -302,7 +316,7 @@ svg {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-muted);
   position: relative;
@@ -338,7 +352,7 @@ svg {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dim);
   padding: 0.3rem 0.6rem;
@@ -383,28 +397,33 @@ svg {
 .display-title {
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.94;
+  letter-spacing: -0.03em;
+  word-spacing: 0.04em;
+  line-height: 0.96;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .editorial-serif {
   font-family: var(--font-serif);
   font-weight: 400;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .editorial-serif em,
 .editorial-serif-italic {
   font-family: var(--font-serif);
   font-style: italic;
+  padding-right: 0.06em;
 }
 
 .credit-meta {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: clamp(0.68rem, 0.78vw, 0.78rem);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
   text-transform: uppercase;
   color: var(--ink-dim);
 }
@@ -466,6 +485,7 @@ svg {
 
 .placeholder-title {
   font-size: clamp(2.5rem, 7vw, 6.25rem);
+  line-height: 1.06;
   max-width: 15ch;
   margin-bottom: 1.5rem;
 }
@@ -473,7 +493,8 @@ svg {
 .placeholder-lead {
   font-family: var(--font-serif);
   font-size: clamp(1.35rem, 2.4vw, 2rem);
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: var(--ink-muted);
   max-width: 44ch;
   margin-bottom: 2.5rem;
@@ -494,7 +515,7 @@ svg {
   border: 1px solid var(--rule-strong);
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-cream);
   transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
@@ -518,7 +539,8 @@ svg {
 .credit-item__label {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
   text-transform: uppercase;
   color: var(--ink-dim);
   margin-bottom: 0.35rem;
@@ -567,12 +589,16 @@ svg {
 .mask-clip {
   display: block;
   overflow: hidden;
-  padding-block: 0.1em;
-  margin-block: -0.1em;
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .mask-line {
   display: block;
+  white-space: normal;
+  text-wrap: inherit;
   will-change: transform;
   transform-origin: left bottom;
 }
@@ -610,7 +636,8 @@ svg {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
   text-transform: uppercase;
   color: var(--ink-muted);
 }

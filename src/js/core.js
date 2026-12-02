@@ -581,6 +581,30 @@ function bindCurtainNavigation() {
 }
 
 /**
+ * Ensures an element's inline child nodes (text + <em>/<sup>) live inside a
+ * block-flow `.mask-clip > .mask-line` wrapper so spaces never collapse and
+ * inline emphasis elements never gain extra flex/inline-block gaps.
+ */
+function ensureMaskedLines(el) {
+  const existing = Array.from(el.querySelectorAll(':scope > .mask-clip > .mask-line'));
+  if (existing.length) return existing;
+
+  const clip = document.createElement('span');
+  clip.className = 'mask-clip';
+
+  const inner = document.createElement('span');
+  inner.className = 'mask-line';
+
+  while (el.firstChild) {
+    inner.appendChild(el.firstChild);
+  }
+
+  clip.appendChild(inner);
+  el.appendChild(clip);
+  return [inner];
+}
+
+/**
  * Wraps target elements' child nodes inside an overflow-hidden mask and wipes
  * them vertically into place, adding a subtle heavy display settle when appropriate.
  */
@@ -597,24 +621,7 @@ export function revealMaskedText(targets, options = {}) {
   const elements = gsap.utils.toArray(targets).filter(Boolean);
   if (!elements.length || isReducedMotion) return null;
 
-  const lines = elements.map((el) => {
-    const existing = el.querySelector(':scope > .mask-clip > .mask-line');
-    if (existing) return existing;
-
-    const clip = document.createElement('span');
-    clip.className = 'mask-clip';
-
-    const inner = document.createElement('span');
-    inner.className = 'mask-line';
-
-    while (el.firstChild) {
-      inner.appendChild(el.firstChild);
-    }
-
-    clip.appendChild(inner);
-    el.appendChild(clip);
-    return inner;
-  });
+  const lines = elements.flatMap((el) => ensureMaskedLines(el));
 
   const useHeavy =
     heavyDisplay !== null
@@ -622,7 +629,7 @@ export function revealMaskedText(targets, options = {}) {
       : elements.some((el) => el.classList.contains('display-title'));
 
   const fromVars = {
-    yPercent: 108,
+    yPercent: 118,
     scaleX: useHeavy ? 1.028 : 1,
     scaleY: useHeavy ? 1.045 : 1,
   };
@@ -697,7 +704,7 @@ export function initParallaxLayers(root = document) {
 }
 
 /**
- * Wraps `[data-reveal="mask"]` lines in `overflow: hidden` spans and animates `yPercent: 110 -> 0` with `power4.out`.
+ * Wraps `[data-reveal="mask"]` lines in `overflow: hidden` spans and animates `yPercent: 118 -> 0` with `power4.out`.
  */
 export function initMaskedReveals(root = document, options = {}) {
   const {
@@ -725,23 +732,7 @@ export function initMaskedReveals(root = document, options = {}) {
   const animations = [];
   targets.forEach((el, index) => {
     el.dataset.revealBound = '1';
-
-    let lines = Array.from(el.querySelectorAll(':scope > .mask-clip > .mask-line'));
-    if (!lines.length) {
-      const clip = document.createElement('span');
-      clip.className = 'mask-clip';
-
-      const inner = document.createElement('span');
-      inner.className = 'mask-line';
-
-      while (el.firstChild) {
-        inner.appendChild(el.firstChild);
-      }
-
-      clip.appendChild(inner);
-      el.appendChild(clip);
-      lines = [inner];
-    }
+    const lines = ensureMaskedLines(el);
 
     const vars = {
       yPercent: 0,
@@ -760,7 +751,7 @@ export function initMaskedReveals(root = document, options = {}) {
       };
     }
 
-    animations.push(gsap.fromTo(lines, { yPercent: 110 }, vars));
+    animations.push(gsap.fromTo(lines, { yPercent: 118 }, vars));
   });
 
   return animations;
