@@ -89,7 +89,7 @@ function renderShowcaseReel() {
         class="feature-poster${isTfps ? ' feature-poster--tfps' : ''}"
         data-reel-index="${idx}"
         data-reel-title="${displayTitle}"
-        data-cursor="INSPECT"
+        data-cursor="VIEW ↗"
       >
         ${backdropMarkup}
         <span class="poster__index" aria-hidden="true">${num}</span>
@@ -188,17 +188,22 @@ function initContactSlate() {
   messageEl.addEventListener('input', updateLinks);
 
   if (copyBtn) {
+    let copyResetTimer = null;
     copyBtn.addEventListener('click', async () => {
       playShutterTick('tick');
+      if (copyResetTimer) clearTimeout(copyResetTimer);
       try {
         await navigator.clipboard.writeText(PROFILE.email);
         copyBtn.textContent = 'COPIED ✓';
+        copyBtn.classList.add('is-copied');
         showToast(`COPIED · ${PROFILE.email}`);
-        setTimeout(() => {
+        copyResetTimer = setTimeout(() => {
           copyBtn.textContent = 'COPY';
+          copyBtn.classList.remove('is-copied');
         }, 1800);
       } catch {
         copyBtn.textContent = PROFILE.email;
+        copyBtn.classList.add('is-copied');
         showToast(`EMAIL · ${PROFILE.email}`);
       }
     });

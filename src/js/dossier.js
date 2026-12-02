@@ -104,6 +104,7 @@ function renderTimeline() {
 
 function initLabSection() {
   const notesEl = document.getElementById('lab-notes');
+  const terminalEl = document.querySelector('.lab-terminal');
   const pingOutput = document.getElementById('lab-ping-output');
   const pingBtn = document.getElementById('lab-ping-btn');
   const pingStepsEl = document.getElementById('lab-ping-steps');
@@ -116,8 +117,10 @@ function initLabSection() {
   if (!pingOutput || !pingStepsEl) return;
 
   let activeIdx = 0;
+  let pingFlashTimer = null;
+  let btnResetTimer = null;
 
-  function setPing(idx) {
+  function setPing(idx, { interactive = false, fromButton = false } = {}) {
     activeIdx = idx % LAB_ROUTER_PINGS.length;
     pingOutput.textContent = LAB_ROUTER_PINGS[activeIdx];
     pingStepsEl.querySelectorAll('.lab-step-btn').forEach((btn, i) => {
@@ -125,6 +128,29 @@ function initLabSection() {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
+
+    if (!interactive) return;
+    playShutterTick('tick');
+
+    if (terminalEl) {
+      terminalEl.classList.remove('is-pinging');
+      void terminalEl.offsetWidth;
+      terminalEl.classList.add('is-pinging');
+      if (pingFlashTimer) clearTimeout(pingFlashTimer);
+      pingFlashTimer = setTimeout(() => {
+        terminalEl.classList.remove('is-pinging');
+      }, 650);
+    }
+
+    if (fromButton && pingBtn) {
+      pingBtn.classList.add('is-pulsing');
+      pingBtn.textContent = 'PINGED \u2713';
+      if (btnResetTimer) clearTimeout(btnResetTimer);
+      btnResetTimer = setTimeout(() => {
+        pingBtn.classList.remove('is-pulsing');
+        pingBtn.textContent = 'PING ROUTER';
+      }, 950);
+    }
   }
 
   const labels = ['01 · OLLAMA', '02 · FASTMCP', '03 · CLI BRIDGES'];
@@ -145,12 +171,12 @@ function initLabSection() {
   pingStepsEl.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-ping-idx]');
     if (!btn) return;
-    setPing(Number(btn.dataset.pingIdx));
+    setPing(Number(btn.dataset.pingIdx), { interactive: true });
   });
 
   if (pingBtn) {
     pingBtn.addEventListener('click', () => {
-      setPing(activeIdx + 1);
+      setPing(activeIdx + 1, { interactive: true, fromButton: true });
     });
   }
 
@@ -161,15 +187,23 @@ function initCopyEmail() {
   const copyBtn = document.getElementById('dossier-copy-email');
   if (!copyBtn) return;
 
+  let copyResetTimer = null;
   copyBtn.addEventListener('click', async () => {
+    playShutterTick('tick');
+    if (copyResetTimer) clearTimeout(copyResetTimer);
     try {
       await navigator.clipboard.writeText(PROFILE.email);
-      copyBtn.textContent = 'COPIED';
-      setTimeout(() => {
+      copyBtn.textContent = 'COPIED \u2713';
+      copyBtn.classList.add('is-copied');
+      showToast(`COPIED · ${PROFILE.email}`);
+      copyResetTimer = setTimeout(() => {
         copyBtn.textContent = 'COPY';
-      }, 1600);
+        copyBtn.classList.remove('is-copied');
+      }, 1800);
     } catch {
       copyBtn.textContent = PROFILE.email;
+      copyBtn.classList.add('is-copied');
+      showToast(`EMAIL · ${PROFILE.email}`);
     }
   });
 }

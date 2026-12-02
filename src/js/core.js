@@ -863,39 +863,71 @@ function initEditorialCursor() {
   const labelEl = cursor.querySelector('.editorial-cursor__label');
   gsap.set(cursor, { xPercent: -50, yPercent: -50 });
 
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3.out' });
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.18, ease: 'power3.out' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.18, ease: 'power3.out' });
 
   const HALO_SELECTOR =
-    '.btn-archival, .cinematic-nav__link, .cinematic-nav__brand, .sound-toggle, .act-two__index-link, .intent-pill, .lens-tab, .sim-stage-btn, .ops-switch__btn, .ping-trigger, .lab-step-btn, .copy-pill, .copy-chip, .cs-back-link, .cs-next, .timeline-link';
+    '.btn-archival, .cinematic-nav__link, .cinematic-nav__brand, .sound-toggle, .act-two__index-link, .intent-pill, .lens-tab, .sim-stage-btn, .ops-switch__btn, .ping-trigger, .lab-step-btn, .copy-pill, .copy-chip, .cs-back-link, .cs-next, .timeline-link, .cinema-lightbox__close';
+
+  function hideCursor() {
+    cursor.classList.remove('is-visible', 'is-halo', 'is-labeled', 'is-gold');
+  }
 
   document.addEventListener(
     'pointermove',
     (event) => {
       if (event.pointerType && event.pointerType !== 'mouse') {
-        cursor.classList.remove('is-visible');
+        hideCursor();
         return;
       }
 
-      xTo(event.clientX);
-      yTo(event.clientY);
+      const target = event.target instanceof Element ? event.target : null;
+      let cursorX = event.clientX;
+      let cursorY = event.clientY;
       cursor.classList.add('is-visible');
 
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
+      if (!target) {
+        xTo(cursorX);
+        yTo(cursorY);
+        return;
+      }
 
       if (target.closest('input, textarea, select, [contenteditable="true"]')) {
         cursor.classList.add('is-hidden-on-input');
-        cursor.classList.remove('is-labeled', 'is-halo');
+        cursor.classList.remove('is-labeled', 'is-halo', 'is-gold');
+        xTo(cursorX);
+        yTo(cursorY);
         return;
       }
       cursor.classList.remove('is-hidden-on-input');
+
+      const filmCard = target.closest('.screening-card');
+      if (filmCard) {
+        labelEl.textContent = 'PLAY \u25B6';
+        cursor.classList.add('is-labeled', 'is-gold');
+        cursor.classList.remove('is-halo');
+        xTo(cursorX);
+        yTo(cursorY);
+        return;
+      }
+
+      const viewCard = target.closest('.feature-poster, .archive-row');
+      if (viewCard) {
+        labelEl.textContent = 'VIEW \u2197';
+        cursor.classList.add('is-labeled');
+        cursor.classList.remove('is-halo', 'is-gold');
+        xTo(cursorX);
+        yTo(cursorY);
+        return;
+      }
 
       const labeledTarget = target.closest('[data-cursor]');
       if (labeledTarget) {
         labelEl.textContent = labeledTarget.getAttribute('data-cursor') || '';
         cursor.classList.add('is-labeled');
-        cursor.classList.remove('is-halo');
+        cursor.classList.remove('is-halo', 'is-gold');
+        xTo(cursorX);
+        yTo(cursorY);
         return;
       }
 
@@ -903,24 +935,41 @@ function initEditorialCursor() {
       if (extLink) {
         labelEl.textContent = 'OPEN \u2197';
         cursor.classList.add('is-labeled');
-        cursor.classList.remove('is-halo');
+        cursor.classList.remove('is-halo', 'is-gold');
+        xTo(cursorX);
+        yTo(cursorY);
         return;
       }
 
-      if (target.closest(HALO_SELECTOR)) {
+      const haloTarget = target.closest(HALO_SELECTOR);
+      if (haloTarget) {
         cursor.classList.add('is-halo');
-        cursor.classList.remove('is-labeled');
+        cursor.classList.remove('is-labeled', 'is-gold');
+        // Subtle magnetic ring lock toward action button center
+        const rect = haloTarget.getBoundingClientRect();
+        if (rect.width && rect.height && rect.width <= 260) {
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          cursorX = event.clientX + (centerX - event.clientX) * 0.22;
+          cursorY = event.clientY + (centerY - event.clientY) * 0.22;
+        }
+        xTo(cursorX);
+        yTo(cursorY);
         return;
       }
 
-      cursor.classList.remove('is-halo', 'is-labeled');
+      cursor.classList.remove('is-halo', 'is-labeled', 'is-gold');
+      xTo(cursorX);
+      yTo(cursorY);
     },
     { passive: true }
   );
 
-  document.addEventListener('mouseleave', () => {
-    cursor.classList.remove('is-visible');
+  document.documentElement.addEventListener('mouseleave', hideCursor);
+  window.addEventListener('mouseout', (event) => {
+    if (!event.relatedTarget) hideCursor();
   });
+  window.addEventListener('blur', hideCursor);
 }
 
 function initMagneticButtons() {
@@ -931,7 +980,7 @@ function initMagneticButtons() {
   if (!isFinePointer) return;
 
   const MAGNETIC_SELECTOR =
-    '.btn-archival, .act-two__index-link, .cinematic-nav__link[href*="#contact"]';
+    '.btn-archival, .cinematic-nav__link, .act-two__index-link';
   const setters = new WeakMap();
   let activeEl = null;
 
@@ -939,12 +988,20 @@ function initMagneticButtons() {
     let entry = setters.get(el);
     if (!entry) {
       entry = {
-        x: gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' }),
-        y: gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' }),
+        x: gsap.quickTo(el, 'x', { duration: 0.36, ease: 'power3.out' }),
+        y: gsap.quickTo(el, 'y', { duration: 0.36, ease: 'power3.out' }),
       };
       setters.set(el, entry);
     }
     return entry;
+  }
+
+  function resetActive() {
+    if (!activeEl) return;
+    const prev = getSetters(activeEl);
+    prev.x(0);
+    prev.y(0);
+    activeEl = null;
   }
 
   document.addEventListener(
@@ -956,10 +1013,7 @@ function initMagneticButtons() {
           : null;
 
       if (activeEl && activeEl !== target) {
-        const prev = getSetters(activeEl);
-        prev.x(0);
-        prev.y(0);
-        activeEl = null;
+        resetActive();
       }
 
       if (!target) return;
@@ -970,8 +1024,8 @@ function initMagneticButtons() {
 
       const relX = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
       const relY = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      const pullX = Math.max(-5, Math.min(5, relX * 5));
-      const pullY = Math.max(-5, Math.min(5, relY * 5));
+      const pullX = Math.max(-6, Math.min(6, relX * 6));
+      const pullY = Math.max(-6, Math.min(6, relY * 6));
 
       const { x, y } = getSetters(target);
       x(pullX);
@@ -980,13 +1034,8 @@ function initMagneticButtons() {
     { passive: true }
   );
 
-  document.addEventListener('mouseleave', () => {
-    if (!activeEl) return;
-    const prev = getSetters(activeEl);
-    prev.x(0);
-    prev.y(0);
-    activeEl = null;
-  });
+  document.documentElement.addEventListener('mouseleave', resetActive);
+  window.addEventListener('blur', resetActive);
 }
 
 export function getLenis() {

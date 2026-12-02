@@ -143,7 +143,7 @@ function initWorkIndex() {
             href="${BASE_URL}${mod.slug}"
             class="archive-row${isTfps ? ' archive-row--tfps' : ''}"
             data-mod-id="${mod.id}"
-            data-cursor="INSPECT"
+            data-cursor="VIEW ↗"
           >
             <span class="archive-row__idx">
               <span class="archive-row__clip"><span class="archive-row__line">${num}</span></span>

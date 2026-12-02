@@ -556,7 +556,7 @@ function buildTfpsArtifact(mod) {
         type="button"
         class="screening-card"
         data-film-index="${i}"
-        data-cursor="SCREEN"
+        data-cursor="PLAY ▶"
       >
         <div class="screening-card__frame">
           <img src="${film.thumb}" alt="${film.title} — ${film.badge}" decoding="async" />

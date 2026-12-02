@@ -333,16 +333,35 @@
 }
 
 .act-two__index-link {
+  position: relative;
   color: var(--ink-cream);
-  border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 2px;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 3px;
+  transition: color 0.25s ease;
   flex-shrink: 0;
 }
 
-.act-two__index-link:hover {
+.act-two__index-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.act-two__index-link:hover,
+.act-two__index-link:focus-visible {
   color: var(--accent-crimson);
-  border-color: var(--accent-crimson);
+}
+
+.act-two__index-link:hover::after,
+.act-two__index-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .reel-viewport {
@@ -1208,28 +1227,62 @@
 }
 
 .direct-link {
+  position: relative;
   font-family: var(--font-sans);
   font-size: 1rem;
   color: var(--ink-cream);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.25s ease, color 0.25s ease;
+  padding-bottom: 2px;
+  transition: color 0.25s ease;
 }
 
-.direct-link:hover {
+.direct-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.direct-link:hover,
+.direct-link:focus-visible {
   color: var(--accent-crimson);
-  border-bottom-color: var(--accent-crimson);
+}
+
+.direct-link:hover::after,
+.direct-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .copy-pill {
   padding: 0.25rem 0.55rem;
   border: 1px solid var(--rule-strong);
   color: var(--ink-muted);
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.copy-pill:hover {
+.copy-pill:hover,
+.copy-pill:focus-visible {
   border-color: var(--accent-crimson);
   color: var(--ink-cream);
+}
+
+.copy-pill:active {
+  transform: scale(0.95);
+}
+
+.copy-pill.is-copied {
+  border-color: var(--accent-crimson);
+  background-color: var(--accent-crimson);
+  color: var(--bg-celluloid);
 }
 
 .contact-slate__composer {
@@ -1302,12 +1355,33 @@
 }
 
 .act-four__socials a {
+  position: relative;
+  padding-bottom: 2px;
   color: var(--ink-muted);
   transition: color 0.25s ease;
 }
 
-.act-four__socials a:hover {
+.act-four__socials a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.act-four__socials a:hover,
+.act-four__socials a:focus-visible {
   color: var(--accent-crimson);
+}
+
+.act-four__socials a:hover::after,
+.act-four__socials a:focus-visible::after {
+  transform: scaleX(1);
 }
 
 /* ─── RESPONSIVE BREAKPOINTS (MOBILE 390x844 SAFE) ──────────────────────── */

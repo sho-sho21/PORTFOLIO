@@ -143,12 +143,27 @@
   padding: 0.25rem 0.55rem;
   border: 1px solid var(--rule-strong);
   color: var(--ink-muted);
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.copy-chip:hover {
+.copy-chip:hover,
+.copy-chip:focus-visible {
   border-color: var(--accent-crimson);
   color: var(--ink-cream);
+}
+
+.copy-chip:active {
+  transform: scale(0.95);
+}
+
+.copy-chip.is-copied {
+  border-color: var(--accent-crimson);
+  background-color: var(--accent-crimson);
+  color: var(--bg-celluloid);
 }
 
 .dossier-contact-actions {
@@ -378,24 +393,47 @@
 }
 
 .timeline-link {
+  position: relative;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-cream);
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
   padding-bottom: 2px;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  transition: color 0.25s ease;
 }
 
-.timeline-link:hover {
+.timeline-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.timeline-link:hover,
+.timeline-link:focus-visible {
   color: var(--accent-crimson);
-  border-color: var(--accent-crimson);
 }
 
-.timeline-entry--tfps .timeline-link:hover {
+.timeline-link:hover::after,
+.timeline-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.timeline-entry--tfps .timeline-link::after {
+  background-color: var(--tfps-gold);
+}
+
+.timeline-entry--tfps .timeline-link:hover,
+.timeline-entry--tfps .timeline-link:focus-visible {
   color: var(--tfps-gold);
-  border-color: var(--tfps-gold);
 }
 
 .lab-section {
@@ -527,6 +565,12 @@
   background-color: #0b0b09;
   display: flex;
   flex-direction: column;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lab-terminal.is-pinging {
+  border-color: var(--accent-crimson);
+  box-shadow: 0 0 0 1px rgba(230, 57, 38, 0.22);
 }
 
 .lab-terminal__bar {
@@ -548,16 +592,37 @@
   height: 7px;
   border-radius: 50%;
   background-color: var(--accent-crimson);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lab-terminal.is-pinging .lab-dot {
+  transform: scale(1.35);
+  box-shadow: 0 0 10px rgba(230, 57, 38, 0.85);
 }
 
 .ping-trigger {
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--rule-strong);
   color: var(--ink-cream);
-  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ping-trigger:hover {
+.ping-trigger:hover,
+.ping-trigger:focus-visible {
+  border-color: var(--accent-crimson);
+  background-color: var(--accent-crimson);
+  color: var(--bg-celluloid);
+}
+
+.ping-trigger:active {
+  transform: scale(0.95);
+}
+
+.ping-trigger.is-pulsing {
   border-color: var(--accent-crimson);
   background-color: var(--accent-crimson);
   color: var(--bg-celluloid);
@@ -584,6 +649,11 @@
   padding-top: 0.65rem;
   border-top: 1px dashed var(--rule);
   color: var(--ink-cream);
+  transition: color 0.25s ease;
+}
+
+.lab-terminal.is-pinging .term-line--active {
+  color: var(--accent-crimson);
 }
 
 .lab-terminal__steps {
@@ -687,12 +757,33 @@
 }
 
 .dossier-footer__links a {
+  position: relative;
+  padding-bottom: 2px;
   color: var(--ink-cream);
   transition: color 0.25s ease;
 }
 
-.dossier-footer__links a:hover {
+.dossier-footer__links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--accent-crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dossier-footer__links a:hover,
+.dossier-footer__links a:focus-visible {
   color: var(--accent-crimson);
+}
+
+.dossier-footer__links a:hover::after,
+.dossier-footer__links a:focus-visible::after {
+  transform: scaleX(1);
 }
 
 @media (max-width: 1080px) {
