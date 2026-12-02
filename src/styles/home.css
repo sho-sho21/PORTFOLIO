@@ -13,7 +13,12 @@
   width: 100%;
   height: 100svh;
   min-height: 600px;
-  background-color: var(--bg-celluloid);
+  background: radial-gradient(
+      ellipse 60% 48% at 50% 42%,
+      rgba(230, 57, 38, 0.05) 0%,
+      rgba(7, 7, 6, 0) 70%
+    ),
+    var(--bg-celluloid);
   overflow: hidden;
 }
 
@@ -882,7 +887,12 @@
 .act-four {
   position: relative;
   width: 100%;
-  background-color: var(--bg-celluloid);
+  background: radial-gradient(
+      ellipse 56% 42% at 24% 28%,
+      rgba(230, 57, 38, 0.05) 0%,
+      rgba(7, 7, 6, 0) 70%
+    ),
+    var(--bg-celluloid);
   padding-top: clamp(5rem, 11vh, 8.5rem);
   padding-bottom: clamp(2.5rem, 5vh, 4rem);
   border-top: 1px solid var(--rule);

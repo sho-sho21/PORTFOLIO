@@ -533,7 +533,133 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-preloader {
+  .film-preloader,
+  .editorial-cursor {
+    display: none !important;
+  }
+}
+
+/* ─── Atmospheric 35mm Edge Vignette & Hero Tungsten Warmth ─── */
+.vignette-35mm {
+  position: fixed;
+  inset: 0;
+  z-index: 8990;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(7, 7, 6, 0) 58%,
+    rgba(7, 7, 6, 0.42) 100%
+  );
+}
+
+.work-header,
+.dossier-hero {
+  background-image: radial-gradient(
+    ellipse 62% 48% at 24% 22%,
+    rgba(230, 57, 38, 0.05) 0%,
+    rgba(7, 7, 6, 0) 70%
+  );
+}
+
+/* ─── Contextual Editorial Cursor (Desktop Fine Pointer Only) ─── */
+@media (hover: hover) and (pointer: fine) {
+  html.has-editorial-cursor body,
+  html.has-editorial-cursor a,
+  html.has-editorial-cursor button,
+  html.has-editorial-cursor [role='tab'] {
+    cursor: none;
+  }
+
+  html.has-editorial-cursor input,
+  html.has-editorial-cursor textarea,
+  html.has-editorial-cursor select,
+  html.has-editorial-cursor [contenteditable='true'] {
+    cursor: text;
+  }
+}
+
+.editorial-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9400;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 231, 220, 0.72);
+  background-color: transparent;
+  transition:
+    min-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    opacity 0.2s ease;
+}
+
+.editorial-cursor__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--accent-active);
+  transition: opacity 0.16s ease, transform 0.2s ease;
+}
+
+.editorial-cursor__label {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-cream);
+  white-space: nowrap;
+}
+
+.editorial-cursor.is-visible {
+  opacity: 1;
+}
+
+.editorial-cursor.is-hidden-on-input {
+  opacity: 0 !important;
+}
+
+.editorial-cursor.is-halo {
+  min-width: 38px;
+  height: 38px;
+  border-color: var(--accent-active);
+  background-color: rgba(236, 231, 220, 0.06);
+}
+
+.editorial-cursor.is-halo .editorial-cursor__dot {
+  transform: scale(1.25);
+}
+
+.editorial-cursor.is-labeled {
+  min-width: 72px;
+  height: 30px;
+  padding: 0 12px;
+  border-color: var(--accent-active);
+  background-color: rgba(7, 7, 6, 0.92);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.editorial-cursor.is-labeled .editorial-cursor__dot {
+  display: none;
+}
+
+.editorial-cursor.is-labeled .editorial-cursor__label {
+  display: block;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .editorial-cursor {
     display: none !important;
   }
 }

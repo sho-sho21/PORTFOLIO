@@ -116,6 +116,7 @@ function renderShowcaseReel() {
         class="feature-poster${isTfps ? ' feature-poster--tfps' : ''}"
         data-reel-index="${idx}"
         data-reel-title="${mod.title}"
+        data-cursor="INSPECT"
       >
         <span class="poster__index" aria-hidden="true">${num}</span>
 

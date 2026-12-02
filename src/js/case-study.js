@@ -111,6 +111,7 @@ function buildRbpArtifact(mod) {
           target="_blank"
           rel="noopener noreferrer"
           class="btn-archival"
+          data-cursor="OPEN ↗"
         >
           Visit rbpfinivis.com &nearr;
         </a>
@@ -250,6 +251,7 @@ function buildTotoArtifact(mod) {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn-archival btn-archival--crimson"
+                data-cursor="OPEN ↗"
               >
                 Launch Live App &nearr;
               </a>
@@ -269,6 +271,7 @@ function buildTfpsArtifact(mod) {
         target="_blank"
         rel="noopener noreferrer"
         class="screening-card"
+        data-cursor="SCREEN"
       >
         <div class="screening-card__frame">
           <img src="${film.thumb}" alt="${film.title} — ${film.badge}" />

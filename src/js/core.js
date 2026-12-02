@@ -392,6 +392,159 @@ export function revealMaskedText(targets, options = {}) {
   return gsap.fromTo(lines, fromVars, toVars);
 }
 
+function mountVignette() {
+  if (document.querySelector('.vignette-35mm')) return;
+  const vignette = document.createElement('div');
+  vignette.className = 'vignette-35mm';
+  vignette.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(vignette);
+}
+
+function initEditorialCursor() {
+  if (isReducedMotion) return;
+  const isFinePointer = window.matchMedia(
+    '(hover: hover) and (pointer: fine)'
+  ).matches;
+  if (!isFinePointer || document.querySelector('.editorial-cursor')) return;
+
+  document.documentElement.classList.add('has-editorial-cursor');
+
+  const cursor = document.createElement('div');
+  cursor.className = 'editorial-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.innerHTML =
+    '<span class="editorial-cursor__dot"></span><span class="editorial-cursor__label"></span>';
+  document.body.appendChild(cursor);
+
+  const labelEl = cursor.querySelector('.editorial-cursor__label');
+  gsap.set(cursor, { xPercent: -50, yPercent: -50 });
+
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3.out' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3.out' });
+
+  const HALO_SELECTOR =
+    '.btn-archival, .cinematic-nav__link, .cinematic-nav__brand, .act-two__index-link, .intent-pill, .lens-tab, .sim-stage-btn, .ops-switch__btn, .ping-trigger, .lab-step-btn, .copy-pill, .copy-chip, .cs-back-link, .cs-next, .timeline-link';
+
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType && event.pointerType !== 'mouse') {
+        cursor.classList.remove('is-visible');
+        return;
+      }
+
+      xTo(event.clientX);
+      yTo(event.clientY);
+      cursor.classList.add('is-visible');
+
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) {
+        cursor.classList.add('is-hidden-on-input');
+        cursor.classList.remove('is-labeled', 'is-halo');
+        return;
+      }
+      cursor.classList.remove('is-hidden-on-input');
+
+      const labeledTarget = target.closest('[data-cursor]');
+      if (labeledTarget) {
+        labelEl.textContent = labeledTarget.getAttribute('data-cursor') || '';
+        cursor.classList.add('is-labeled');
+        cursor.classList.remove('is-halo');
+        return;
+      }
+
+      const extLink = target.closest('a[target="_blank"]');
+      if (extLink) {
+        labelEl.textContent = 'OPEN \u2197';
+        cursor.classList.add('is-labeled');
+        cursor.classList.remove('is-halo');
+        return;
+      }
+
+      if (target.closest(HALO_SELECTOR)) {
+        cursor.classList.add('is-halo');
+        cursor.classList.remove('is-labeled');
+        return;
+      }
+
+      cursor.classList.remove('is-halo', 'is-labeled');
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('mouseleave', () => {
+    cursor.classList.remove('is-visible');
+  });
+}
+
+function initMagneticButtons() {
+  if (isReducedMotion) return;
+  const isFinePointer = window.matchMedia(
+    '(hover: hover) and (pointer: fine)'
+  ).matches;
+  if (!isFinePointer) return;
+
+  const MAGNETIC_SELECTOR =
+    '.btn-archival, .act-two__index-link, .cinematic-nav__link[href*="#contact"]';
+  const setters = new WeakMap();
+  let activeEl = null;
+
+  function getSetters(el) {
+    let entry = setters.get(el);
+    if (!entry) {
+      entry = {
+        x: gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' }),
+        y: gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' }),
+      };
+      setters.set(el, entry);
+    }
+    return entry;
+  }
+
+  document.addEventListener(
+    'mousemove',
+    (event) => {
+      const target =
+        event.target instanceof Element
+          ? event.target.closest(MAGNETIC_SELECTOR)
+          : null;
+
+      if (activeEl && activeEl !== target) {
+        const prev = getSetters(activeEl);
+        prev.x(0);
+        prev.y(0);
+        activeEl = null;
+      }
+
+      if (!target) return;
+      activeEl = target;
+
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const relX = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const relY = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      const pullX = Math.max(-5, Math.min(5, relX * 5));
+      const pullY = Math.max(-5, Math.min(5, relY * 5));
+
+      const { x, y } = getSetters(target);
+      x(pullX);
+      y(pullY);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('mouseleave', () => {
+    if (!activeEl) return;
+    const prev = getSetters(activeEl);
+    prev.x(0);
+    prev.y(0);
+    activeEl = null;
+  });
+}
+
 export function getLenis() {
   return lenisInstance;
 }
@@ -402,11 +555,14 @@ export function isPreloaderActive() {
 
 export function initCore() {
   mountFilmGrain();
+  mountVignette();
   mountScrollProgress();
   mountCinematicNav();
   const curtain = mountEditorialCurtain();
   initSmoothScroll();
   bindCurtainNavigation();
+  initEditorialCursor();
+  initMagneticButtons();
 
   preloaderPlayed = runFirstVisitPreloader(curtain);
   if (!preloaderPlayed) {
