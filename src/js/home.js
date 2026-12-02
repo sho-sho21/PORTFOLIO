@@ -44,7 +44,7 @@ function renderPosterMiddle(mod) {
       (film) => `
         <div class="film-still">
           <div class="film-still__frame">
-            <img src="${film.thumb}" alt="${film.title}" loading="lazy" decoding="async" />
+            <img src="${film.thumb}" alt="${film.title}" loading="eager" decoding="async" />
           </div>
           <span class="film-still__title">${film.title}</span>
         </div>
