@@ -32,6 +32,27 @@
   padding: var(--nav-height) var(--gutter) 2rem;
 }
 
+/* Layer 0 (Atmosphere): Ultra-faint mood plate */
+.act-one__atmosphere {
+  position: absolute;
+  inset: -6%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.08;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 74% 68% at 50% 48%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 74% 68% at 50% 48%, #000 30%, transparent 100%);
+  will-change: transform;
+}
+
+.act-one__atmosphere-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.15);
+}
+
 /* Layer 1 (Back): Giant faint 0->1 ghost typography */
 .act-one__back {
   position: absolute;
@@ -55,41 +76,39 @@
   will-change: transform, opacity;
 }
 
-/* Layer 3 (Front Plate): Framed A24 Portrait / Monogram Still */
+/* Layer 3 (Front Plate): Framed 35mm Portrait Plate (hidden/recessed at scroll=0) */
 .act-one__front {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  will-change: transform, opacity;
 }
 
 .editorial-plate {
-  width: clamp(210px, 24vw, 330px);
+  width: clamp(270px, 34vw, 480px);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  will-change: transform, opacity, clip-path;
+  will-change: transform, opacity;
 }
 
 .editorial-plate__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  background: radial-gradient(
-      circle at 50% 38%,
-      rgba(230, 57, 38, 0.16) 0%,
-      rgba(20, 20, 18, 0.92) 56%,
-      rgba(7, 7, 6, 0.98) 100%
-    );
-  border: 1px solid rgba(236, 231, 220, 0.18);
+  aspect-ratio: 4 / 3;
+  background-color: #0b0a09;
+  border: 1px solid rgba(236, 231, 220, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.82);
 }
 
 .editorial-plate__photo {
@@ -98,14 +117,20 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(100%) contrast(1.08);
+  object-position: center 22%;
+  filter: contrast(1.14) saturate(0.92) brightness(0.93);
+  transform-origin: center 28%;
+  will-change: transform;
 }
 
 .editorial-plate__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, transparent 42%, rgba(7, 7, 6, 0.78) 100%);
+  background:
+    linear-gradient(to top, rgba(7, 7, 6, 0.72) 0%, rgba(7, 7, 6, 0) 42%),
+    radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(7, 7, 6, 0.76) 100%);
   pointer-events: none;
+  z-index: 1;
 }
 
 .editorial-plate__corner {
@@ -1109,9 +1134,62 @@
 }
 
 @media (max-width: 768px) {
+  .act-one {
+    height: auto;
+    min-height: 0;
+    padding-top: calc(var(--nav-height) + 2rem);
+    padding-bottom: 2.75rem;
+  }
+
+  .act-one__stage {
+    height: auto;
+    padding: 0 var(--gutter);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2rem;
+  }
+
+  .act-one__mid {
+    order: 1;
+    height: auto;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .title-line {
+    justify-content: flex-start;
+  }
+
+  .monumental-word {
+    text-align: left;
+    font-size: clamp(2.4rem, 10.6vw, 3.2rem);
+  }
+
   .act-one__credits {
+    position: static;
+    width: 100%;
     flex-direction: column;
     align-items: flex-start;
+    padding-top: 1rem;
+  }
+
+  .act-one__front {
+    order: 2;
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    justify-content: flex-start;
+  }
+
+  .editorial-plate {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ghost-mark {
+    font-size: clamp(9rem, 42vw, 15rem);
   }
 
   .act-two__sticky {
@@ -1177,6 +1255,39 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .act-one {
+    height: auto;
+    min-height: 0;
+    padding-top: calc(var(--nav-height) + 2.5rem);
+    padding-bottom: 3rem;
+  }
+
+  .act-one__stage {
+    height: auto;
+    padding: 0 var(--gutter);
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .act-one__mid {
+    order: 1;
+    height: auto;
+    gap: 1.75rem;
+  }
+
+  .act-one__credits {
+    position: static;
+    width: 100%;
+  }
+
+  .act-one__front {
+    order: 2;
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .act-two__sticky {
     height: auto;
     min-height: 0;

@@ -36,22 +36,40 @@
            ═══════════════════════════════════════════════════════════════════════ -->
       <section class="act-one" id="act-1" aria-label="Act I: Opening Title Sequence">
         <div class="act-one__stage">
+          <!-- Layer 0 (Atmosphere): Ultra-faint mood plate drifting on slow parallax -->
+          <div class="act-one__atmosphere" aria-hidden="true">
+            <img
+              src="assets/mood-wires.jpg"
+              alt=""
+              class="act-one__atmosphere-img"
+              id="hero-atmosphere-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+
           <!-- Layer 1 (Back): Oversized faint ghost typography -->
           <div class="act-one__back" aria-hidden="true">
             <span class="ghost-mark">0&rarr;1</span>
           </div>
 
-          <!-- Layer 3 (Front / Center Plate): Framed A24-style portrait plate -->
+          <!-- Layer 3 (Front / Center Plate): Framed 35mm portrait plate (recessed at scroll=0) -->
           <div class="act-one__front">
             <figure class="editorial-plate" aria-label="Shaurya Thakur editorial frame">
               <div class="editorial-plate__frame">
+                <img
+                  src="assets/portrait-hero.jpg"
+                  alt="Shaurya Thakur — golden hour silhouette portrait"
+                  class="editorial-plate__photo"
+                  id="hero-portrait-img"
+                  loading="eager"
+                  decoding="async"
+                />
+                <div class="editorial-plate__vignette" aria-hidden="true"></div>
                 <div class="editorial-plate__corner editorial-plate__corner--tl" aria-hidden="true"></div>
                 <div class="editorial-plate__corner editorial-plate__corner--tr" aria-hidden="true"></div>
                 <div class="editorial-plate__corner editorial-plate__corner--bl" aria-hidden="true"></div>
                 <div class="editorial-plate__corner editorial-plate__corner--br" aria-hidden="true"></div>
-                <div class="editorial-plate__vignette" aria-hidden="true"></div>
-                <!-- Swap with a real portrait later: <img src="/assets/portrait.jpg" alt="Shaurya Thakur" class="editorial-plate__photo" /> -->
-                <div class="editorial-plate__monogram" aria-hidden="true">ST</div>
                 <div class="editorial-plate__slate">
                   <span>PLATE 01 · 35MM</span>
                   <span>22.3149° N, 87.3105° E</span>

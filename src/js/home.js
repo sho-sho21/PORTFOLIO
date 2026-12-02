@@ -12,6 +12,7 @@ import {
   CONTACT_INTENTS,
   PROFILE,
 } from '../data/portfolio.js';
+import { ASSETS } from '../data/assets.js';
 import { renderArtworkPlate } from './plates.js';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -180,19 +181,35 @@ function bindMobileSnapHud() {
   return () => viewport.removeEventListener('scroll', onViewportScroll);
 }
 
+function hydrateHeroAssets() {
+  const portraitImg = document.getElementById('hero-portrait-img');
+  if (portraitImg && ASSETS['portrait-hero']) {
+    portraitImg.src = ASSETS['portrait-hero'].path;
+  }
+  const atmosphereImg = document.getElementById('hero-atmosphere-img');
+  if (atmosphereImg && ASSETS['mood-wires']) {
+    atmosphereImg.src = ASSETS['mood-wires'].path;
+  }
+}
+
 function initChoreography() {
   const actOne = document.getElementById('act-1');
   const titleFirst = document.getElementById('title-first');
   const titleLast = document.getElementById('title-last');
   const ghostMark = document.querySelector('.ghost-mark');
-  const editorialPlate = document.querySelector('.editorial-plate');
+  const atmosphere = document.querySelector('.act-one__atmosphere');
+  const actOneFront = document.querySelector('.act-one__front');
+  const heroPhoto = document.getElementById('hero-portrait-img');
   const actOneCredits = document.querySelector('.act-one__credits');
   const actTwo = document.getElementById('act-2');
   const reelTrack = document.getElementById('reel-track');
 
   if (isReducedMotion) {
-    if (editorialPlate) {
-      gsap.set(editorialPlate, { opacity: 0.35, scale: 0.96 });
+    if (actOneFront) {
+      gsap.set(actOneFront, { opacity: 1, scale: 1, clearProps: 'transform' });
+    }
+    if (heroPhoto) {
+      gsap.set(heroPhoto, { scale: 1, clearProps: 'transform' });
     }
     bindMobileSnapHud();
     return;
@@ -208,55 +225,92 @@ function initChoreography() {
     heavyDisplay: true,
   });
 
-  // Desktop (>= 769px): Pinned Act I + Pinned Vertical-to-Horizontal Showcase Reel
+  // Desktop (>= 769px): Pinned 3-plane Act I choreography (~120vh) + Pinned Showcase Reel
   mm.add('(min-width: 769px)', () => {
-    if (actOne && titleFirst && titleLast && editorialPlate) {
-      gsap.set(editorialPlate, { scale: 0.88, opacity: 0.28 });
+    if (actOne && titleFirst && titleLast && actOneFront) {
+      gsap.set(actOneFront, { opacity: 0, scale: 0.92 });
+      if (heroPhoto) {
+        gsap.set(heroPhoto, { scale: 1.12 });
+      }
 
       const actOneTl = gsap.timeline({
         scrollTrigger: {
           trigger: actOne,
           start: 'top top',
-          end: '+=105%',
+          end: '+=120%',
           pin: true,
-          scrub: 0.65,
+          scrub: 1,
           anticipatePin: 1,
         },
       });
 
+      if (atmosphere) {
+        actOneTl.to(
+          atmosphere,
+          { yPercent: -6, scale: 1.04, ease: 'none', duration: 1 },
+          0
+        );
+      }
+
+      if (ghostMark) {
+        actOneTl.to(
+          ghostMark,
+          { scale: 1.1, yPercent: -8, opacity: 0.02, ease: 'none', duration: 1 },
+          0
+        );
+      }
+
       actOneTl
         .to(
-          ghostMark,
-          { scale: 1.12, yPercent: -10, opacity: 0.02, ease: 'none' },
-          0
-        )
-        .to(
           titleFirst,
-          { xPercent: -16, yPercent: -24, opacity: 0.1, ease: 'power1.inOut' },
+          {
+            xPercent: -26,
+            yPercent: -48,
+            opacity: 0.08,
+            ease: 'power1.inOut',
+            duration: 0.72,
+          },
           0
         )
         .to(
           titleLast,
-          { xPercent: 16, yPercent: 24, opacity: 0.1, ease: 'power1.inOut' },
-          0
-        )
-        .to(actOneCredits, { y: -24, opacity: 0, ease: 'power1.out' }, 0)
-        .to(
-          editorialPlate,
-          { scale: 1.02, opacity: 1, ease: 'power2.out', duration: 0.65 },
-          0
-        )
-        .to(
-          editorialPlate,
           {
-            yPercent: -14,
-            scale: 0.94,
-            opacity: 0.18,
-            ease: 'power1.in',
-            duration: 0.35,
+            xPercent: 26,
+            yPercent: 48,
+            opacity: 0.08,
+            ease: 'power1.inOut',
+            duration: 0.72,
           },
-          0.65
+          0
+        )
+        .to(
+          actOneCredits,
+          { y: -24, opacity: 0, ease: 'power1.out', duration: 0.45 },
+          0
+        )
+        .fromTo(
+          actOneFront,
+          { opacity: 0, scale: 0.92 },
+          {
+            opacity: 1,
+            scale: 1.04,
+            ease: 'power2.out',
+            duration: 0.75,
+          },
+          0.08
         );
+
+      if (heroPhoto) {
+        actOneTl.fromTo(
+          heroPhoto,
+          { scale: 1.12 },
+          { scale: 1.0, ease: 'power2.out', duration: 0.9 },
+          0.08
+        );
+      }
+
+      // Hold the framed 35mm portrait clean at full focus as the pin finishes
+      actOneTl.to({}, { duration: 0.02 }, 0.98);
     }
 
     if (actTwo && reelTrack) {
@@ -302,10 +356,13 @@ function initChoreography() {
     }
   });
 
-  // Mobile (<= 768px): Zero pin traps — native vertical flow + touch horizontal snap track
+  // Mobile (<= 768px): Zero pin traps — native vertical editorial hero + touch horizontal snap track
   mm.add('(max-width: 768px)', () => {
-    if (editorialPlate) {
-      gsap.set(editorialPlate, { scale: 0.92, opacity: 0.35 });
+    if (actOneFront) {
+      gsap.set(actOneFront, { opacity: 1, scale: 1, clearProps: 'transform,opacity' });
+    }
+    if (heroPhoto) {
+      gsap.set(heroPhoto, { scale: 1, clearProps: 'transform' });
     }
     const cleanupSnap = bindMobileSnapHud();
     return () => {
@@ -374,6 +431,7 @@ function initChoreography() {
 }
 
 function initHome() {
+  hydrateHeroAssets();
   renderShowcaseReel();
   initContactSlate();
   initChoreography();
