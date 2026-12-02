@@ -342,7 +342,53 @@
       justify-content: space-between;
       gap: 1.5rem;
       flex-wrap: wrap;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.15rem;
+      max-width: 720px;
+    }
+
+    .hero-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 0 4px var(--surface-tint), 0 8px 20px rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      position: relative;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .hero-avatar::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px dashed var(--accent-border);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
 
     .status-pill {
@@ -360,26 +406,31 @@
     }
 
     .hero-name {
-      font-family: var(--font-serif);
-      font-size: clamp(2.65rem, 5.2vw, 4.1rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.03;
-      margin-bottom: 0.65rem;
-      color: var(--text);
-    }
-
-    .hero-name em {
-      font-style: italic;
+      font-family: var(--font-sans);
+      font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      margin-bottom: 0.55rem;
       color: var(--text);
     }
 
     .hero-positioning {
-      font-size: clamp(1.02rem, 1.8vw, 1.22rem);
+      font-size: clamp(1.18rem, 2.1vw, 1.52rem);
       color: var(--text-secondary);
-      max-width: 680px;
+      max-width: 660px;
       font-weight: 400;
-      line-height: 1.55;
+      line-height: 1.42;
+      letter-spacing: -0.012em;
+    }
+
+    .hero-positioning .serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.18em;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: -0.005em;
     }
 
     .hero-role-tag {
@@ -391,7 +442,76 @@
       margin-top: 0.85rem;
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* ─── Interactive Proof Stickers Tray ─── */
+    .proof-tray {
+      padding: 0.25rem 0 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .proof-tray-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proof-stickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .proof-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transform: rotate(var(--tilt, 0deg));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+    }
+
+    html[data-theme="light"] .proof-sticker {
+      box-shadow: 0 3px 10px rgba(17, 17, 17, 0.07);
+    }
+
+    .proof-sticker:hover,
+    .proof-sticker:focus-visible {
+      outline: none;
+      transform: rotate(0deg) translateY(-3px);
+      border-color: #ff4d00;
+      box-shadow: 0 10px 22px rgba(255, 77, 0, 0.16), 0 0 0 1px rgba(255, 77, 0, 0.32);
+    }
+
+    .sticker-pin {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
     }
 
     .hero-actions {
@@ -1536,6 +1656,24 @@
       .hero-module {
         padding: 1.35rem;
       }
+      .hero-identity {
+        gap: 0.85rem;
+      }
+      .hero-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 1.3rem;
+      }
+      .hero-positioning {
+        font-size: 1.12rem;
+      }
+      .proof-stickers {
+        gap: 8px;
+      }
+      .proof-sticker {
+        font-size: 11px;
+        padding: 6px 10px;
+      }
       .bento-card.span-12,
       .bento-card.span-7,
       .bento-card.span-5,
@@ -1604,16 +1742,24 @@
             <span class="sys-dot" aria-hidden="true"></span>
             Active: Co-Founder &amp; MD, SHOSHO &amp; ASU · IIT Kharagpur
           </div>
-          <h1 class="hero-name">Shaurya Thakur</h1>
-          <p class="hero-positioning">
-            Building AI workflows, running ground operations, and shaping brand strategy.
-          </p>
-          <div class="hero-role-tag">
-            <span>0-to-1 Generalist</span>
-            <span>·</span>
-            <span>AI Systems · Operations · Growth · Brand Strategy</span>
-            <span>·</span>
-            <span>B.Tech '27</span>
+          <div class="hero-identity">
+            <div class="hero-avatar" aria-label="Shaurya Thakur monogram">
+              <!-- Drop a real portrait here later: <img src="avatar.jpg" alt="Shaurya Thakur" /> -->
+              <span>ST</span>
+            </div>
+            <div>
+              <h1 class="hero-name">Shaurya Thakur</h1>
+              <p class="hero-positioning">
+                Building <em class="serif-accent">AI workflows</em>, running <em class="serif-accent">ground operations</em>, and shaping <em class="serif-accent">brand strategy</em>.
+              </p>
+              <div class="hero-role-tag">
+                <span>0-to-1 Generalist</span>
+                <span>·</span>
+                <span>AI Systems · Operations · Growth · Brand Strategy</span>
+                <span>·</span>
+                <span>B.Tech '27</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1632,6 +1778,33 @@
               +91 82190 27417
             </a>
           </div>
+        </div>
+      </div>
+
+      <!-- Interactive Proof Stickers Tray -->
+      <div class="proof-tray" aria-label="Proof stickers">
+        <div class="proof-tray-label">Proof Stickers · Tap to inspect</div>
+        <div class="proof-stickers" id="proof-stickers">
+          <button type="button" class="proof-sticker" style="--tilt: -1.6deg;" data-sticker-module="shosho-asu">
+            <span class="sticker-pin" aria-hidden="true"></span>
+            SHOSHO &amp; ASU · Founder
+          </button>
+          <button type="button" class="proof-sticker" style="--tilt: 1.4deg;" data-sticker-module="amarys-hygge">
+            <span class="sticker-pin" aria-hidden="true"></span>
+            MMT Hidden Gem
+          </button>
+          <button type="button" class="proof-sticker" style="--tilt: -1.1deg;" data-sticker-module="laxmi-eent">
+            <span class="sticker-pin" aria-hidden="true"></span>
+            15K+ Units / Day
+          </button>
+          <button type="button" class="proof-sticker" style="--tilt: 1.7deg;" data-sticker-module="tfps-iitkgp">
+            <span class="sticker-pin" aria-hidden="true"></span>
+            100+ Team · TFPS
+          </button>
+          <button type="button" class="proof-sticker" style="--tilt: -1.2deg;" data-sticker-action="scroll-modules">
+            <span class="sticker-pin" aria-hidden="true"></span>
+            IIT KGP '27
+          </button>
         </div>
       </div>
 
@@ -1656,7 +1829,7 @@
     </section>
 
     <!-- Workspace Bento Grid -->
-    <div class="workspace-head">
+    <div class="workspace-head" id="workspace-modules">
       <div class="workspace-title">Workspace Modules <span id="active-lens-label" style="color:var(--text-dim);">· [ All ]</span></div>
       <div class="workspace-hint">Click any module to inspect Context → Execution → Impact</div>
     </div>
@@ -2208,6 +2381,25 @@
       });
 
       /* ── Inspector Drawer ── */
+      function openDrawerById(id) {
+        const idx = MODULES.findIndex(m => m.id === id);
+        if (idx !== -1) openDrawer(idx);
+      }
+
+      document.querySelectorAll('.proof-sticker').forEach(sticker => {
+        sticker.addEventListener('click', () => {
+          const modId = sticker.dataset.stickerModule;
+          const action = sticker.dataset.stickerAction;
+          if (modId) {
+            openDrawerById(modId);
+          } else if (action === 'scroll-modules') {
+            const target = document.getElementById('workspace-modules');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Jumped to Workspace Modules');
+          }
+        });
+      });
+
       function openDrawer(idx) {
         activeDrawerIdx = idx;
         const mod = MODULES[idx];
