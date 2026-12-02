@@ -146,7 +146,9 @@ function initContactSlate() {
   if (!intentGroup || !messageEl || !mailtoEl || !whatsappEl) return;
 
   const intentKeys = Object.keys(CONTACT_INTENTS);
-  let activeKey = intentKeys[0];
+  const urlIntent = new URLSearchParams(window.location.search).get('intent');
+  let activeKey =
+    urlIntent && CONTACT_INTENTS[urlIntent] ? urlIntent : intentKeys[0];
 
   function updateLinks() {
     const intent = CONTACT_INTENTS[activeKey];

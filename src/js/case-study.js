@@ -1,0 +1,570 @@
+import '../styles/case-study.css';
+import { gsap, ScrollTrigger } from './core.js';
+import {
+  MODULES,
+  FILMS,
+  SHOSHO_SIM_STEPS,
+  LAXMI_OPS_MODES,
+} from '../data/portfolio.js';
+
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const CASE_STUDIES = MODULES.slice(0, 6);
+
+function buildShoshoArtifact() {
+  return `
+    <section class="cs-artifact" aria-label="Local AI Workflow Architecture">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / INTERACTIVE WORKFLOW</span>
+          <span class="credit-meta">LOCAL-FIRST SMB PIPELINE</span>
+        </div>
+
+        <h2 class="display-title cs-artifact__title">LOCAL AI WORKFLOW SIMULATOR</h2>
+
+        <div class="shosho-sim" id="shosho-sim">
+          <div class="shosho-sim__stages" role="tablist" aria-label="Workflow Stages">
+            <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="1" aria-selected="false">
+              <span class="credit-meta">STAGE 01</span>
+              <span class="sim-stage-btn__title">Guest Inquiry</span>
+            </button>
+            <button type="button" role="tab" class="sim-stage-btn is-active" data-sim-stage="2" aria-selected="true">
+              <span class="credit-meta">STAGE 02</span>
+              <span class="sim-stage-btn__title">Local AI Agent</span>
+            </button>
+            <button type="button" role="tab" class="sim-stage-btn" data-sim-stage="3" aria-selected="false">
+              <span class="credit-meta">STAGE 03</span>
+              <span class="sim-stage-btn__title">Razorpay / UPI</span>
+            </button>
+          </div>
+
+          <div class="shosho-sim__readout">
+            <div>
+              <div class="credit-meta" style="margin-bottom:0.35rem;">ACTIVE TELEMETRY</div>
+              <div class="shosho-sim__output" id="shosho-sim-output">${SHOSHO_SIM_STEPS[2]}</div>
+            </div>
+            <a
+              href="${BASE_URL}index.html?intent=ai-automation#contact-slate"
+              class="btn-archival btn-archival--crimson"
+            >
+              Request Demo / Deck &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function buildRbpArtifact(mod) {
+  const nodes = [
+    {
+      step: '01 · CAPTURE',
+      name: 'PhantomBuster',
+      desc: 'Automated prospect discovery and structured lead enrichment across target channels.',
+    },
+    {
+      step: '02 · OUTBOUND',
+      name: 'Instantly.ai',
+      desc: 'Sequenced outbound campaigns calibrated with domain rotation and deliverability guardrails.',
+    },
+    {
+      step: '03 · ORCHESTRATE',
+      name: 'Zoho Flow',
+      desc: 'Central CRM routing connecting marketing capture directly with risk and sales workflows.',
+    },
+    {
+      step: '04 · ENGAGE',
+      name: 'Interakt',
+      desc: 'High-conversion WhatsApp engagement closing the loop from inquiry to desk execution.',
+    },
+  ];
+
+  const liveUrl = mod.links[0]?.url || 'https://rbpfinivis.com';
+
+  return `
+    <section class="cs-artifact" aria-label="Growth Architecture Diagram">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / GROWTH ARCHITECTURE</span>
+          <span class="credit-meta">OUTBOUND &rarr; CRM &rarr; WHATSAPP</span>
+        </div>
+
+        <h2 class="display-title cs-artifact__title">SIGNAL FLOW STACK</h2>
+
+        <div class="rbp-pipeline">
+          ${nodes
+            .map(
+              (n) => `
+            <article class="rbp-node">
+              <span class="credit-meta">${n.step}</span>
+              <div class="rbp-node__pulse" aria-hidden="true"></div>
+              <h3 class="rbp-node__name">${n.name}</h3>
+              <p class="rbp-node__desc">${n.desc}</p>
+            </article>
+          `
+            )
+            .join('')}
+        </div>
+
+        <a
+          href="${liveUrl}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-archival"
+        >
+          Visit rbpfinivis.com &nearr;
+        </a>
+      </div>
+    </section>
+  `;
+}
+
+function buildAmarysArtifact() {
+  return `
+    <section class="cs-artifact cs-artifact--cream" aria-label="Brand Recognition Showcase">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / HOSPITALITY BRAND TURNAROUND</span>
+          <span class="credit-meta">KULLU · MANALI, HIMACHAL PRADESH</span>
+        </div>
+
+        <div class="amarys-grid">
+          <div>
+            <h2 class="display-title cs-artifact__title" style="color:var(--ink-dark);">
+              AMARYS &amp; HYGGE
+            </h2>
+            <ul class="amarys-deliverables">
+              <li>01 · Brand Overhaul</li>
+              <li>02 · Custom Website</li>
+              <li>03 · In-House Menus</li>
+              <li>04 · B2B Brochure</li>
+              <li>05 · GMB Local SEO</li>
+              <li>06 · OTA Referral Loops</li>
+            </ul>
+          </div>
+
+          <aside class="amarys-award-card">
+            <span class="credit-meta amarys-award-card__badge">INDUSTRY RECOGNITION</span>
+            <div class="amarys-award-card__title">
+              MakeMyTrip “Hidden Gem of the Year”
+            </div>
+            <p style="font-size:0.95rem;color:var(--ink-dark-muted);line-height:1.55;">
+              Repositioned independent boutique stays above established regional resorts through
+              unified visual print collateral, GMB discovery, and guest referral loops.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function buildLaxmiArtifact() {
+  const excel = LAXMI_OPS_MODES.excel;
+  return `
+    <section class="cs-artifact" aria-label="Operations Digitization Comparison">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / FLOOR DIGITIZATION PLATE</span>
+          <span class="credit-meta">PILANI · BITS PILANI INSTITUTIONAL B2B</span>
+        </div>
+
+        <div class="ops-plate" id="laxmi-ops-plate">
+          <div class="ops-plate__controls">
+            <div>
+              <h2 class="display-title" style="font-size:clamp(1.5rem,3vw,2.4rem);">
+                PAPER REGISTER VS. EXCEL OPS
+              </h2>
+              <span class="credit-meta">TOGGLE RECORD ARCHITECTURE</span>
+            </div>
+
+            <div class="ops-switch" role="tablist" aria-label="Operations Mode">
+              <button type="button" role="tab" class="ops-switch__btn" data-ops-mode="paper" aria-selected="false">
+                Paper Register
+              </button>
+              <button type="button" role="tab" class="ops-switch__btn is-active" data-ops-mode="excel" aria-selected="true">
+                Excel Ops
+              </button>
+            </div>
+          </div>
+
+          <div class="ops-plate__metrics">
+            <div class="ops-metric-box">
+              <span class="credit-meta" id="ops-k1">${excel.k1}</span>
+              <div class="ops-metric-box__val" id="ops-v1">${excel.v1}</div>
+            </div>
+            <div class="ops-metric-box">
+              <span class="credit-meta" id="ops-k2">${excel.k2}</span>
+              <div class="ops-metric-box__val" id="ops-v2">${excel.v2}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function buildTotoArtifact(mod) {
+  const liveUrl =
+    mod.externalBadge?.url || 'https://hometotoinfotainment.netlify.app/';
+  return `
+    <section class="cs-artifact" aria-label="Product and Taxonomy Frame">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / LIVE PRODUCT SURFACE</span>
+          <span class="credit-meta">DUOLINGO BENCHMARK &amp; TAXONOMY</span>
+        </div>
+
+        <div class="toto-browser">
+          <div class="toto-browser__chrome">
+            <div class="toto-browser__dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="toto-browser__url">https://hometotoinfotainment.netlify.app/</span>
+            <span class="credit-meta">APPLIED THESIS · 2023</span>
+          </div>
+
+          <div class="toto-browser__body">
+            <div class="toto-pillars">
+              <div class="toto-pillar">
+                <strong>01 · Data Procurement &amp; Cleaning</strong>
+                <span>Standardized formatting across high-volume infotainment records.</span>
+              </div>
+              <div class="toto-pillar">
+                <strong>02 · Duolingo Benchmarking</strong>
+                <span>Teardowns translated into demographic retention and discovery pitches.</span>
+              </div>
+              <div class="toto-pillar">
+                <strong>03 · Content Taxonomy &amp; SEO</strong>
+                <span>End-to-end metadata rebuild lifting organic search traffic.</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:1rem;align-items:flex-start;">
+              <span class="credit-meta">LIVE DEPLOYMENT</span>
+              <p style="font-size:0.95rem;color:var(--ink-muted);line-height:1.55;">
+                Inspect the deployed web experience directly in production.
+              </p>
+              <a
+                href="${liveUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-archival btn-archival--crimson"
+              >
+                Launch Live App &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function buildTfpsArtifact(mod) {
+  const filmsHtml = FILMS.map(
+    (film, i) => `
+      <a
+        href="${film.url}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="screening-card"
+      >
+        <div class="screening-card__frame">
+          <img src="${film.thumb}" alt="${film.title} — ${film.badge}" />
+          <span class="screening-card__play">Watch Film &nearr;</span>
+        </div>
+        <div class="screening-card__meta">
+          <div class="screening-card__top">
+            <span class="credit-meta">REEL 0${i + 1}</span>
+            <span class="credit-meta screening-card__badge">${film.badge}</span>
+          </div>
+          <h3 class="screening-card__title">${film.title}</h3>
+          <p class="screening-card__desc">${film.desc}</p>
+        </div>
+      </a>
+    `
+  ).join('');
+
+  return `
+    <section class="cs-artifact" aria-label="TFPS Screening Room">
+      <div class="container">
+        <div class="cs-artifact__head">
+          <span class="credit-meta">04 / SCREENING ROOM · DARK CHARCOAL &amp; GOLD</span>
+          <span class="credit-meta">TECHNOLOGY FILMMAKING &amp; PHOTOGRAPHY SOCIETY</span>
+        </div>
+
+        <div class="tfps-scale">
+          <div class="tfps-stat">
+            <div class="tfps-stat__val">100+</div>
+            <div class="credit-meta">Members Commanded</div>
+          </div>
+          <div class="tfps-stat">
+            <div class="tfps-stat__val">₹2L+</div>
+            <div class="credit-meta">Annual Budget Secured</div>
+          </div>
+          <div class="tfps-stat">
+            <div class="tfps-stat__val">5.7K+</div>
+            <div class="credit-meta">Organic IG Audience Scaled</div>
+          </div>
+        </div>
+
+        <h2 class="display-title cs-artifact__title" style="color:#c9a84c;">
+          DIRECTED FILMOGRAPHY
+        </h2>
+
+        <div class="tfps-gallery">
+          ${filmsHtml}
+        </div>
+
+        <div class="tfps-channels">
+          ${mod.links
+            .map(
+              (l) => `
+            <a
+              href="${l.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-archival btn-tfps"
+            >
+              ${l.label} &nearr;
+            </a>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function buildArtifactSection(mod) {
+  switch (mod.id) {
+    case 'shosho-asu':
+      return buildShoshoArtifact();
+    case 'rbp-megoforex':
+      return buildRbpArtifact(mod);
+    case 'amarys-hygge':
+      return buildAmarysArtifact();
+    case 'laxmi-eent':
+      return buildLaxmiArtifact();
+    case 'toto-infotainment':
+      return buildTotoArtifact(mod);
+    case 'tfps-iitkgp':
+      return buildTfpsArtifact(mod);
+    default:
+      return '';
+  }
+}
+
+function bindArtifactInteractions(mod) {
+  if (mod.id === 'shosho-asu') {
+    const sim = document.getElementById('shosho-sim');
+    const output = document.getElementById('shosho-sim-output');
+    if (sim && output) {
+      sim.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-sim-stage]');
+        if (!btn) return;
+        const step = btn.dataset.simStage;
+        output.textContent = SHOSHO_SIM_STEPS[step] || '';
+        sim.querySelectorAll('[data-sim-stage]').forEach((el) => {
+          const active = el.dataset.simStage === step;
+          el.classList.toggle('is-active', active);
+          el.setAttribute('aria-selected', String(active));
+        });
+      });
+    }
+  }
+
+  if (mod.id === 'laxmi-eent') {
+    const plate = document.getElementById('laxmi-ops-plate');
+    const k1 = document.getElementById('ops-k1');
+    const v1 = document.getElementById('ops-v1');
+    const k2 = document.getElementById('ops-k2');
+    const v2 = document.getElementById('ops-v2');
+
+    if (plate && k1 && v1 && k2 && v2) {
+      plate.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-ops-mode]');
+        if (!btn) return;
+        const mode = btn.dataset.opsMode;
+        const data = LAXMI_OPS_MODES[mode];
+        if (!data) return;
+
+        k1.textContent = data.k1;
+        v1.textContent = data.v1;
+        k2.textContent = data.k2;
+        v2.textContent = data.v2;
+
+        plate.querySelectorAll('[data-ops-mode]').forEach((el) => {
+          const active = el.dataset.opsMode === mode;
+          el.classList.toggle('is-active', active);
+          el.setAttribute('aria-selected', String(active));
+        });
+      });
+    }
+  }
+}
+
+function initAnimations() {
+  const heroBg = document.querySelector('.cs-hero__bg');
+  if (heroBg) {
+    gsap.to(heroBg, {
+      yPercent: 18,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.cs-hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+  }
+
+  gsap.from('.cs-chapter', {
+    y: 28,
+    opacity: 0,
+    duration: 0.7,
+    stagger: 0.12,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.cs-narrative',
+      start: 'top 82%',
+      once: true,
+    },
+  });
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      ScrollTrigger.refresh();
+    });
+  }
+}
+
+function renderCaseStudy() {
+  const root = document.getElementById('case-study-root');
+  const caseId = document.body.dataset.caseId;
+  if (!root || !caseId) return;
+
+  const idx = CASE_STUDIES.findIndex((m) => m.id === caseId);
+  if (idx === -1) return;
+
+  const mod = CASE_STUDIES[idx];
+  const nextIdx = (idx + 1) % CASE_STUDIES.length;
+  const nextMod = CASE_STUDIES[nextIdx];
+  const num = String(idx + 1).padStart(2, '0');
+  const nextNum = String(nextIdx + 1).padStart(2, '0');
+
+  const linksHtml = mod.links.length
+    ? `
+      <div class="cs-credit-block">
+        <span class="credit-meta">EXTERNAL LINKS</span>
+        <div class="cs-credit-links">
+          ${mod.links
+            .map(
+              (l) => `
+            <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="btn-archival">
+              ${l.label} &nearr;
+            </a>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  root.innerHTML = `
+    <section class="cs-hero">
+      <div class="cs-hero__bg" aria-hidden="true">
+        <span class="cs-hero__ghost">${num}</span>
+      </div>
+
+      <div class="container cs-hero__inner">
+        <div class="cs-hero__topbar">
+          <a href="${BASE_URL}work.html" class="credit-meta cs-back-link">&larr; ALL WORK</a>
+          <div class="cs-hero__status">
+            ${mod.live ? '<span class="cs-live-dot" aria-hidden="true"></span>' : ''}
+            <span class="credit-meta">${mod.code} · ${mod.period}</span>
+          </div>
+        </div>
+
+        <div class="cs-hero__titles">
+          <h1 class="display-title cs-title">${mod.title}</h1>
+          <p class="cs-role">${mod.role}</p>
+        </div>
+
+        <div class="cs-hero__foot">
+          <span class="credit-meta">${mod.location}</span>
+          <span class="cs-hero__metric">${mod.metric}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-editorial container" aria-label="Case Study Narrative">
+      <aside class="cs-credits">
+        <div class="cs-credits__sticky">
+          <div class="cs-credit-block">
+            <span class="credit-meta">ROLE</span>
+            <div class="cs-credit-block__val">${mod.role}</div>
+          </div>
+          <div class="cs-credit-block">
+            <span class="credit-meta">TIMELINE</span>
+            <div class="cs-credit-block__val">${mod.period}</div>
+          </div>
+          <div class="cs-credit-block">
+            <span class="credit-meta">SCOPE / LOCATION</span>
+            <div class="cs-credit-block__val">${mod.location}</div>
+          </div>
+          <div class="cs-credit-block">
+            <span class="credit-meta">STACK &amp; DISCIPLINES</span>
+            <div class="cs-tags">
+              ${mod.tags.map((t) => `<span class="cs-tag">${t}</span>`).join('')}
+            </div>
+          </div>
+          ${linksHtml}
+        </div>
+      </aside>
+
+      <div class="cs-narrative">
+        <article class="cs-chapter">
+          <span class="credit-meta cs-chapter__label">01 / CONTEXT</span>
+          <p class="cs-chapter__copy cs-chapter__copy--serif">${mod.context}</p>
+        </article>
+
+        <article class="cs-chapter">
+          <span class="credit-meta cs-chapter__label">02 / EXECUTION</span>
+          <ul class="cs-exec-list">
+            ${mod.execution.map((step) => `<li>${step}</li>`).join('')}
+          </ul>
+        </article>
+
+        <article class="cs-chapter">
+          <span class="credit-meta cs-chapter__label">03 / IMPACT</span>
+          <p class="cs-chapter__copy">${mod.impact}</p>
+        </article>
+      </div>
+    </section>
+
+    ${buildArtifactSection(mod)}
+
+    <a href="${BASE_URL}${nextMod.slug}" class="cs-next">
+      <div class="container cs-next__inner">
+        <div>
+          <span class="credit-meta cs-next__kicker">NEXT FEATURE · REEL ${nextNum}</span>
+          <div class="display-title cs-next__title">${nextMod.title}</div>
+        </div>
+        <span class="cs-next__arrow" aria-hidden="true">&rarr;</span>
+      </div>
+    </a>
+  `;
+
+  bindArtifactInteractions(mod);
+  initAnimations();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderCaseStudy, { once: true });
+} else {
+  renderCaseStudy();
+}
