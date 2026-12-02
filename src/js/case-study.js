@@ -23,6 +23,7 @@ const HERO_PHOTO_ASSETS = {
   'amarys-hygge': 'amarys-manali',
   'laxmi-eent': 'laxmi-01',
   'toto-infotainment': 'toto-infotainment',
+  'tfps-iitkgp': 'tfps-production-night',
 };
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
@@ -480,6 +481,75 @@ function buildTotoArtifact(mod) {
 }
 
 function buildTfpsArtifact(mod) {
+  const crewAsset = ASSETS['tfps-crew'];
+  const coreAsset = ASSETS['tfps-core'];
+  const illustrationAsset = ASSETS['tfps-illustration'];
+  const mascotAsset = ASSETS['mood-tfps-mascot-01'];
+
+  const leadershipSpreadHtml =
+    crewAsset && coreAsset && illustrationAsset
+      ? `
+        <div class="tfps-leadership-spread">
+          <div class="cs-artifact__head">
+            <span class="credit-meta">04 / PRODUCTION &amp; LEADERSHIP GALLERY</span>
+            <span class="credit-meta">100+ MEMBERS COMMANDED · CREATIVE DIRECTION</span>
+          </div>
+
+          <div class="tfps-editorial-grid">
+            <figure class="tfps-plate tfps-plate--wide">
+              <div class="tfps-plate__frame tfps-plate__frame--panoramic" data-reveal="curtain">
+                <img
+                  src="${crewAsset.path}"
+                  alt="Full 100+ member TFPS IIT Kharagpur society unit in auditorium"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="tfps-plate__tag">UNIT A · 100+ MEMBERS LED</span>
+              </div>
+              <figcaption class="tfps-plate__caption">
+                <span class="credit-meta">01 · SOCIETY COMMAND</span>
+                <p>Full Technology Filmmaking &amp; Photography Society contingent led across Gymkhana pitches, workshops, and Inter-IIT slates.</p>
+              </figcaption>
+            </figure>
+
+            <div class="tfps-editorial-pair">
+              <figure class="tfps-plate tfps-plate--core" data-parallax="0.03">
+                <div class="tfps-plate__frame tfps-plate__frame--core" data-reveal="curtain">
+                  <img
+                    src="${coreAsset.path}"
+                    alt="TFPS IIT Kharagpur core production directors and crew in society hoodies"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="tfps-plate__tag">UNIT B · CORE PRODUCTION</span>
+                </div>
+                <figcaption class="tfps-plate__caption">
+                  <span class="credit-meta">02 · VENDOR &amp; CREW OPS</span>
+                  <p>Coordinated core directors, cinematographers, and editors under negotiated vendor budgets exceeding ₹2L+.</p>
+                </figcaption>
+              </figure>
+
+              <figure class="tfps-plate tfps-plate--art" data-parallax="-0.03">
+                <div class="tfps-plate__frame tfps-plate__frame--square" data-reveal="curtain">
+                  <img
+                    src="${illustrationAsset.path}"
+                    alt="Surrealist cinema collage artwork for TFPS creative direction"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="tfps-plate__tag">UNIT C · CREATIVE DIRECTION</span>
+                </div>
+                <figcaption class="tfps-plate__caption">
+                  <span class="credit-meta">03 · VISUAL GRAMMAR</span>
+                  <p>Curated surrealist poster aesthetics, teaser campaigns, and identity systems scaling @tfps.iitkgp to 5.7K+ followers.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      `
+      : '';
+
   const filmsHtml = FILMS.map(
     (film, i) => `
       <button
@@ -489,7 +559,7 @@ function buildTfpsArtifact(mod) {
         data-cursor="SCREEN"
       >
         <div class="screening-card__frame">
-          <img src="${film.thumb}" alt="${film.title} — ${film.badge}" />
+          <img src="${film.thumb}" alt="${film.title} — ${film.badge}" decoding="async" />
           <span class="screening-card__play">Screen Film &#9654;</span>
         </div>
         <div class="screening-card__meta">
@@ -505,51 +575,49 @@ function buildTfpsArtifact(mod) {
   ).join('');
 
   return `
-    <section class="cs-artifact" aria-label="TFPS Screening Room">
-      <div class="container">
-        <div class="cs-artifact__head">
-          <span class="credit-meta">04 / SCREENING ROOM · DARK CHARCOAL &amp; GOLD</span>
-          <span class="credit-meta">TECHNOLOGY FILMMAKING &amp; PHOTOGRAPHY SOCIETY</span>
+    <section class="cs-artifact tfps-artifact" aria-label="TFPS Leadership Gallery &amp; Screening Room">
+      ${
+        mascotAsset
+          ? `
+        <div class="tfps-atmosphere" aria-hidden="true">
+          <img src="${mascotAsset.path}" alt="" loading="lazy" decoding="async" />
         </div>
+      `
+          : ''
+      }
+      <div class="container tfps-artifact__inner">
+        ${leadershipSpreadHtml}
 
-        <div class="tfps-scale">
-          <div class="tfps-stat">
-            <div class="tfps-stat__val" data-count-target="100" data-count-suffix="+">100+</div>
-            <div class="credit-meta">Members Commanded</div>
+        <div class="tfps-screening-block">
+          <div class="cs-artifact__head">
+            <span class="credit-meta">05 / SCREENING ROOM · CHARCOAL &amp; GOLD</span>
+            <span class="credit-meta">4 DIRECTED SHORTS · INLINE CINEMA PLAYER</span>
           </div>
-          <div class="tfps-stat">
-            <div class="tfps-stat__val" data-count-target="2" data-count-prefix="₹" data-count-suffix="L+">₹2L+</div>
-            <div class="credit-meta">Annual Budget Secured</div>
+
+          <h2 class="display-title cs-artifact__title tfps-screening-title">
+            DIRECTED FILMOGRAPHY
+          </h2>
+
+          <div class="tfps-gallery" id="tfps-gallery">
+            ${filmsHtml}
           </div>
-          <div class="tfps-stat">
-            <div class="tfps-stat__val" data-count-target="5.7" data-count-decimals="1" data-count-suffix="K+">5.7K+</div>
-            <div class="credit-meta">Organic IG Audience Scaled</div>
+
+          <div class="tfps-channels">
+            ${mod.links
+              .map(
+                (l) => `
+              <a
+                href="${l.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-archival btn-tfps"
+              >
+                ${l.label} &nearr;
+              </a>
+            `
+              )
+              .join('')}
           </div>
-        </div>
-
-        <h2 class="display-title cs-artifact__title" style="color:#c9a84c;">
-          DIRECTED FILMOGRAPHY
-        </h2>
-
-        <div class="tfps-gallery" id="tfps-gallery">
-          ${filmsHtml}
-        </div>
-
-        <div class="tfps-channels">
-          ${mod.links
-            .map(
-              (l) => `
-            <a
-              href="${l.url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-archival btn-tfps"
-            >
-              ${l.label} &nearr;
-            </a>
-          `
-            )
-            .join('')}
         </div>
       </div>
 
@@ -805,8 +873,8 @@ function initAnimations() {
   revealMaskedText('.cs-artifact__title', {
     duration: 0.85,
     scrollTrigger: {
-      trigger: '.cs-artifact',
-      start: 'top 85%',
+      trigger: '.cs-artifact__title',
+      start: 'top 88%',
       once: true,
     },
   });
@@ -892,6 +960,16 @@ function renderCaseStudy() {
         />
       </div>
       <div class="cs-hero__scrim"></div>
+      ${
+        mod.cinemaTheme
+          ? `<div class="cs-hero__gold-frame" aria-hidden="true">
+               <span class="cs-gold-corner cs-gold-corner--tl"></span>
+               <span class="cs-gold-corner cs-gold-corner--tr"></span>
+               <span class="cs-gold-corner cs-gold-corner--bl"></span>
+               <span class="cs-gold-corner cs-gold-corner--br"></span>
+             </div>`
+          : ''
+      }
       <span class="cs-hero__ghost">${num}</span>
     `
     : `

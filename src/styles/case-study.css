@@ -83,6 +83,60 @@
   );
 }
 
+[data-theme='tfps'] .cs-hero__photo {
+  filter: contrast(1.08) saturate(0.88) sepia(0.14) brightness(0.82);
+}
+
+[data-theme='tfps'] .cs-hero__scrim {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(201, 168, 76, 0.08) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(20, 19, 16, 0.74) 0%,
+      rgba(20, 19, 16, 0.36) 44%,
+      rgba(20, 19, 16, 0.94) 100%
+    );
+}
+
+.cs-hero__gold-frame {
+  position: absolute;
+  inset: clamp(1rem, 2.5vw, 2rem);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cs-gold-corner {
+  position: absolute;
+  width: clamp(16px, 2.2vw, 28px);
+  height: clamp(16px, 2.2vw, 28px);
+  border-color: rgba(201, 168, 76, 0.52);
+  border-style: solid;
+}
+
+.cs-gold-corner--tl {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+
+.cs-gold-corner--tr {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+
+.cs-gold-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+
+.cs-gold-corner--br {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1px 1px 0;
+}
+
 .cs-hero__ghost {
   position: relative;
   z-index: 2;
@@ -872,27 +926,129 @@
   color: var(--ink-muted);
 }
 
-/* 06: TFPS Dark Charcoal & Gold Screening Room */
-.tfps-scale {
+/* 06: TFPS Dark Charcoal & Gold Production Spread & Screening Room */
+.tfps-artifact {
+  position: relative;
+  overflow: hidden;
+  background-color: #141310;
+  border-top-color: rgba(201, 168, 76, 0.22);
+}
+
+.tfps-atmosphere {
+  position: absolute;
+  top: 2%;
+  right: -6%;
+  width: clamp(320px, 44vw, 620px);
+  aspect-ratio: 3 / 4;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle at 55% 45%, #000 18%, transparent 72%);
+  mask-image: radial-gradient(circle at 55% 45%, #000 18%, transparent 72%);
+}
+
+.tfps-atmosphere img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.22);
+}
+
+.tfps-artifact__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.tfps-leadership-spread {
+  margin-bottom: clamp(3.5rem, 7.5vh, 5.5rem);
+}
+
+.tfps-editorial-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.tfps-editorial-pair {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-bottom: clamp(2.5rem, 5vh, 3.5rem);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 2.6vw, 2.25rem);
+  align-items: start;
 }
 
-.tfps-stat {
+.tfps-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tfps-plate__frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
   border: 1px solid rgba(201, 168, 76, 0.28);
-  padding: 1.35rem;
-  background: rgba(201, 168, 76, 0.04);
+  background-color: #0e0d0b;
 }
 
-.tfps-stat__val {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  line-height: 1;
+.tfps-plate__frame--panoramic {
+  aspect-ratio: 21 / 9;
+}
+
+.tfps-plate__frame--core {
+  aspect-ratio: 16 / 9;
+}
+
+.tfps-plate__frame--square {
+  aspect-ratio: 1 / 1;
+}
+
+.tfps-plate__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  filter: contrast(1.06) saturate(0.92);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.tfps-plate:hover .tfps-plate__frame img {
+  transform: scale(1.03);
+  filter: contrast(1.09) saturate(1.02);
+}
+
+.tfps-plate__tag {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  padding: 0.36rem 0.68rem;
+  background: rgba(20, 19, 16, 0.88);
+  border: 1px solid rgba(201, 168, 76, 0.45);
   color: #c9a84c;
-  margin-bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tfps-plate__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tfps-plate__caption .credit-meta {
+  color: #c9a84c;
+}
+
+.tfps-plate__caption p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: 58ch;
+}
+
+.tfps-screening-title {
+  color: #c9a84c;
 }
 
 .tfps-gallery {
@@ -1216,8 +1372,13 @@
   .amarys-grid,
   .laxmi-contact-sheet,
   .toto-browser__body,
+  .tfps-editorial-pair,
   .tfps-gallery {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tfps-plate__frame--panoramic {
+    aspect-ratio: 16 / 9;
   }
 
   .cs-metrics-grid {
@@ -1247,7 +1408,6 @@
   .shosho-sim__stages,
   .rbp-pipeline,
   .ops-plate__metrics,
-  .tfps-scale,
   .amarys-deliverables {
     grid-template-columns: minmax(0, 1fr);
   }
