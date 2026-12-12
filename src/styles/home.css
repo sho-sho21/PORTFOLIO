@@ -621,6 +621,9 @@ html.is-failsafe .hero__plate-img {
   padding-top: 0.6em;
 }
 .ledger__num {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
   font-family: var(--f-display);
   font-weight: 800;
   font-size: clamp(64px, 11.5vw, 216px);
@@ -628,6 +631,11 @@ html.is-failsafe .hero__plate-img {
   letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+/* Cap the figure to its column width so multi-digit values (e.g. 15,000+) never overlap .ledger__label. */
+.ledger__num > span {
+  display: block;
+  font-size: min(1em, calc(96cqi / var(--num-em, 1)));
 }
 .ledger__label {
   display: grid;

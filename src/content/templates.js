@@ -89,6 +89,15 @@ const SYNE_800 = {"0":1.021,"1":0.484,"2":0.958,"3":1.01,"4":1.049,"5":0.97,"6":
 const longestWordEm = (text) =>
   Math.max(...text.split(/\s+/).map((w) => [...w].reduce((sum, c) => sum + (SYNE_800[c] ?? 1.1), 0))).toFixed(2);
 
+// Tabular advance widths (em) for .ledger__num (Syne 800 at -0.055em tracking)
+// so multi-digit stats (e.g. 15,000+) cap cleanly to their grid column width.
+const statWidthEm = (s) => {
+  const dec = s.decimals || 0;
+  const text = `${s.prefix}${s.value.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })}${s.suffix}`;
+  const w = { ',': 0.26, '.': 0.31, '+': 0.96, '₹': 0.58, K: 1.07, L: 0.80 };
+  return [...text].reduce((sum, c) => sum + (/\d/.test(c) ? 0.96 : (w[c] ?? (SYNE_800[c] ?? 1.05))), 0.12).toFixed(2);
+};
+
 /* ───────────────────────── head ───────────────────────── */
 export function renderHead(key) {
   const page = PAGES[key];
@@ -408,7 +417,7 @@ function home() {
           ${STATS.map(
             (s, i) => `<li class="ledger__row" data-stat>
               <span class="mono ledger__i">${String(i + 1).padStart(2, '0')}</span>
-              <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}">${s.prefix}${s.value.toLocaleString('en-IN')}${s.suffix}</span></span>
+              <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}" style="--num-em:${statWidthEm(s)}">${s.prefix}${s.value.toLocaleString('en-IN')}${s.suffix}</span></span>
               <span class="ledger__label"><b>${s.label}</b><span>${s.where}</span></span>
               <span class="ledger__rule" aria-hidden="true"></span>
             </li>`,
@@ -511,7 +520,7 @@ function caseFeature(p) {
   switch (p.id) {
     case 'shosho-asu':
       return `
-      <section class="feature feature--shosho section">
+      <section class="feature feature--shosho section" id="walkthrough">
         <div class="container">
           ${secHead('(04) Screening', 'Product walkthrough')}
           <h2 class="display-m" data-split>See it <em>work.</em></h2>
@@ -823,6 +832,7 @@ function dossier() {
           ['Disciplines', 'AI systems · Ground operations · Brand strategy · Growth'],
           ['Based', PROFILE.based],
           ['Contact', `<a class="u-link" href="mailto:${PROFILE.email}">${PROFILE.email}</a> · <a class="u-link" href="${PROFILE.phoneHref}">${PROFILE.phoneDisplay}</a>`],
+          ['GitHub', `<a class="u-link" href="https://github.com/sho-sho21" ${ext}>github.com/sho-sho21</a>`],
         ]
           .map(([k, v]) => `<div data-reveal><dt class="mono">${k}</dt><dd>${v}</dd></div>`)
           .join('')}
