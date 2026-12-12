@@ -1,24 +1,57 @@
-import { resolve } from 'node:path';
+import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { renderHead, renderBody } from './src/content/templates.js';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const root = fileURLToPath(new URL('.', import.meta.url));
+const BASE = '/PORTFOLIO/';
+
+const ENTRIES = {
+  main: 'index.html',
+  work: 'work.html',
+  dossier: 'dossier.html',
+  shoshoAsu: 'work/shosho-asu.html',
+  rbpMegoforex: 'work/rbp-megoforex.html',
+  amarysHygge: 'work/amarys-hygge.html',
+  laxmiEent: 'work/laxmi-eent.html',
+  totoInfotainment: 'work/toto-infotainment.html',
+  tfps: 'work/tfps.html',
+};
+
+// Fonts worth preloading: the display face and the body face (latin subsets).
+const PRELOAD = [/syne-latin-wght-normal.*\.woff2$/, /plus-jakarta-sans-latin-wght-normal.*\.woff2$/];
+
+/**
+ * Renders each page's <head> meta and <body> markup from src/content at build
+ * (and dev) time, so every route ships as complete HTML. Runs after Vite's own
+ * HTML processing so the injected markup is left exactly as written.
+ */
+function portfolioPages() {
+  return {
+    name: 'portfolio-pages',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const key = relative(root, ctx.filename).replace(/\\/g, '/');
+        let head = renderHead(key);
+        if (ctx.bundle) {
+          const fonts = Object.keys(ctx.bundle).filter((f) => PRELOAD.some((re) => re.test(f)));
+          head += fonts.map((f) => `\n    <link rel="preload" href="${BASE}${f}" as="font" type="font/woff2" crossorigin>`).join('');
+        }
+        return html.replace('<!--@head-->', head).replace('<!--@body-->', renderBody(key));
+      },
+    },
+  };
+}
 
 export default defineConfig({
-  base: '/PORTFOLIO/',
+  base: BASE,
+  plugins: [portfolioPages()],
   build: {
+    target: 'es2020',
+    assetsInlineLimit: 0,
     rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        work: resolve(__dirname, 'work.html'),
-        dossier: resolve(__dirname, 'dossier.html'),
-        shoshoAsu: resolve(__dirname, 'work/shosho-asu.html'),
-        rbpMegoforex: resolve(__dirname, 'work/rbp-megoforex.html'),
-        amarysHygge: resolve(__dirname, 'work/amarys-hygge.html'),
-        laxmiEent: resolve(__dirname, 'work/laxmi-eent.html'),
-        totoInfotainment: resolve(__dirname, 'work/toto-infotainment.html'),
-        tfps: resolve(__dirname, 'work/tfps.html'),
-      },
+      input: Object.fromEntries(Object.entries(ENTRIES).map(([k, v]) => [k, resolve(root, v)])),
     },
   },
 });

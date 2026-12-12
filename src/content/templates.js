@@ -1,0 +1,908 @@
+// Build-time HTML renderers. vite.config.js calls renderPage() for every entry
+// and injects the result, so each page ships as real, crawlable HTML.
+import IMAGES from './images.json';
+import {
+  SITE, PROFILE, ASOTERIK, WALKTHROUGH, SHOSHO_FLOW, SHOSHO_STACK, LENSES, PROJECTS, FILMS,
+  STATS, MANIFESTO, TIMELINE, LAB, CONTACT_INTENTS, PAGES, projectById, nextProject,
+} from './site.js';
+
+const B = SITE.base;
+const YEAR = 2026;
+
+/* ───────────────────────── helpers ───────────────────────── */
+export const esc = (s = '') =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const href = (path) => (/^(https?:|mailto:|tel:|#)/.test(path) ? path : B + path);
+const ext = 'target="_blank" rel="noopener"';
+
+const ICONS = {
+  ne: '<path d="M7 17 17 7M9 7h8v8"/>',
+  r: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  d: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  up: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+export const icon = (name, cls = '') =>
+  `<svg class="icon icon--${name} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+
+const SHOSHO_MARK = `<svg class="shosho-mark" viewBox="0 0 128 128" aria-hidden="true" focusable="false"><path fill="currentColor" d="M101.31,60.21C95.07,42.85 76.45,29.59 55.33,33.67C62.37,53.99 83.15,63.49 101.31,60.21ZM101.31,67.79C83.15,64.51 62.37,74.01 55.33,94.33C76.45,98.41 95.07,85.15 101.31,67.79ZM57.97,60.21C51.73,42.85 33.12,29.59 12,33.67C19.03,53.99 39.82,63.49 57.97,60.21ZM57.97,67.79C39.82,64.51 19.03,74.01 12,94.33C33.12,98.41 51.73,85.15 57.97,67.79Z"/><circle class="shosho-mark__dot" cx="107.87" cy="64" r="8.13"/></svg>`;
+
+/** Responsive <picture>: WebP srcset + JPEG fallback, intrinsic size to prevent layout shift. */
+export function pic(name, { alt = '', sizes = '100vw', cls = '', eager = false, low = false, pos = '' } = {}) {
+  const m = IMAGES[name];
+  if (!m) throw new Error(`Unknown image "${name}" (run npm run images)`);
+  const srcset = m.widths.map((w) => `${B}img/${name}-${w}.webp ${w}w`).join(', ');
+  const style = `--tone:${m.tone}${pos ? `;--pos:${pos}` : ''}`;
+  // eager: hero images. low: below the fold but must be ready before it is seen (swipe tracks, hover previews).
+  const load = eager ? 'fetchpriority="high" loading="eager"' : low ? 'fetchpriority="low" loading="eager"' : 'loading="lazy"';
+  return `<picture class="pic ${cls}" style="${style}"><source type="image/webp" srcset="${srcset}" sizes="${sizes}"><img src="${B}img/${name}.jpg" width="${m.w}" height="${m.h}" alt="${esc(alt)}" ${load} decoding="async"></picture>`;
+}
+
+const btn = (label, url, { kind = 'primary', icon: ic = 'r', external = false, attrs = '' } = {}) =>
+  `<a class="btn btn--${kind}" href="${href(url)}" ${external ? ext : ''} ${attrs}><span class="btn__label">${label}</span>${ic ? icon(ic, 'btn__icon') : ''}</a>`;
+
+/** Art-directed graphic posters for work that has no honest photography. */
+export function poster(kind) {
+  if (kind === 'shosho') {
+    return `<div class="poster poster--shosho" role="img" aria-label="SHOSHO by Asoterik">
+      <div class="poster__grid" aria-hidden="true"></div>
+      <div class="poster__glow" aria-hidden="true"></div>
+      ${SHOSHO_MARK}
+      <div class="poster__top mono"><span>SHOSHO</span><span>by Asoterik</span></div>
+      <div class="poster__bottom"><span class="poster__line">Practical AI for growing businesses.</span><span class="mono">Reel 01 · 2026</span></div>
+    </div>`;
+  }
+  if (kind === 'rbp') {
+    const nodes = ['Find', 'Reach', 'Route', 'Convert'];
+    return `<div class="poster poster--rbp" role="img" aria-label="RBP Finivis and MegoForex growth pipeline">
+      <div class="poster__fx" aria-hidden="true">FX</div>
+      <div class="poster__top mono"><span>RBP Finivis × MegoForex</span><span>RBI-licensed FFMC</span></div>
+      <div class="poster__pipe" aria-hidden="true">${nodes
+        .map((n, i) => `<span class="poster__node"><i></i><b>${String(i + 1).padStart(2, '0')}</b>${n}</span>`)
+        .join('<span class="poster__wire"></span>')}</div>
+      <div class="poster__bottom"><span class="poster__line">Growth, wired end to end.</span><span class="mono">Reel 02 · 2026</span></div>
+    </div>`;
+  }
+  if (kind === 'amarys') {
+    return `<div class="poster poster--amarys" role="img" aria-label="Amarys and Hygge Home, Manali: MakeMyTrip Hidden Gem of the Year">
+      <div class="poster__top mono"><span>Manali · Himachal Pradesh</span><span>Reel 03</span></div>
+      <svg class="poster__ridge" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 L46 62 L70 80 L118 22 L150 58 L176 40 L214 86 L252 30 L290 70 L318 52 L360 92 L400 64"/><path class="poster__ridge-2" d="M0 118 L60 88 L104 104 L160 70 L212 100 L268 76 L330 106 L400 90"/></svg>
+      <div class="poster__word">Amarys<span>&amp; Hygge Home</span></div>
+      <div class="poster__seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="seal-arc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#seal-arc">HIDDEN GEM OF THE YEAR · MAKEMYTRIP · </textPath></text></svg><span>★</span></div>
+      <div class="poster__bottom"><span class="poster__line">A brand turnaround, from menu to map.</span></div>
+    </div>`;
+  }
+  throw new Error(`Unknown poster ${kind}`);
+}
+
+const media = (p, opts = {}) =>
+  p.poster ? poster(p.poster) : pic(p.hero, { alt: opts.alt ?? '', sizes: opts.sizes ?? '100vw', eager: opts.eager, low: opts.low, cls: opts.cls ?? '' });
+
+// Advance widths (em) of Syne 800 at letter-spacing -0.045em, measured in the
+// browser. Used to cap a display title so its longest word always fits its
+// column (CSS: font-size ≤ 100cqi / --word), e.g. "Infotainment" on a phone.
+const SYNE_800 = {"0":1.021,"1":0.484,"2":0.958,"3":1.01,"4":1.049,"5":0.97,"6":1.088,"7":1.108,"8":1.036,"9":1.113,"A":1.115,"B":1.095,"C":1.271,"D":1.257,"E":1.095,"F":1.083,"G":1.295,"H":1.235,"I":0.375,"J":0.959,"K":1.17,"L":0.898,"M":1.535,"N":1.255,"O":1.285,"P":1.132,"Q":1.285,"R":1.187,"S":1.011,"T":1.055,"U":1.244,"V":1.115,"W":1.837,"X":1.095,"Y":1.025,"Z":1.155,"a":1.018,"b":1.053,"c":0.949,"d":1.053,"e":0.949,"f":0.629,"g":0.924,"h":0.963,"i":0.319,"j":0.319,"k":0.897,"l":0.315,"m":1.609,"n":0.953,"o":0.971,"p":1.018,"q":1.053,"r":0.518,"s":0.797,"t":0.583,"u":0.953,"v":0.873,"w":1.417,"x":0.935,"y":0.885,"z":0.851,"&":1.175,",":0.258,".":0.309,"×":0.666,"'":0.255,"-":0.545};
+const longestWordEm = (text) =>
+  Math.max(...text.split(/\s+/).map((w) => [...w].reduce((sum, c) => sum + (SYNE_800[c] ?? 1.1), 0))).toFixed(2);
+
+/* ───────────────────────── head ───────────────────────── */
+export function renderHead(key) {
+  const page = PAGES[key];
+  if (!page) throw new Error(`No head data for ${key}`);
+  const ld =
+    key === 'index.html'
+      ? `<script type="application/ld+json">${JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: PROFILE.name,
+          url: SITE.url,
+          jobTitle: 'Co-founder & Managing Director',
+          worksFor: { '@type': 'Organization', name: ASOTERIK.name, url: ASOTERIK.url },
+          alumniOf: { '@type': 'CollegeOrUniversity', name: 'Indian Institute of Technology Kharagpur' },
+          image: SITE.ogImage,
+        })}</script>`
+      : '';
+  return `
+    <title>${esc(page.title)}</title>
+    <meta name="description" content="${esc(page.description)}">
+    <link rel="canonical" href="${page.url}">
+    <meta name="theme-color" content="#070706">
+    <meta name="color-scheme" content="dark light">
+    <meta name="author" content="${PROFILE.name}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${PROFILE.name}">
+    <meta property="og:title" content="${esc(page.title)}">
+    <meta property="og:description" content="${esc(page.description)}">
+    <meta property="og:url" content="${page.url}">
+    <meta property="og:image" content="${SITE.ogImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Shaurya Thakur, co-founder of Asoterik">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${esc(page.title)}">
+    <meta name="twitter:description" content="${esc(page.description)}">
+    <meta name="twitter:image" content="${SITE.ogImage}">
+    <meta name="twitter:image:alt" content="Shaurya Thakur, co-founder of Asoterik">
+    <link rel="icon" href="${B}favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="${B}apple-touch-icon.png">
+    <script>(function(d){var h=d.documentElement;h.classList.add('js');try{if(sessionStorage.getItem('st-nav')){h.classList.add('is-arriving')}}catch(e){}setTimeout(function(){if(!h.classList.contains('is-booted')){h.classList.add('is-failsafe')}},3800)})(document)</script>
+    ${ld}`;
+}
+
+/* ───────────────────────── chrome ───────────────────────── */
+function header(current) {
+  const link = (key, label, url) =>
+    `<a class="nav__link${current === key ? ' is-current' : ''}" href="${href(url)}"${current === key ? ' aria-current="page"' : ''}><span class="nav__text"><span class="nav__roll" data-text="${label}">${label}</span></span></a>`;
+  return `
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+  <header class="site-header" data-header>
+    <a class="brand" href="${B}" aria-label="Shaurya Thakur, home"><span class="brand__dot" aria-hidden="true"></span><span class="brand__name">Shaurya Thakur</span></a>
+    <nav class="nav" aria-label="Primary">
+      ${link('work', 'Work', 'work.html')}
+      <a class="nav__link nav__link--ext" href="${ASOTERIK.url}" ${ext}><span class="nav__text"><span class="nav__roll" data-text="Asoterik">Asoterik</span></span>${icon('ne', 'nav__icon')}<span class="sr-only"> (opens in a new tab)</span></a>
+      ${link('dossier', 'Dossier', 'dossier.html')}
+      <a class="nav__link" href="#contact" data-scroll><span class="nav__text"><span class="nav__roll" data-text="Contact">Contact</span></span></a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span class="menu-btn__label">Menu</span><span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span></button>
+  </header>
+  <div class="menu" id="menu" data-menu inert>
+    <nav class="menu__nav" aria-label="Menu">
+      <a class="menu__link" href="${B}work.html"><span class="menu__no mono">01</span><span class="menu__label">Work</span></a>
+      <a class="menu__link" href="${ASOTERIK.url}" ${ext}><span class="menu__no mono">02</span><span class="menu__label">Asoterik ${icon('ne')}</span></a>
+      <a class="menu__link" href="${B}dossier.html"><span class="menu__no mono">03</span><span class="menu__label">Dossier</span></a>
+      <a class="menu__link" href="#contact" data-scroll data-menu-close><span class="menu__no mono">04</span><span class="menu__label">Contact</span></a>
+    </nav>
+    <div class="menu__foot mono">
+      <a href="mailto:${PROFILE.email}">${PROFILE.email}</a>
+      <a href="${PROFILE.phoneHref}">${PROFILE.phoneDisplay}</a>
+      <span>${PROFILE.education.short}</span>
+    </div>
+  </div>
+  <div class="curtain" aria-hidden="true"><div class="curtain__panel"></div><div class="curtain__label mono"><span class="curtain__dot"></span><span data-curtain-label>Shaurya Thakur</span></div></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__label" data-cursor-label></span></div>
+  <div class="toast mono" role="status" aria-live="polite" data-toast></div>`;
+}
+
+function contactLines() {
+  return `
+    <div class="contact-line">
+      <span class="mono contact-line__k">Email</span>
+      <a class="contact-line__v" href="mailto:${PROFILE.email}">${PROFILE.email}</a>
+      <button class="copy" type="button" data-copy="${PROFILE.email}" aria-label="Copy email address">${icon('copy')}<span>Copy</span></button>
+    </div>
+    <div class="contact-line">
+      <span class="mono contact-line__k">Phone · WhatsApp</span>
+      <a class="contact-line__v" href="${PROFILE.phoneHref}">${PROFILE.phoneDisplay}</a>
+      <button class="copy" type="button" data-copy="${PROFILE.phoneDisplay}" aria-label="Copy phone number">${icon('copy')}<span>Copy</span></button>
+    </div>
+    <div class="contact-line">
+      <span class="mono contact-line__k">Company</span>
+      <a class="contact-line__v" href="${ASOTERIK.url}" ${ext}>${ASOTERIK.display} ${icon('ne')}</a>
+    </div>`;
+}
+
+function footer({ cta = true } = {}) {
+  const ctaBlock = cta
+    ? `<div class="footer-cta container" id="contact">
+        <p class="mono footer-cta__k">(→) Next step</p>
+        <h2 class="footer-cta__title display" data-split><a href="mailto:${PROFILE.email}?subject=${encodeURIComponent('Hello from your portfolio')}">Let's build something <em>real.</em></a></h2>
+        <div class="footer-cta__grid">
+          <div class="contact-lines">${contactLines()}</div>
+          <div class="footer-cta__actions">
+            ${btn('Write to me', `mailto:${PROFILE.email}?subject=${encodeURIComponent('Hello from your portfolio')}`, { icon: 'ne' })}
+            ${btn('WhatsApp', `https://wa.me/${PROFILE.whatsapp}`, { kind: 'ghost', icon: 'ne', external: true })}
+          </div>
+        </div>
+      </div>`
+    : '';
+  return `
+  <footer class="site-footer">
+    ${ctaBlock}
+    <div class="footer-bar container">
+      <span class="mono">© ${YEAR} ${PROFILE.name}</span>
+      <span class="mono footer-bar__mid">Designed &amp; built from scratch · Kharagpur, India</span>
+      <span class="mono footer-bar__links"><a href="${ASOTERIK.url}" ${ext}>Asoterik ${icon('ne')}</a><a href="#top" data-scroll class="to-top">Top ${icon('up')}</a></span>
+    </div>
+  </footer>`;
+}
+
+const secHead = (left, right = '') =>
+  `<div class="sec-head" data-reveal="fade"><span class="mono">${left}</span>${right ? `<span class="mono sec-head__r">${right}</span>` : ''}</div>`;
+
+/* ───────────────────────── shared blocks ───────────────────────── */
+function player() {
+  return `
+  <figure class="screen" data-player data-embed="${WALKTHROUGH.embed}">
+    <div class="screen__reel mono" aria-hidden="true"><span>Reel 01</span><span class="screen__rec"><i></i>SHOSHO · Customer walkthrough</span><span data-timecode>00:00:00:00</span></div>
+    <div class="screen__frame">
+      <button class="screen__poster" type="button" data-cursor="Play" aria-label="Play the SHOSHO customer walkthrough. Loads the Google Drive player.">
+        <span class="screen__grid" aria-hidden="true"></span>
+        <span class="screen__mark" aria-hidden="true">${SHOSHO_MARK}</span>
+        <span class="screen__title" aria-hidden="true"><span class="mono">Now screening</span><span class="screen__name">The SHOSHO<br><em>walkthrough</em></span></span>
+        <span class="screen__play" aria-hidden="true">${icon('play')}</span>
+        <span class="screen__hint mono" aria-hidden="true">Play · from Google Drive</span>
+      </button>
+    </div>
+    <figcaption class="screen__foot mono"><span>A real product screen recording</span><a href="${WALKTHROUGH.share}" ${ext}>Open in Drive ${icon('ne')}</a></figcaption>
+  </figure>`;
+}
+
+function flow() {
+  const contacts = [
+    ['Meera R.', 'Coastline Stays', 'ok'],
+    ['Arjun K.', 'Northwind Tiles', 'ok'],
+    ['info@', 'expired-domain.in', 'bad'],
+    ['Sana P.', 'Bloom Dental', 'ok'],
+  ];
+  return `
+  <div class="flow" data-flow>
+    <div class="flow__head">
+      <span class="mono">How SHOSHO works</span>
+      <span class="mono flow__note">Illustrative demo · sample data</span>
+    </div>
+    <div class="flow__steps" role="tablist" aria-label="SHOSHO workflow stages">
+      ${SHOSHO_FLOW.map(
+        (s, i) => `<button class="flow__step" role="tab" type="button" id="flow-tab-${i}" aria-controls="flow-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-step="${i}">
+          <span class="flow__n mono">${s.n}</span><span class="flow__t">${s.title}</span><span class="flow__bar" aria-hidden="true"><i></i></span>
+        </button>`,
+      ).join('')}
+    </div>
+    <div class="flow__stage">
+      <div class="flow__panel is-active" role="tabpanel" id="flow-panel-0" aria-labelledby="flow-tab-0" data-panel="0">
+        <p class="flow__line">${SHOSHO_FLOW[0].line}</p>
+        <div class="ui ui--contacts" aria-hidden="true">
+          <div class="ui__bar mono"><span>Import · 4 contacts</span><span>Verifying</span></div>
+          ${contacts
+            .map(
+              ([n, c, st]) => `<div class="ui__row" data-state="${st}"><span class="ui__avatar">${n[0]}</span><span class="ui__name">${n}<small>${c}</small></span><span class="ui__chip"><i class="ui__spin"></i><b class="ui__ok">Verified</b><b class="ui__bad">Set aside</b></span></div>`,
+            )
+            .join('')}
+        </div>
+      </div>
+      <div class="flow__panel" role="tabpanel" id="flow-panel-1" aria-labelledby="flow-tab-1" data-panel="1">
+        <p class="flow__line">${SHOSHO_FLOW[1].line}</p>
+        <div class="ui ui--draft" aria-hidden="true">
+          <div class="ui__bar mono"><span>Draft · Meera R., Coastline Stays</span><span>Self-hosted model</span></div>
+          <div class="ui__mail">
+            <span class="ui__type" style="--w:62%"></span><span class="ui__type" style="--w:94%"></span><span class="ui__type" style="--w:88%"></span><span class="ui__type" style="--w:71%"></span><span class="ui__type" style="--w:40%"></span>
+          </div>
+          <div class="ui__approve"><span class="ui__btn">Approve &amp; schedule</span><span class="ui__stamp mono">Approved</span></div>
+        </div>
+      </div>
+      <div class="flow__panel" role="tabpanel" id="flow-panel-2" aria-labelledby="flow-tab-2" data-panel="2">
+        <p class="flow__line">${SHOSHO_FLOW[2].line}</p>
+        <div class="ui ui--reply" aria-hidden="true">
+          <div class="ui__bar mono"><span>Sequence · Coastline Stays</span><span class="ui__status">Stopped: replied</span></div>
+          <div class="ui__bubble">“Sounds useful. Can we talk on Thursday?”</div>
+          <div class="ui__board">
+            <div class="ui__col"><span class="mono">Contacted</span><span class="ui__card ui__card--ghost"></span></div>
+            <div class="ui__col"><span class="mono">Replied</span><span class="ui__card ui__card--move">Coastline Stays</span></div>
+            <div class="ui__col"><span class="mono">Proposal</span><span class="ui__card ui__card--ghost"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const stack = () =>
+  `<div class="marquee" aria-label="Built with: ${SHOSHO_STACK.join(', ')}"><div class="marquee__track" aria-hidden="true">${[0, 1]
+    .map(() => `<span class="marquee__set">${SHOSHO_STACK.map((s) => `<span>${s}</span><i>✦</i>`).join('')}</span>`)
+    .join('')}</div></div>`;
+
+function reelCard(p) {
+  return `
+  <a class="card" href="${B}${p.slug}" data-cursor="View case" data-theme-card="${p.theme}">
+    <span class="card__media"><span class="card__inner" data-card-inner>${media(p, { sizes: '(max-width: 900px) 82vw, 34vw', alt: '', low: true })}</span><span class="card__scrim" aria-hidden="true"></span></span>
+    <span class="card__no" aria-hidden="true">${p.no}</span>
+    <span class="card__body">
+      <span class="mono card__kicker">${p.discipline} · ${p.period}</span>
+      <span class="card__title">${p.cardTitle}</span>
+      <span class="card__sub">${p.kicker}${p.id === 'shosho-asu' ? ' · by Asoterik' : ''}</span>
+      <span class="card__metric"><b>${p.metric.value}</b> ${p.metric.label}</span>
+    </span>
+  </a>`;
+}
+
+/* ───────────────────────── home ───────────────────────── */
+function home() {
+  return `
+  <main id="main" class="home">
+    <section class="hero" id="top" data-act="I" data-act-name="Opening" data-hero>
+      <h1 class="sr-only">Shaurya Thakur: co-founder &amp; managing director of Asoterik, builder of SHOSHO &amp; ASU, IIT Kharagpur '27.</h1>
+      <div class="hero__stage" data-hero-stage>
+        <div class="hero__meta mono" data-intro>
+          <span>(01) Portfolio · ${YEAR}</span>
+          <span class="hero__meta-mid">0→1 · AI systems · Ground ops · Brand</span>
+          <span><span data-clock>IST</span> · Kharagpur</span>
+        </div>
+        <div class="hero__word hero__word--first" aria-hidden="true" data-word="first"><span class="hero__word-in" data-fit>${PROFILE.first}</span></div>
+        <div class="hero__band">
+          <div class="hero__copy" data-hero-copy>
+            <p class="hero__lede" data-intro>Co-founder &amp; MD of <a href="${ASOTERIK.url}" ${ext} class="u-link">Asoterik</a>, building <em>SHOSHO</em>: practical AI for growing businesses.</p>
+            <p class="hero__sub" data-intro>IIT Kharagpur '27. I take ideas from zero to one across AI systems, ground operations and brand strategy.</p>
+            <div class="hero__ctas" data-intro>
+              ${btn('Watch SHOSHO demo', '#walkthrough', { icon: 'd', attrs: 'data-scroll' })}
+              ${btn('Visit Asoterik', ASOTERIK.url, { kind: 'ghost', icon: 'ne', external: true })}
+              ${btn('Get in touch', '#contact', { kind: 'text', icon: 'r', attrs: 'data-scroll' })}
+            </div>
+          </div>
+          <div class="hero__slot" data-hero-slot>
+            <div class="hero__plate" data-hero-plate>
+              <div class="hero__plate-img" data-hero-img>${pic('portrait-hero', { alt: 'Shaurya Thakur in silhouette at golden hour', sizes: '(max-width: 900px) 210vw, 100vw', eager: true, pos: '72% 30%' })}</div>
+              <span class="hero__plate-shade" data-hero-shade aria-hidden="true"></span>
+            </div>
+            <span class="hero__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="hero__slate mono" aria-hidden="true"><span>Plate 01 · 35mm</span><span>22.31° N · 87.31° E</span></span>
+          </div>
+        </div>
+        <div class="hero__word hero__word--last" aria-hidden="true" data-word="last"><span class="hero__word-in" data-fit-follow>${PROFILE.last}</span></div>
+        <div class="hero__caption" data-hero-caption aria-hidden="true">
+          <span class="mono hero__caption-k">Co-founder · Asoterik</span>
+          <span class="hero__caption-line"><span><span>I take ideas</span></span><span><span>from <em>zero</em> to <em>one.</em></span></span></span>
+        </div>
+        <a class="hero__cue mono" href="#asoterik" data-scroll data-intro><span class="hero__cue-line" aria-hidden="true"></span>Scroll</a>
+      </div>
+    </section>
+
+    <section class="venture section" id="asoterik" data-act="II" data-act-name="The Company">
+      <div class="container">
+        ${secHead('(02) The company', `<a href="${ASOTERIK.url}" ${ext} class="u-link">${ASOTERIK.display} ${icon('ne')}</a>`)}
+        <h2 class="display-l venture__title" data-split>Practical AI for <em>growing</em> businesses.</h2>
+        <div class="venture__grid">
+          <div class="venture__copy">
+            <p class="lead" data-reveal>I co-founded <strong>Asoterik</strong> to build applied AI that does the busywork and leaves the decisions to people. Our flagship, <strong>SHOSHO</strong>, puts customer acquisition and delivery in one AI-first workspace. <strong>ASU</strong>, our internal AI operator, tests and improves it.</p>
+            <dl class="facts" data-reveal>
+              <div><dt class="mono">Role</dt><dd>Co-founder &amp; Managing Director</dd></div>
+              <div><dt class="mono">Flagship</dt><dd>SHOSHO</dd></div>
+              <div><dt class="mono">Operator</dt><dd>ASU (internal)</dd></div>
+              <div><dt class="mono">Status</dt><dd>Opening to first clients</dd></div>
+            </dl>
+            <div class="venture__ctas" data-reveal>
+              ${btn('Explore Asoterik', ASOTERIK.url, { icon: 'ne', external: true })}
+              ${btn('Read the case study', 'work/shosho-asu.html', { kind: 'ghost' })}
+            </div>
+          </div>
+          <div class="venture__screen" id="walkthrough" data-reveal="screen">${player()}</div>
+        </div>
+        ${flow()}
+      </div>
+      ${stack()}
+    </section>
+
+    <section class="reel" id="work" data-act="III" data-act-name="Selected Work" data-reel>
+      <div class="reel__pin" data-reel-pin>
+        <div class="reel__head container">
+          <div>
+            <span class="mono" data-reveal="fade">(03) Selected work</span>
+            <h2 class="display-m reel__title" data-split>Six productions. <em>One habit.</em></h2>
+          </div>
+          <div class="reel__meta" data-reveal="fade">
+            <span class="mono reel__count"><b data-reel-count>01</b> / 06</span>
+            <span class="reel__progress" aria-hidden="true"><i data-reel-progress></i></span>
+            <a class="link-arrow mono" href="${B}work.html">Full archive ${icon('r')}</a>
+          </div>
+        </div>
+        <div class="reel__viewport" data-reel-viewport>
+          <div class="reel__track" data-reel-track>
+            ${PROJECTS.map(reelCard).join('')}
+            <a class="reel-end" href="${B}work.html" data-cursor="Archive">
+              <span class="mono">End of reel</span>
+              <span class="reel-end__title">See the full<br><em>archive</em> ${icon('r')}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger section" data-theme="light" data-act="IV" data-act-name="The Ledger">
+      <div class="container">
+        ${secHead('(04) The ledger', 'From the record · 2022 – 2026')}
+        <h2 class="display-l ledger__title" data-split>Numbers I can <em>stand behind.</em></h2>
+        <ol class="ledger__rows">
+          ${STATS.map(
+            (s, i) => `<li class="ledger__row" data-stat>
+              <span class="mono ledger__i">${String(i + 1).padStart(2, '0')}</span>
+              <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}">${s.prefix}${s.value.toLocaleString('en-IN')}${s.suffix}</span></span>
+              <span class="ledger__label"><b>${s.label}</b><span>${s.where}</span></span>
+              <span class="ledger__rule" aria-hidden="true"></span>
+            </li>`,
+          ).join('')}
+        </ol>
+        <div class="ledger__award" data-reveal>
+          <span class="ledger__seal" aria-hidden="true">★</span>
+          <p><span class="mono">Recognition</span><b>Hidden Gem of the Year</b> MakeMyTrip · for Amarys &amp; Hygge Home, Manali</p>
+        </div>
+        <div class="manifesto">
+          <span class="mono manifesto__k" data-reveal="fade">Manifesto</span>
+          <p class="manifesto__text" data-words>${MANIFESTO}</p>
+          <span class="manifesto__sig" data-reveal="fade">Shaurya</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing section" id="contact" data-act="V" data-act-name="Contact">
+      <div class="container">
+        ${secHead('(05) Contact', 'Replies within a day')}
+        <h2 class="closing__title" data-split-lines><span>Let's build</span><span>something <em>real.</em></span></h2>
+        <div class="composer" data-composer>
+          <div class="composer__main" data-reveal>
+            <p class="mono composer__k" id="intent-label">I'm reaching out about</p>
+            <div class="chips" role="radiogroup" aria-labelledby="intent-label">
+              ${CONTACT_INTENTS.map(
+                (c, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === 0}" data-intent="${c.id}">${c.label}</button>`,
+              ).join('')}
+            </div>
+            <label class="composer__field">
+              <span class="mono">Your message <small>(edit freely)</small></span>
+              <textarea rows="9" data-composer-body spellcheck="true">${esc(CONTACT_INTENTS[0].body)}</textarea>
+            </label>
+            <div class="composer__actions">
+              ${btn('Send by email', `mailto:${PROFILE.email}`, { icon: 'ne', attrs: 'data-send="email"' })}
+              ${btn('Send on WhatsApp', `https://wa.me/${PROFILE.whatsapp}`, { kind: 'ghost', icon: 'ne', external: true, attrs: 'data-send="wa"' })}
+            </div>
+          </div>
+          <div class="composer__side contact-lines" data-reveal>
+            ${contactLines()}
+            <div class="contact-line"><span class="mono contact-line__k">Based</span><span class="contact-line__v">${PROFILE.based}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  ${footer({ cta: false })}
+  <div class="stage-pill mono" aria-hidden="true" data-pill><span class="stage-pill__dot"></span><span class="stage-pill__act" data-pill-act>Act I</span><span class="stage-pill__name" data-pill-name>Opening</span></div>`;
+}
+
+/* ───────────────────────── work index ───────────────────────── */
+function work() {
+  return `
+  <main id="main" class="work-index">
+    <section class="index-hero container" id="top">
+      <p class="mono" data-reveal="fade">(Archive) 2022 – 2026 · ${PROJECTS.length} productions</p>
+      <h1 class="display-xl index-hero__title" data-split>Selected <em>work.</em></h1>
+      <div class="index-hero__row">
+        <p class="lead" data-reveal>Ventures, operations, growth and leadership. Each one started at zero. Hover a title for a preview, or filter by discipline.</p>
+        <div class="filters" role="group" aria-label="Filter projects" data-reveal="fade">
+          ${LENSES.map((l, i) => {
+            const n = l.id === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.lenses.includes(l.id)).length;
+            return `<button type="button" class="filter${i === 0 ? ' is-active' : ''}" aria-pressed="${i === 0}" data-filter="${l.id}">${l.label}<sup>${n}</sup></button>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+    <section class="index container" aria-label="Projects">
+      <div class="index__head mono" aria-hidden="true"><span>No.</span><span>Project</span><span>Discipline</span><span>Role</span><span>Year</span></div>
+      <ul class="index__list" data-index-list>
+        ${PROJECTS.map(
+          (p, i) => `<li class="index__item" data-lenses="${p.lenses.join(' ')}" data-index="${i}">
+            <a class="index__row" href="${B}${p.slug}" data-cursor="View case" data-reveal>
+              <span class="index__no mono">${p.no}</span>
+              <span class="index__title"><span class="index__title-in">${p.title}</span></span>
+              <span class="index__disc">${p.discipline}</span>
+              <span class="index__role">${p.roleShort}</span>
+              <span class="index__year mono">${p.year}</span>
+              <span class="index__thumb" aria-hidden="true">${media(p, { sizes: '96px' })}</span>
+              ${icon('r', 'index__arrow')}
+            </a>
+          </li>`,
+        ).join('')}
+      </ul>
+      <p class="index__empty mono" data-index-empty hidden>Nothing here yet.</p>
+    </section>
+    <div class="preview" aria-hidden="true" data-preview>
+      <div class="preview__frame">${PROJECTS.map((p, i) => `<div class="preview__item" data-preview-item="${i}">${media(p, { sizes: '420px' })}</div>`).join('')}</div>
+    </div>
+    <section class="index-more container" data-reveal>
+      <div><span class="mono">Also</span><p class="lead">A local multi-model AI lab, a credits roll and a press kit live in the dossier.</p></div>
+      ${btn('Open the dossier', 'dossier.html', { kind: 'ghost' })}
+    </section>
+  </main>
+  ${footer()}`;
+}
+
+/* ───────────────────────── case studies ───────────────────────── */
+function caseFeature(p) {
+  switch (p.id) {
+    case 'shosho-asu':
+      return `
+      <section class="feature feature--shosho section">
+        <div class="container">
+          ${secHead('(04) Screening', 'Product walkthrough')}
+          <h2 class="display-m" data-split>See it <em>work.</em></h2>
+          <div class="feature__screen" data-reveal="screen">${player()}</div>
+          ${flow()}
+          <div class="principles">
+            ${ASOTERIK.principles
+              .map(
+                (r, i) => `<div class="principle" data-reveal><span class="mono">Rule ${String(i + 1).padStart(2, '0')}</span><h3>${r.k}</h3><p>${r.v}</p></div>`,
+              )
+              .join('')}
+          </div>
+          <div class="asu" data-reveal>
+            <div class="asu__mark mono" aria-hidden="true">ASU</div>
+            <div class="asu__copy">
+              <span class="mono">Behind the scenes</span>
+              <h3>ASU, the operator that never touches production.</h3>
+              <p>ASU is Asoterik's internal AI operator. It watches how SHOSHO behaves, tests changes in its own isolated workspace and proposes fixes. It is not customer-facing, it never works inside a client's workspace, and nothing it builds ships without an independent check and a founder's approval.</p>
+            </div>
+            <figure class="asu__mascot">${pic('mood-shosho-mascot', { alt: "SHOSHO's desktop mascot: a meditating wolf in a red robe above a mountain ridge", sizes: '(max-width: 900px) 80vw, 30vw' })}<figcaption class="mono">The desktop app's mascot</figcaption></figure>
+          </div>
+        </div>
+        ${stack()}
+      </section>`;
+    case 'rbp-megoforex':
+      return `
+      <section class="feature feature--pipeline section">
+        <div class="container">
+          ${secHead('(04) The pipeline', 'Four tools, one flow')}
+          <h2 class="display-m" data-split>From a cold list to a <em>warm chat.</em></h2>
+          <div class="pipeline" data-pipeline>
+            <svg class="pipeline__wire" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="2" x2="1000" y2="2"/><line class="pipeline__wire-live" x1="0" y1="2" x2="1000" y2="2" data-pipeline-line/></svg>
+            <span class="pipeline__packet" aria-hidden="true" data-packet></span>
+            <ol class="pipeline__nodes">
+              ${p.pipeline
+                .map(
+                  (n, i) => `<li class="pipeline__node" data-node><span class="pipeline__dot" aria-hidden="true"></span><span class="mono">${String(i + 1).padStart(2, '0')} · ${n.role}</span><h3>${n.name}</h3><p>${n.line}</p></li>`,
+                )
+                .join('')}
+            </ol>
+          </div>
+          <div class="feature__note" data-reveal><span class="mono">The company</span><p>RBI-licensed FFMC (licence 0297-2023) building white-label forex and remittance infrastructure for Indian banks.</p>${btn('rbpfinivis.com', 'https://rbpfinivis.com', { kind: 'ghost', icon: 'ne', external: true })}</div>
+        </div>
+      </section>`;
+    case 'amarys-hygge':
+      return `
+      <section class="feature feature--hospitality section">
+        <div class="container">
+          ${secHead('(04) The spread', 'Every touchpoint, one voice')}
+          <h2 class="display-m" data-split>From the menu <em>to the map.</em></h2>
+          <div class="spread">
+            <div class="spread__award" data-reveal>
+              <div class="seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="seal-big" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><text><textPath href="#seal-big">HIDDEN GEM OF THE YEAR · MAKEMYTRIP · HIDDEN GEM OF THE YEAR · </textPath></text></svg><span>★</span></div>
+              <p class="spread__award-k mono">Recognition</p>
+              <p class="spread__award-v">Hidden Gem <em>of the Year</em></p>
+              <p class="spread__award-by">MakeMyTrip</p>
+            </div>
+            <ol class="touchpoints">
+              ${p.touchpoints
+                .map((t, i) => `<li data-reveal><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${t.k}</b><span>${t.v}</span></li>`)
+                .join('')}
+            </ol>
+          </div>
+        </div>
+      </section>`;
+    case 'laxmi-eent':
+      return `
+      <section class="feature feature--ops section">
+        <div class="container">
+          ${secHead('(04) Before / after', 'Paper register vs. Excel ops')}
+          <h2 class="display-m" data-split>The same floor, <em>two systems.</em></h2>
+          <div class="ops-toggle" data-ops>
+            <div class="ops-toggle__switch" role="group" aria-label="Compare record systems">
+              <button type="button" class="ops-toggle__btn is-active" aria-pressed="true" data-ops-mode="paper">Paper register</button>
+              <button type="button" class="ops-toggle__btn" aria-pressed="false" data-ops-mode="excel">Excel ops</button>
+              <span class="ops-toggle__thumb" aria-hidden="true"></span>
+            </div>
+            <div class="ops-sheet" data-ops-sheet data-mode="paper">
+              <div class="ops-sheet__paper" aria-hidden="true">
+                <span class="ops-sheet__scrawl" style="--w:72%"></span><span class="ops-sheet__scrawl" style="--w:54%"></span><span class="ops-sheet__scrawl ops-sheet__scrawl--x" style="--w:66%"></span><span class="ops-sheet__scrawl" style="--w:80%"></span><span class="ops-sheet__scrawl" style="--w:47%"></span><span class="ops-sheet__scrawl ops-sheet__scrawl--x" style="--w:59%"></span><span class="ops-sheet__scrawl" style="--w:76%"></span>
+              </div>
+              <div class="ops-sheet__grid" aria-hidden="true">
+                <div class="ops-sheet__h mono"><span>Date</span><span>Batch</span><span>Units</span><span>Account</span><span>Status</span></div>
+                ${[
+                  ['Mon', 'B-14', '15,200', 'BITS Pilani', 'Dispatched'],
+                  ['Tue', 'B-15', '15,050', 'Institutional', 'Dispatched'],
+                  ['Wed', 'B-16', '15,400', 'BITS Pilani', 'Loading'],
+                  ['Thu', 'B-17', '15,100', 'Local trade', 'Drying'],
+                ]
+                  .map((r) => `<div class="ops-sheet__r">${r.map((c) => `<span>${c}</span>`).join('')}</div>`)
+                  .join('')}
+              </div>
+              <dl class="ops-sheet__facts">
+                <div><dt class="mono">Workflow</dt><dd data-ops-text="paper">Manual cross-checks between registers</dd><dd data-ops-text="excel" hidden>One structured sheet per batch, auditable</dd></div>
+                <div><dt class="mono">Reconciliation</dt><dd data-ops-text="paper">Slow, error-prone, end of week</dd><dd data-ops-text="excel" hidden>Faster, with corrective SOPs</dd></div>
+                <div><dt class="mono">Scale</dt><dd>15,000+ units a day · 70–80 people</dd></div>
+              </dl>
+            </div>
+            <p class="mono ops-toggle__note">Illustrative layout · sample rows</p>
+          </div>
+        </div>
+      </section>`;
+    case 'toto-infotainment':
+      return `
+      <section class="feature feature--app section">
+        <div class="container">
+          ${secHead('(04) The app', 'hometotoinfotainment.netlify.app')}
+          <h2 class="display-m" data-split>Stories, songs <em>and games.</em></h2>
+          <div class="browser" data-reveal="screen">
+            <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">hometotoinfotainment.netlify.app</span></div>
+            <div class="browser__view" data-parallax-wrap><div data-parallax="-8">${pic('toto-infotainment', { alt: 'The Toto Infotainment home screen: learn the Toto language through stories, songs and games', sizes: '(max-width: 900px) 92vw, 70vw' })}</div></div>
+          </div>
+          <div class="app-facts">
+            <div data-reveal><span class="mono">Speakers</span><b>~1,600</b><p>people speak Toto today, per the project's research.</p></div>
+            <div data-reveal><span class="mono">Status</span><b>Critically endangered</b><p>in UNESCO's atlas of endangered languages.</p></div>
+            <div data-reveal><span class="mono">Access</span><b>Free · offline</b><p>a web app for any device and an Android app that works without internet.</p></div>
+          </div>
+          <div class="feature__ctas" data-reveal>
+            ${btn('Open the live app', 'https://hometotoinfotainment.netlify.app/', { icon: 'ne', external: true })}
+            ${btn('Project overview (PDF)', 'assets/toto-report.pdf', { kind: 'ghost', icon: 'ne', external: true })}
+          </div>
+        </div>
+      </section>`;
+    case 'tfps':
+      return `
+      <section class="feature feature--films section">
+        <div class="container">
+          ${secHead('(04) The screening room', 'TFPS on YouTube')}
+          <h2 class="display-m" data-split>Now <em>showing.</em></h2>
+          <p class="lead feature__intro" data-reveal>Films from the society's slate, as published on the TFPS channel. Press play to watch here.</p>
+          <ul class="films">
+            ${FILMS.map(
+              (f, i) => `<li class="film" data-reveal>
+                <button type="button" class="film__btn" data-film="${f.id}" data-film-title="${esc(f.title)}" data-cursor="Play" aria-label="Play ${esc(f.title)}">
+                  <span class="film__media">${pic(f.img, { alt: '', sizes: '(max-width: 900px) 92vw, 45vw' })}<span class="film__play" aria-hidden="true">${icon('play')}</span></span>
+                  <span class="film__meta"><span class="mono">Reel ${String(i + 1).padStart(2, '0')}</span><span class="film__title">${f.title}</span><span class="film__note">${f.note}</span></span>
+                </button>
+              </li>`,
+            ).join('')}
+          </ul>
+        </div>
+      </section>
+      <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Film player" hidden>
+        <div class="lightbox__backdrop" data-lightbox-close></div>
+        <div class="lightbox__box">
+          <div class="lightbox__bar mono"><span data-lightbox-title>Now showing</span><button type="button" class="lightbox__close" data-lightbox-close aria-label="Close player">${icon('close')}<span>Close</span></button></div>
+          <div class="lightbox__frame" data-lightbox-frame></div>
+        </div>
+      </div>`;
+    default:
+      return '';
+  }
+}
+
+function gallery(p) {
+  if (!p.gallery) return '';
+  const label = p.id === 'laxmi-eent' ? 'Field notes · contact sheet' : 'Crew & stills';
+  return `
+  <section class="gallery section gallery--${p.id}">
+    <div class="container">
+      ${secHead('(05) ' + label, `${p.gallery.length} frames`)}
+      <div class="sheet">
+        ${p.gallery
+          .map(
+            (g, i) => `<figure class="sheet__frame${g.wide ? ' sheet__frame--wide' : ''}${IMAGES[g.img].h > IMAGES[g.img].w ? ' sheet__frame--tall' : ''}" data-curtain>
+              <div class="sheet__img">${pic(g.img, { alt: g.cap, sizes: g.wide ? '(max-width: 900px) 92vw, 90vw' : '(max-width: 900px) 92vw, 44vw' })}</div>
+              <figcaption class="mono"><span>${String(i + 1).padStart(2, '0')}A</span><span>${g.cap}</span></figcaption>
+            </figure>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function caseStudy(id) {
+  const p = projectById(id);
+  const n = nextProject(id);
+  const heroMedia = p.poster
+    ? poster(p.poster)
+    : pic(p.hero, { alt: p.gallery?.[0]?.cap || p.title, sizes: '100vw', eager: true });
+  return `
+  <main id="main" class="case case--${p.id}" data-case-theme="${p.theme}">
+    <header class="case-hero" id="top">
+      <div class="case-hero__top container">
+        <a class="mono link-back" href="${B}work.html">${icon('r', 'flip')} All work</a>
+        <span class="mono">Feature ${p.no} / 0${PROJECTS.length}</span>
+        <span class="mono case-hero__disc">${p.discipline}</span>
+      </div>
+      <div class="container">
+        <h1 class="case-hero__title" data-split-lines style="--word:${longestWordEm(p.title)}">${p.title}</h1>
+        <p class="case-hero__logline" data-reveal>${p.logline}</p>
+      </div>
+      <div class="case-hero__media" data-curtain data-hero-media>
+        <div class="case-hero__media-in" data-parallax="12">${heroMedia}</div>
+      </div>
+      <div class="container">
+        <dl class="case-facts" data-reveal>
+          <div><dt class="mono">Role</dt><dd>${p.role}</dd></div>
+          <div><dt class="mono">When</dt><dd>${p.period}</dd></div>
+          <div><dt class="mono">Where</dt><dd>${p.location}</dd></div>
+          <div><dt class="mono">Key result</dt><dd><b>${p.metric.value}</b> ${p.metric.label}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <section class="case-summary section container">
+      <span class="mono" data-reveal="fade">Logline</span>
+      <p class="case-summary__text" data-words>${p.summary}</p>
+    </section>
+
+    <section class="case-acts section container">
+      <div class="act" data-reveal>
+        <span class="act__no mono">(01)</span><h2 class="act__h">The brief</h2>
+        <p class="act__p">${p.context}</p>
+      </div>
+      <div class="act" data-reveal>
+        <span class="act__no mono">(02)</span><h2 class="act__h">What I did</h2>
+        <ol class="act__list">${p.execution.map((e, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><span>${e}</span></li>`).join('')}</ol>
+      </div>
+      <div class="act act--outcome" data-reveal>
+        <span class="act__no mono">(03)</span><h2 class="act__h">The outcome</h2>
+        <p class="act__p act__p--big">${p.outcome}</p>
+      </div>
+    </section>
+
+    ${caseFeature(p)}
+    ${gallery(p)}
+
+    <section class="credits section container">
+      ${secHead(p.gallery ? '(06) Stage credits' : '(05) Stage credits', p.period)}
+      <ul class="credits__list">${p.credits.map((c) => `<li data-reveal>${c}</li>`).join('')}</ul>
+      ${p.links.length ? `<div class="credits__links" data-reveal>${p.links.map((l, i) => btn(l.label, l.url, { kind: i === 0 ? 'primary' : 'ghost', icon: 'ne', external: true })).join('')}</div>` : ''}
+    </section>
+
+    <a class="next" href="${B}${n.slug}" data-cursor="Next">
+      <span class="next__media" aria-hidden="true">${media(n, { sizes: '100vw' })}</span>
+      <span class="next__shade" aria-hidden="true"></span>
+      <span class="next__in container">
+        <span class="mono next__k">Next feature · ${n.no} / 0${PROJECTS.length}</span>
+        <span class="next__title">${n.title}</span>
+        <span class="next__cta mono">Continue ${icon('r')}</span>
+      </span>
+    </a>
+  </main>
+  ${footer()}`;
+}
+
+/* ───────────────────────── dossier ───────────────────────── */
+function dossier() {
+  const cvBlock = PROFILE.cv
+    ? btn('Download CV (PDF)', PROFILE.cv, { icon: 'd', attrs: 'download' })
+    : btn('Request my CV', `mailto:${PROFILE.email}?subject=${encodeURIComponent('CV request')}&body=${encodeURIComponent('Hi Shaurya,\n\nCould you send me your latest CV?\n\nThanks,')}`, { icon: 'ne' });
+  const script = [
+    ['c', '#!/usr/bin/env bash'],
+    ['c', '# local-router.sh: send each prompt to the cheapest model that can do the job'],
+    ['', ''],
+    ['', 'task="$1"; prompt="$2"'],
+    ['', ''],
+    ['k', 'case "$task" in'],
+    ['', '  draft|summarise|code) model="ollama"     ;;  <c># local, private, free</c>'],
+    ['', '  research|long)        model="gemini-api" ;;  <c># huge context</c>'],
+    ['', '  review|reasoning)     model="claude-cli" ;;  <c># when it must be right</c>'],
+    ['', '  *)                    model="ollama"     ;;'],
+    ['k', 'esac'],
+    ['', ''],
+    ['c', '# Local first. Use the cloud only if the local model is down.'],
+    ['', 'if [[ $model == ollama ]] && ! curl -sf localhost:11434/api/tags >/dev/null; then'],
+    ['', '  model="claude-cli"'],
+    ['', 'fi'],
+    ['', ''],
+    ['', 'route "$model" "$prompt"   <c># one entry point (FastMCP), every model behind it</c>'],
+  ];
+  return `
+  <main id="main" class="dossier">
+    <section class="d-hero container" id="top">
+      <div class="d-hero__text">
+        <p class="mono" data-reveal="fade">(Dossier) Press kit · ${YEAR}</p>
+        <h1 class="display-xl d-hero__title" data-split-lines><span>Shaurya</span><span>Thakur</span></h1>
+        <p class="d-hero__lede" data-reveal>Co-founder &amp; MD of <a class="u-link" href="${ASOTERIK.url}" ${ext}>Asoterik</a>. Builder of SHOSHO &amp; ASU. IIT Kharagpur '27.</p>
+        <div class="d-hero__ctas" data-reveal>${cvBlock}${btn('Email me', `mailto:${PROFILE.email}`, { kind: 'ghost', icon: 'ne' })}</div>
+      </div>
+      <figure class="d-hero__portrait" data-curtain>
+        <div class="d-hero__portrait-in"><div class="d-hero__portrait-move" data-parallax="8">${pic('portrait-dossier', { alt: 'Shaurya Thakur, seated, smiling, in an auditorium', sizes: '(max-width: 900px) 92vw, 40vw', eager: true, pos: '50% 30%' })}</div></div>
+        <figcaption class="mono"><span>Portrait · 01</span><span>IIT Kharagpur</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="d-bio section container">
+      ${secHead('Biography', 'Third person, for press')}
+      <div class="d-bio__grid">
+        <p class="d-bio__lead" data-words>Shaurya Thakur is the co-founder and Managing Director of Asoterik, an applied-AI company based in India.</p>
+        <div class="d-bio__body" data-reveal>
+          <p>At Asoterik he is building SHOSHO, an AI-first workspace that helps growing businesses win and serve clients with a person approving every important step, and ASU, the internal AI operator that tests and improves it. He studies Bioscience &amp; Biotechnology at IIT Kharagpur, class of 2027.</p>
+          <p>Before Asoterik he ran a 70–80 person production floor at 15,000+ units a day in Pilani, led IIT Kharagpur's 100-member film and photography society as Governor &amp; Head, rebuilt the brand of two boutique stays in Manali into a MakeMyTrip "Hidden Gem of the Year", and built an automated growth pipeline for an RBI-licensed forex company.</p>
+          <p>He works where AI systems, operations and brand meet, and he likes the part where something goes from zero to working.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="d-facts section container">
+      ${secHead('Fact sheet')}
+      <dl class="fact-sheet">
+        ${[
+          ['Name', PROFILE.name],
+          ['Company', `<a class="u-link" href="${ASOTERIK.url}" ${ext}>Asoterik</a>, Co-founder &amp; Managing Director`],
+          ['Building', 'SHOSHO (product) · ASU (internal AI operator)'],
+          ['Education', `${PROFILE.education.school}, ${PROFILE.education.degree}, class of 2027`],
+          ['Disciplines', 'AI systems · Ground operations · Brand strategy · Growth'],
+          ['Based', PROFILE.based],
+          ['Contact', `<a class="u-link" href="mailto:${PROFILE.email}">${PROFILE.email}</a> · <a class="u-link" href="${PROFILE.phoneHref}">${PROFILE.phoneDisplay}</a>`],
+        ]
+          .map(([k, v]) => `<div data-reveal><dt class="mono">${k}</dt><dd>${v}</dd></div>`)
+          .join('')}
+      </dl>
+    </section>
+
+    <section class="d-credits section container">
+      ${secHead('Credits roll', '2022 – 2026')}
+      <ol class="roll" data-roll>
+        ${TIMELINE.map(
+          (t) => `<li class="roll__item" data-roll-item>
+            ${t.href ? `<a class="roll__row" href="${B}${t.href}">` : '<div class="roll__row">'}
+              <span class="roll__when mono">${t.when}</span>
+              <span class="roll__what">${t.what}</span>
+              <span class="roll__where">${t.where}</span>
+              ${t.href ? icon('r', 'roll__arrow') : '<span></span>'}
+            ${t.href ? '</a>' : '</div>'}
+          </li>`,
+        ).join('')}
+      </ol>
+    </section>
+
+    <section class="d-venture section container">
+      <a class="venture-card" href="${ASOTERIK.url}" ${ext} data-cursor="Visit" data-reveal="screen">
+        <span class="venture-card__top mono"><span>The company</span><span>${ASOTERIK.display} ${icon('ne')}</span></span>
+        <span class="venture-card__word">asoter<span class="venture-card__i">ı</span>k</span>
+        <span class="venture-card__tag">${ASOTERIK.tagline}</span>
+        <span class="venture-card__rules">${ASOTERIK.principles.map((r) => `<span><b>${r.k}</b>${r.v}</span>`).join('')}</span>
+      </a>
+    </section>
+
+    <section class="d-lab section" id="lab" data-theme="carbon">
+      <div class="container d-lab__grid">
+        <div class="d-lab__copy">
+          ${secHead('(Lab) Side quests', 'Local workstation')}
+          <h2 class="display-m" data-split>Local first. <em>Cloud when it counts.</em></h2>
+          <p class="lead" data-reveal>${LAB.blurb}</p>
+          <ul class="tags" data-reveal>${LAB.tools.map((t) => `<li>${t}</li>`).join('')}</ul>
+        </div>
+        <div class="terminal" data-terminal data-reveal="screen">
+          <div class="terminal__bar mono"><i></i><i></i><i></i><span>local-router.sh</span><span class="terminal__tag">Simplified</span></div>
+          <pre class="terminal__code" tabindex="0" aria-label="local-router.sh, a simplified shell script that routes prompts to local or cloud models"><code>${script
+            .map(([cls, line]) => {
+              const html = esc(line).replace(/&lt;c&gt;(.*?)&lt;\/c&gt;/g, '<span class="t-c">$1</span>');
+              return `<span class="t-line${cls ? ' t-' + cls : ''}">${html || ' '}</span>`;
+            })
+            .join('\n')}</code></pre>
+          <div class="terminal__run">
+            <button type="button" class="btn btn--ghost btn--sm" data-terminal-run><span class="btn__label">Run a draft task</span>${icon('play', 'btn__icon')}</button>
+            <output class="terminal__out mono" data-terminal-out aria-live="polite"></output>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="d-off section container">
+      ${secHead('Off duty', 'Contact sheet')}
+      <div class="off-sheet">
+        ${[
+          ['portrait-mountain-casual', 'In the pines, Himachal', 'tall'],
+          ['mood-red-shore', 'A walk before the storm', 'wide'],
+          ['portrait-casual-cafe', 'Café days', 'tall'],
+          ['mood-wires', 'Three on a wire', 'tall'],
+        ]
+          .map(
+            ([img, cap, shape], i) => `<figure class="off-sheet__f off-sheet__f--${shape}" data-curtain><div class="off-sheet__img">${pic(img, { alt: cap, sizes: '(max-width: 900px) 46vw, 24vw' })}</div><figcaption class="mono"><span>${String(i + 12).padStart(2, '0')}</span>${cap}</figcaption></figure>`,
+          )
+          .join('')}
+      </div>
+    </section>
+  </main>
+  ${footer()}`;
+}
+
+/* ───────────────────────── entry ───────────────────────── */
+export function renderBody(key) {
+  if (key === 'index.html') return header('home') + home();
+  if (key === 'work.html') return header('work') + work();
+  if (key === 'dossier.html') return header('dossier') + dossier();
+  const p = PROJECTS.find((x) => x.slug === key);
+  if (p) return header('work') + caseStudy(p.id);
+  throw new Error(`No template for ${key}`);
+}

@@ -1,533 +1,326 @@
+import '../styles/base.css';
+import '../styles/components.css';
 import '../styles/home.css';
-import {
-  gsap,
-  ScrollTrigger,
-  isReducedMotion,
-  revealMaskedText,
-  initMaskedReveals,
-  isPreloaderActive,
-  playShutterTick,
-  showToast,
-} from './core.js';
-import {
-  MODULES,
-  FILMS,
-  CONTACT_INTENTS,
-  PROFILE,
-} from '../data/portfolio.js';
-import { ASSETS } from '../data/assets.js';
+import { boot } from './core/boot.js';
+import { gsap, ScrollTrigger, SplitText, reduced, $, $$ } from './core/motion.js';
+import { initPlayers } from './core/player.js';
+import { initFlows } from './core/flow.js';
+import { CONTACT_INTENTS, PROFILE } from '../content/site.js';
 
-const BASE_URL = import.meta.env.BASE_URL || '/';
-const REEL_MODULES = MODULES.slice(0, 6);
+const html = document.documentElement;
+const fontsReady = (ms) => Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, ms))]);
 
-function renderPosterMiddle(mod) {
-  if (mod.posterOverlayAsset && ASSETS[mod.posterOverlayAsset]) {
-    return `
-      <div class="poster__local-node" aria-hidden="true">
-        <img
-          src="${ASSETS[mod.posterOverlayAsset].path}"
-          alt=""
-          class="poster__local-node-img"
-          loading="lazy"
-          decoding="async"
-        />
-        <div class="poster__local-node-text">
-          <span>LOCAL-NODE MOOD</span>
-          <strong>SHOSHO · ASU COMPANION</strong>
-        </div>
-      </div>
-    `;
-  }
+/* ═══ Act I · Opening ════════════════════════════════════════════
+   SHAURYA / THAKUR fill the stage; the 35mm plate sits between them.
+   On desktop the stage pins and the plate zooms out to full frame
+   while the name splits apart. */
+function hero() {
+  const root = $('[data-hero]');
+  if (!root) return;
+  const stage = $('[data-hero-stage]', root);
+  const band = $('.hero__band', root);
+  const slot = $('[data-hero-slot]', root);
+  const plate = $('[data-hero-plate]', root);
+  const plateImg = $('[data-hero-img]', root);
+  const pic = $('.pic', plateImg);
+  const img = $('img', plateImg);
+  const shade = $('[data-hero-shade]', root);
+  const first = $('[data-word="first"]', root);
+  const last = $('[data-word="last"]', root);
+  const fitEl = $('[data-fit]', root);
+  const copy = $('[data-hero-copy]', root);
+  const meta = $('.hero__meta', root);
+  const cue = $('.hero__cue', root);
+  const frameBits = $$('.hero__corners, .hero__slate', root);
+  const caption = $('[data-hero-caption]', root);
+  const capLines = $$('.hero__caption-line > span > span', caption);
 
-  if (mod.id === 'tfps-iitkgp') {
-    const stills = FILMS.map(
-      (film) => `
-        <div class="film-still">
-          <div class="film-still__frame">
-            <img src="${film.thumb}" alt="${film.title}" loading="eager" decoding="async" />
-          </div>
-          <span class="film-still__title">${film.title}</span>
-        </div>
-      `
-    ).join('');
-    return `<div class="poster__filmstrip" aria-label="TFPS 4-Frame Filmstrip">${stills}</div>`;
-  }
-
-  return '';
-}
-
-function renderShowcaseReel() {
-  const track = document.getElementById('reel-track');
-  if (!track) return;
-
-  track.innerHTML = REEL_MODULES.map((mod, idx) => {
-    const num = String(idx + 1).padStart(2, '0');
-    const isTfps = mod.id === 'tfps-iitkgp';
-    const badgeClass = mod.live
-      ? 'poster__badge poster__badge--live'
-      : 'poster__badge';
-    const displayTitle = mod.shortTitle || mod.title;
-    const bgAsset = mod.posterAsset ? ASSETS[mod.posterAsset] : null;
-    const backdropMarkup = bgAsset
-      ? `
-        <div class="poster__backdrop" aria-hidden="true">
-          <img
-            src="${bgAsset.path}"
-            alt=""
-            class="poster__backdrop-img"
-            loading="eager"
-            decoding="async"
-          />
-          <div class="poster__scrim"></div>
-        </div>
-      `
-      : '<div class="poster__backdrop" aria-hidden="true"><div class="poster__scrim"></div></div>';
-
-    return `
-      <a
-        href="${BASE_URL}${mod.slug}"
-        class="feature-poster${isTfps ? ' feature-poster--tfps' : ''}"
-        data-reel-index="${idx}"
-        data-reel-title="${displayTitle}"
-        data-cursor="VIEW ↗"
-      >
-        ${backdropMarkup}
-        <span class="poster__index" aria-hidden="true">${num}</span>
-
-        <div class="poster__top">
-          <div class="poster__meta-row">
-            <span class="credit-meta">${mod.code}</span>
-            <span class="${badgeClass}">${mod.period}</span>
-          </div>
-          <h2 class="poster__title">${displayTitle}</h2>
-          <div class="poster__role">${mod.role}</div>
-        </div>
-
-        <div class="poster__middle">
-          ${renderPosterMiddle(mod)}
-        </div>
-
-        <div class="poster__bottom-wrap">
-          <div class="poster__metric-bar">
-            <span class="credit-meta">${mod.metric}</span>
-          </div>
-          <div class="poster__bottom">
-            <p class="poster__summary">${mod.summary}</p>
-            <span class="poster__cta">Inspect Case Study &nearr;</span>
-          </div>
-        </div>
-      </a>
-    `;
-  }).join('');
-}
-
-function initContactSlate() {
-  const intentGroup = document.getElementById('intent-group');
-  const messageEl = document.getElementById('home-contact-message');
-  const subjectEl = document.getElementById('composer-subject-preview');
-  const mailtoEl = document.getElementById('home-mailto-link');
-  const whatsappEl = document.getElementById('home-whatsapp-link');
-  const copyBtn = document.getElementById('copy-email-btn');
-
-  if (!intentGroup || !messageEl || !mailtoEl || !whatsappEl) return;
-
-  const intentKeys = Object.keys(CONTACT_INTENTS);
-  const urlIntent = new URLSearchParams(window.location.search).get('intent');
-  let activeKey =
-    urlIntent && CONTACT_INTENTS[urlIntent] ? urlIntent : intentKeys[0];
-
-  function updateLinks() {
-    const intent = CONTACT_INTENTS[activeKey];
-    const body = messageEl.value;
-    if (subjectEl) {
-      subjectEl.textContent = `SUBJECT: ${intent.subject}`;
-    }
-    mailtoEl.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-      intent.subject
-    )}&body=${encodeURIComponent(body)}`;
-    whatsappEl.href = `https://wa.me/${PROFILE.whatsappNumber}?text=${encodeURIComponent(
-      body
-    )}`;
-  }
-
-  function selectIntent(key) {
-    activeKey = key;
-    const intent = CONTACT_INTENTS[key];
-    messageEl.value = intent.body;
-    intentGroup.querySelectorAll('.intent-pill').forEach((btn) => {
-      const isSelected = btn.dataset.intent === key;
-      btn.classList.toggle('is-active', isSelected);
-      btn.setAttribute('aria-selected', String(isSelected));
-    });
-    updateLinks();
-  }
-
-  intentGroup.innerHTML = intentKeys
-    .map(
-      (key) => `
-      <button
-        type="button"
-        role="tab"
-        class="intent-pill${key === activeKey ? ' is-active' : ''}"
-        data-intent="${key}"
-        aria-selected="${key === activeKey ? 'true' : 'false'}"
-      >
-        ${CONTACT_INTENTS[key].label}
-      </button>
-    `
-    )
-    .join('');
-
-  intentGroup.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-intent]');
-    if (!btn) return;
-    playShutterTick('tick');
-    selectIntent(btn.dataset.intent);
-  });
-
-  messageEl.addEventListener('input', updateLinks);
-
-  if (copyBtn) {
-    let copyResetTimer = null;
-    copyBtn.addEventListener('click', async () => {
-      playShutterTick('tick');
-      if (copyResetTimer) clearTimeout(copyResetTimer);
-      try {
-        await navigator.clipboard.writeText(PROFILE.email);
-        copyBtn.textContent = 'COPIED ✓';
-        copyBtn.classList.add('is-copied');
-        showToast(`COPIED · ${PROFILE.email}`);
-        copyResetTimer = setTimeout(() => {
-          copyBtn.textContent = 'COPY';
-          copyBtn.classList.remove('is-copied');
-        }, 1800);
-      } catch {
-        copyBtn.textContent = PROFILE.email;
-        copyBtn.classList.add('is-copied');
-        showToast(`EMAIL · ${PROFILE.email}`);
-      }
-    });
-  }
-
-  selectIntent(activeKey);
-}
-
-function updateReelHud(progress) {
-  const clamped = Math.min(1, Math.max(0, Number(progress) || 0));
-  const progressBar = document.getElementById('reel-progress-bar');
-  const counterEl = document.getElementById('reel-counter');
-  const activeTitleEl = document.getElementById('reel-active-title');
-
-  if (progressBar) {
-    progressBar.style.transform = `scaleX(${clamped})`;
-  }
-  const total = REEL_MODULES.length;
-  const idx = Math.min(total - 1, Math.max(0, Math.round(clamped * (total - 1))));
-  if (counterEl) {
-    counterEl.textContent = `REEL ${String(idx + 1).padStart(2, '0')} / ${String(
-      total
-    ).padStart(2, '0')}`;
-  }
-  if (activeTitleEl && REEL_MODULES[idx]) {
-    activeTitleEl.textContent = (
-      REEL_MODULES[idx].shortTitle || REEL_MODULES[idx].title
-    ).toUpperCase();
-  }
-}
-
-function bindMobileSnapHud() {
-  const viewport = document.querySelector('.reel-viewport');
-  if (!viewport) return undefined;
-
-  const onViewportScroll = () => {
-    const maxScroll = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
-    const ratio = Math.min(1, Math.max(0, viewport.scrollLeft / maxScroll));
-    updateReelHud(ratio);
+  // Fit SHAURYA to the stage width (and, on desktop, keep both words within a quarter of the height each).
+  const fit = () => {
+    stage.style.removeProperty('--word-fs');
+    const cs = getComputedStyle(stage);
+    const avail = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const fs = parseFloat(getComputedStyle(fitEl).fontSize);
+    let next = (fs * avail) / fitEl.offsetWidth;
+    if (window.matchMedia('(min-width: 901px)').matches) next = Math.min(next, window.innerHeight * 0.25);
+    stage.style.setProperty('--word-fs', `${(next * 0.995).toFixed(2)}px`);
   };
+  fit();
+  ScrollTrigger.addEventListener('refreshInit', fit);
 
-  viewport.addEventListener('scroll', onViewportScroll, { passive: true });
-  onViewportScroll();
-  return () => viewport.removeEventListener('scroll', onViewportScroll);
-}
-
-function hydrateHeroAssets() {
-  const portraitImg = document.getElementById('hero-portrait-img');
-  if (portraitImg && ASSETS['portrait-hero']) {
-    portraitImg.src = ASSETS['portrait-hero'].path;
+  /* Opening sequence */
+  if (!reduced) {
+    const delay = html.classList.contains('is-arriving') ? 0.45 : 0.15;
+    fontsReady(1500).then(() => {
+      let played = false;
+      $$('.hero__word-in', root).forEach((word, k) => {
+        SplitText.create(word, {
+          type: 'chars',
+          charsClass: 'char',
+          autoSplit: true,
+          onSplit(self) {
+            gsap.set(word, { visibility: 'visible' });
+            if (played) return undefined;
+            return gsap.from(self.chars, {
+              yPercent: 112,
+              rotate: 7,
+              opacity: 0,
+              duration: 1.5,
+              ease: 'expo.out',
+              stagger: 0.045,
+              delay: delay + k * 0.16,
+              onComplete: () => {
+                if (k === 1) played = true;
+              },
+            });
+          },
+        });
+      });
+      gsap.fromTo(plateImg, { clipPath: 'inset(100% 0% 0% 0%)', visibility: 'visible' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', delay: delay + 0.25, clearProps: 'clipPath' });
+      gsap.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: delay + 0.35, clearProps: 'scale' });
+      gsap.fromTo($$('[data-intro]', root), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: delay + 0.75, clearProps: 'transform' });
+    });
   }
-  const atmosphereImg = document.getElementById('hero-atmosphere-img');
-  if (atmosphereImg && ASSETS['mood-wires']) {
-    atmosphereImg.src = ASSETS['mood-wires'].path;
-  }
-  const closingAtmosphereImg = document.getElementById('closing-atmosphere-img');
-  if (closingAtmosphereImg && ASSETS['mood-red-shore']) {
-    closingAtmosphereImg.src = ASSETS['mood-red-shore'].path;
-  }
-}
-
-function initChoreography() {
-  const actOne = document.getElementById('act-1');
-  const titleFirst = document.getElementById('title-first');
-  const titleLast = document.getElementById('title-last');
-  const ghostMark = document.querySelector('.ghost-mark');
-  const atmosphere = document.querySelector('.act-one__atmosphere');
-  const actOneFront = document.querySelector('.act-one__front');
-  const heroPhoto = document.getElementById('hero-portrait-img');
-  const actOneCredits = document.querySelector('.act-one__credits');
-  const actTwo = document.getElementById('act-2');
-  const reelTrack = document.getElementById('reel-track');
-
-  if (isReducedMotion) {
-    if (actOneFront) {
-      gsap.set(actOneFront, { opacity: 1, scale: 1, clearProps: 'transform' });
-    }
-    if (heroPhoto) {
-      gsap.set(heroPhoto, { scale: 1, clearProps: 'transform' });
-    }
-    bindMobileSnapHud();
-    return;
-  }
+  if (reduced) return;
 
   const mm = gsap.matchMedia();
-  const introDelay = isPreloaderActive() ? 0.54 : 0.08;
 
-  revealMaskedText(['#title-first', '#title-last'], {
-    delay: introDelay,
-    stagger: 0.08,
-    duration: 0.9,
-    heavyDisplay: true,
-  });
-
-  // Desktop (>= 769px): Pinned 3-plane Act I choreography (~125vh) + Pinned Showcase Reel
-  mm.add('(min-width: 769px)', () => {
-    if (actOne && titleFirst && titleLast && actOneFront) {
-      gsap.set(actOneFront, { opacity: 0, scale: 0.92 });
-      if (heroPhoto) {
-        gsap.set(heroPhoto, { scale: 1.1 });
+  // Desktop: pinned zoom.
+  mm.add('(min-width: 901px)', () => {
+    const m = { x: 0, y: 0, s: 1 };
+    const measure = () => {
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
+      const bs = getComputedStyle(band);
+      const availH = band.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom);
+      let innerW = Math.min(window.innerWidth * 0.31, 600) - 20;
+      let innerH = (innerW * sh) / sw;
+      if (innerH + 20 > availH) {
+        innerH = Math.max(110, availH - 20);
+        innerW = (innerH * sw) / sh;
       }
+      Object.assign(slot.style, { width: `${innerW + 20}px`, height: `${innerH + 20}px`, aspectRatio: 'auto' });
+      const sr = stage.getBoundingClientRect();
+      const lr = slot.getBoundingClientRect();
+      const px = sr.left - lr.left;
+      const py = sr.top - lr.top;
+      root.style.setProperty('--px', `${px}px`);
+      root.style.setProperty('--py', `${py}px`);
+      root.style.setProperty('--stage-w', `${sw}px`);
+      root.style.setProperty('--stage-h', `${sh}px`);
+      root.classList.add('is-measured');
+      m.x = 10 - px;
+      m.y = 10 - py;
+      m.s = innerW / sw;
+    };
+    measure();
+    ScrollTrigger.addEventListener('refreshInit', measure);
 
-      const actOneTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: actOne,
-          start: 'top top',
-          end: '+=125%',
-          pin: true,
-          scrub: 0.65,
-          anticipatePin: 1,
-        },
-      });
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top top',
+        end: () => `+=${Math.round(window.innerHeight * 1.35)}`,
+        pin: true,
+        scrub: 0.9,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(plate, { x: () => m.x, y: () => m.y, scale: () => m.s }, { x: 0, y: 0, scale: 1, ease: 'power3.inOut', duration: 1 }, 0)
+      .fromTo(pic, { scale: 1.14 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
+      .fromTo(first, { x: 0 }, { x: () => -window.innerWidth * 1.04, ease: 'power2.in', duration: 0.72 }, 0)
+      .fromTo(last, { x: 0 }, { x: () => window.innerWidth * 1.04, ease: 'power2.in', duration: 0.72 }, 0)
+      .fromTo(copy, { opacity: 1, y: 0 }, { opacity: 0, y: -60, duration: 0.34 }, 0)
+      .fromTo(meta, { y: 0, clipPath: 'inset(0% 0% 0% 0%)' }, { y: -24, clipPath: 'inset(0% 0% 100% 0%)', duration: 0.26 }, 0)
+      .fromTo(cue, { y: 0, clipPath: 'inset(0% 0% 0% 0%)' }, { y: 24, clipPath: 'inset(100% 0% 0% 0%)', duration: 0.2 }, 0)
+      .fromTo(frameBits, { opacity: 1 }, { opacity: 0, duration: 0.18 }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.55)
+      .fromTo(caption, { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.7)
+      .fromTo(capLines, { yPercent: 108 }, { yPercent: 0, ease: 'expo.out', stagger: 0.09, duration: 0.42 }, 0.7)
+      .to({}, { duration: 0.28 });
 
-      if (atmosphere) {
-        actOneTl.to(
-          atmosphere,
-          { yPercent: -6, scale: 1.04, ease: 'none', duration: 0.8 },
-          0
-        );
-      }
-
-      if (ghostMark) {
-        actOneTl.to(
-          ghostMark,
-          { scale: 1.1, yPercent: -8, opacity: 0.02, ease: 'none', duration: 0.8 },
-          0
-        );
-      }
-
-      actOneTl
-        .to(
-          titleFirst,
-          {
-            xPercent: -26,
-            yPercent: -48,
-            opacity: 0.08,
-            ease: 'power1.inOut',
-            duration: 0.64,
-          },
-          0
-        )
-        .to(
-          titleLast,
-          {
-            xPercent: 26,
-            yPercent: 48,
-            opacity: 0.08,
-            ease: 'power1.inOut',
-            duration: 0.64,
-          },
-          0
-        )
-        .to(
-          actOneCredits,
-          { y: -24, opacity: 0, ease: 'power1.out', duration: 0.42 },
-          0
-        )
-        .fromTo(
-          actOneFront,
-          { opacity: 0, scale: 0.92 },
-          {
-            opacity: 1,
-            scale: 1,
-            ease: 'power2.out',
-            duration: 0.68,
-          },
-          0.08
-        );
-
-      if (heroPhoto) {
-        actOneTl.fromTo(
-          heroPhoto,
-          { scale: 1.1 },
-          { scale: 1.0, ease: 'power2.out', duration: 0.7 },
-          0.08
-        );
-      }
-
-      // Hold the framed 35mm portrait clean at full focus before releasing into Act II
-      actOneTl.to({}, { duration: 0.22 }, 0.78);
-    }
-
-    if (actTwo && reelTrack) {
-      updateReelHud(0);
-      const getScrollDistance = () =>
-        Math.max(1, reelTrack.scrollWidth - window.innerWidth);
-
-      const reelTween = gsap.to(reelTrack, {
-        x: () => -getScrollDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: actTwo,
-          start: 'top top',
-          end: () => `+=${Math.round(getScrollDistance() * 1.15)}`,
-          pin: true,
-          scrub: 0.85,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => updateReelHud(self.progress),
-          onLeave: () => updateReelHud(1),
-          onLeaveBack: () => updateReelHud(0),
-        },
-      });
-
-      // True inner-image horizontal parallax (xPercent: -8 -> 8) inside each overflow-hidden poster
-      reelTrack.querySelectorAll('.feature-poster').forEach((poster) => {
-        const bgImg = poster.querySelector('.poster__backdrop-img');
-        if (!bgImg) return;
-        gsap.fromTo(
-          bgImg,
-          { xPercent: -8 },
-          {
-            xPercent: 8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: poster,
-              containerAnimation: reelTween,
-              start: 'left right',
-              end: 'right left',
-              scrub: true,
-            },
-          }
-        );
-      });
-    }
-  });
-
-  // Mobile (<= 768px): Zero pin traps — native vertical editorial hero + touch horizontal snap track
-  mm.add('(max-width: 768px)', () => {
-    if (actOneFront) {
-      gsap.set(actOneFront, { opacity: 1, scale: 1, clearProps: 'transform,opacity' });
-    }
-    if (heroPhoto) {
-      gsap.set(heroPhoto, { scale: 1, clearProps: 'transform' });
-    }
-    const cleanupSnap = bindMobileSnapHud();
     return () => {
-      cleanupSnap?.();
+      ScrollTrigger.removeEventListener('refreshInit', measure);
+      root.classList.remove('is-measured');
+      Object.assign(slot.style, { width: '', height: '', aspectRatio: '' });
     };
   });
 
-  // Act III — Archival Paper Horizontal Drift, Drawing Hairline Rules & Masked Manifesto
-  const ledgerRules = document.querySelectorAll('.ledger-rule');
-  ledgerRules.forEach((rule) => {
-    gsap.fromTo(
-      rule,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        duration: 0.78,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: rule,
-          start: 'top 90%',
-          once: true,
-        },
-      }
-    );
+  // Phones and tablets: no pin, just drift.
+  mm.add('(max-width: 900px)', () => {
+    gsap.fromTo(pic, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: 'none', scrollTrigger: { trigger: slot, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to(first, { xPercent: -14, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(last, { xPercent: 14, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
   });
+}
 
-  const ledgerRows = document.querySelectorAll('.ledger-row');
-  ledgerRows.forEach((row) => {
-    const track = row.querySelector('.ledger-row__track');
-    const dir = Number(row.dataset.drift || 1);
-    if (!track) return;
+/* ═══ Act III · The reel ═════════════════════════════════════════ */
+function reel() {
+  const root = $('[data-reel]');
+  if (!root) return;
+  const pin = $('[data-reel-pin]', root);
+  const viewport = $('[data-reel-viewport]', root);
+  const track = $('[data-reel-track]', root);
+  const count = $('[data-reel-count]', root);
+  const bar = $('[data-reel-progress]', root);
+  const cards = $$('.card', track);
+  const total = cards.length;
+  const report = (p) => {
+    const i = Math.min(total, Math.floor(p * total) + 1);
+    count.textContent = String(i).padStart(2, '0');
+    bar.style.transform = `scaleX(${(1 / total + p * (1 - 1 / total)).toFixed(4)})`;
+  };
 
-    const shift = window.innerWidth < 768 ? 10 : 24;
-    gsap.fromTo(
-      track,
-      { x: -dir * shift },
-      {
-        x: dir * shift,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: row,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.7,
-          invalidateOnRefresh: true,
-        },
-      }
-    );
-  });
-
-  const manifestoCopy = document.getElementById('manifesto-copy');
-  if (manifestoCopy) {
-    initMaskedReveals(manifestoCopy, {
-      stagger: 0.14,
-      duration: 0.85,
-      start: 'top 84%',
-    });
-  }
-
-  // Act IV — Closing Slate Masked Reveal
-  const closingHeadline = document.querySelector('.act-four__headline');
-  if (closingHeadline) {
-    revealMaskedText(closingHeadline, {
-      duration: 0.9,
-      heavyDisplay: true,
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
+    root.classList.add('is-pinned');
+    const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+    const tween = gsap.to(track, {
+      x: () => -dist(),
+      ease: 'none',
       scrollTrigger: {
-        trigger: '#act-4',
-        start: 'top 82%',
-        once: true,
+        trigger: pin,
+        start: 'top top',
+        end: () => `+=${dist()}`,
+        pin: true,
+        scrub: 0.7,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => report(self.progress),
+      },
+    });
+    for (const card of cards) {
+      const inner = $('[data-card-inner]', card);
+      gsap.fromTo(
+        inner,
+        { xPercent: -7 },
+        { xPercent: 7, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } },
+      );
+    }
+    return () => root.classList.remove('is-pinned');
+  });
+
+  mm.add('(max-width: 900px)', () => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        report(max > 0 ? viewport.scrollLeft / max : 0);
+      });
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => viewport.removeEventListener('scroll', onScroll);
+  });
+}
+
+/* ═══ Act IV · The ledger ════════════════════════════════════════ */
+function ledger() {
+  for (const row of $$('[data-stat]')) {
+    const num = $('[data-count]', row);
+    const rule = $('.ledger__rule', row);
+    const target = parseFloat(num.dataset.count);
+    const dec = Number(num.dataset.decimals) || 0;
+    const { prefix = '', suffix = '' } = num.dataset;
+    const fmt = (v) => prefix + v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+    if (reduced) continue;
+    const o = { v: 0 };
+    num.textContent = fmt(0);
+    gsap.set(rule, { scaleX: 0 });
+    ScrollTrigger.create({
+      trigger: row,
+      start: 'top 86%',
+      once: true,
+      onEnter: () => {
+        gsap.to(o, { v: target, duration: 2.2, ease: 'expo.out', onUpdate: () => (num.textContent = fmt(o.v)), onComplete: () => (num.textContent = fmt(target)) });
+        gsap.to(rule, { scaleX: 1, duration: 1.8, ease: 'expo.inOut' });
       },
     });
   }
+}
 
-  ScrollTrigger.refresh();
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => {
-      ScrollTrigger.refresh();
+/* ═══ Act V · The composer ═══════════════════════════════════════ */
+function composer() {
+  const root = $('[data-composer]');
+  if (!root) return;
+  const chips = $$('.chip', root);
+  const body = $('[data-composer-body]', root);
+  const email = $('[data-send="email"]', root);
+  const wa = $('[data-send="wa"]', root);
+  let intent = CONTACT_INTENTS[0];
+  const pristine = () => CONTACT_INTENTS.some((c) => c.body === body.value) || !body.value.trim();
+
+  const update = () => {
+    const text = body.value.trim();
+    email.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(intent.subject)}&body=${encodeURIComponent(text)}`;
+    wa.href = `https://wa.me/${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`;
+  };
+  const select = (chip, { focus = false } = {}) => {
+    chips.forEach((c) => {
+      const on = c === chip;
+      c.setAttribute('aria-checked', String(on));
+      c.tabIndex = on ? 0 : -1;
+    });
+    intent = CONTACT_INTENTS.find((c) => c.id === chip.dataset.intent) ?? CONTACT_INTENTS[0];
+    if (pristine() && body.value !== intent.body) {
+      body.value = intent.body;
+      if (!reduced) gsap.fromTo(body, { opacity: 0.25 }, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+    }
+    if (focus) chip.focus();
+    update();
+  };
+  chips.forEach((chip, k) => {
+    chip.addEventListener('click', () => select(chip));
+    chip.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      select(chips[(k + step + chips.length) % chips.length], { focus: true });
+    });
+  });
+  body.addEventListener('input', update);
+  select(chips.find((c) => c.getAttribute('aria-checked') === 'true') ?? chips[0]);
+}
+
+/* ═══ The stage pill: which act you're in ═══════════════════════ */
+function stagePill() {
+  const pill = $('[data-pill]');
+  if (!pill) return;
+  const act = $('[data-pill-act]', pill);
+  const name = $('[data-pill-name]', pill);
+  const acts = $$('[data-act]');
+  for (const sec of acts) {
+    ScrollTrigger.create({
+      trigger: sec,
+      start: 'top 55%',
+      end: 'bottom 55%',
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        act.textContent = `Act ${sec.dataset.act}`;
+        name.textContent = sec.dataset.actName;
+      },
+    });
+  }
+  if (acts[1]) {
+    ScrollTrigger.create({
+      trigger: acts[1],
+      start: 'top 75%',
+      endTrigger: '.site-footer',
+      end: 'top bottom',
+      onToggle: (self) => pill.classList.toggle('is-on', self.isActive),
     });
   }
 }
 
-function initHome() {
-  hydrateHeroAssets();
-  renderShowcaseReel();
-  initContactSlate();
-  initChoreography();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initHome, { once: true });
-} else {
-  initHome();
-}
+boot(() => {
+  hero();
+  initPlayers();
+  initFlows();
+  reel();
+  ledger();
+  composer();
+  stagePill();
+});
