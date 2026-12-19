@@ -5,6 +5,7 @@ import '../styles/walkthrough.css';
 import '../styles/shosho-labs.css';
 import '../styles/ops-labs.css';
 import '../styles/craft-labs.css';
+import '../styles/archive-labs.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 import { initLightbox } from './core/player.js';
@@ -12,6 +13,7 @@ import { initWalkthroughs } from './core/walkthrough.js';
 import { initRoutingLabs, initAsuSandboxes } from './core/shosho-labs.js';
 import { initDomainFunnels, initGrowthPipelines } from './core/ops-labs.js';
 import { initHospitalityMaps, initKilnOpsLabs } from './core/craft-labs.js';
+import { initTotoArchives, initCinemaRigs } from './core/archive-labs.js';
 
 /* RBP: a packet travels the wire and lights each tool as it arrives. */
 function pipeline() {
@@ -95,6 +97,8 @@ boot(() => {
   initGrowthPipelines();
   initHospitalityMaps();
   initKilnOpsLabs();
+  initTotoArchives();
+  initCinemaRigs();
   initLightbox();
   pipeline();
   opsToggle();

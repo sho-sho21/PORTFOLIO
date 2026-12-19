@@ -737,6 +737,9 @@ function caseFeature(p) {
             <div data-reveal><span class="mono">Status</span><b>Critically endangered</b><p>in UNESCO's atlas of endangered languages.</p></div>
             <div data-reveal><span class="mono">Access</span><b>Free · offline</b><p>a web app for any device and an Android app that works without internet.</p></div>
           </div>
+          <div class="alab-wrap" data-toto-archive>
+            <p class="mono">Interactive cultural archive &amp; taxonomy structure · illustrative architecture (no synthetic Toto vocabulary)</p>
+          </div>
           <div class="feature__ctas" data-reveal>
             ${btn('Open the live app', 'https://hometotoinfotainment.netlify.app/', { icon: 'ne', external: true })}
             ${btn('Project overview (PDF)', 'assets/toto-report.pdf', { kind: 'ghost', icon: 'ne', external: true })}
@@ -750,6 +753,9 @@ function caseFeature(p) {
           ${secHead('(04) The screening room', 'TFPS on YouTube')}
           <h2 class="display-m" data-split>Now <em>showing.</em></h2>
           <p class="lead feature__intro" data-reveal>Films from the society's slate, as published on the TFPS channel. Press play to watch here.</p>
+          <div class="alab-wrap" data-cinema-rig>
+            <p class="mono">Interactive 35mm director's viewfinder &amp; production slate · 100+ members · ₹2L+ budget</p>
+          </div>
           <ul class="films">
             ${FILMS.map(
               (f, i) => `<li class="film" data-reveal>
