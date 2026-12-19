@@ -946,6 +946,7 @@ function mountGrowthPipeline(root) {
   let rafId = null;
   let packetStart = 0;
   let packetMode = 'main'; // 'main' | 'reply'
+  let inView = !('IntersectionObserver' in window);
 
   root.classList.add('olab');
   root.setAttribute('role', 'region');
@@ -1231,7 +1232,7 @@ function mountGrowthPipeline(root) {
   }
 
   function startPacket(mode = 'main') {
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || !inView) {
       stopPacket();
       return;
     }
@@ -1319,5 +1320,20 @@ function mountGrowthPipeline(root) {
   });
 
   updateVisuals();
-  if (state.playing) startPacket('main');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && state.playing) {
+          startPacket(packetMode);
+        } else if (!inView) {
+          stopPacket();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    io.observe(root);
+  } else if (state.playing) {
+    startPacket('main');
+  }
 }

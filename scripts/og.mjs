@@ -56,7 +56,7 @@ const card = `<!doctype html><html><head><meta charset="utf-8"><style>${fontFace
     <span class="slate mono">Plate 01 · 35mm</span>
     <div class="name"><span>SHAURYA</span><span>THAKUR</span></div>
     <p class="line">Co-founder &amp; MD of Asoterik, building <em>SHOSHO</em>.</p>
-    <div class="bottom mono"><span>IIT Kharagpur '27 · AI systems · Ops · Brand</span><span style="color:#ece7dc">sho-sho21.github.io/PORTFOLIO</span></div>
+    <div class="bottom mono"><span>IIT Kharagpur '27 · AI systems · Data &amp; Ops · Brand</span><span style="color:#ece7dc">sho-sho21.github.io/PORTFOLIO</span></div>
   </div>
 </body></html>`;
 

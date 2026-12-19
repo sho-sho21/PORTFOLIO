@@ -653,13 +653,11 @@ body:has(.case[data-case-theme='cinema']) {
 .ops-sheet[data-mode='paper'] .ops-sheet__grid {
   opacity: 0;
   transform: translateY(24px) scale(0.98);
-  filter: blur(4px);
   pointer-events: none;
 }
 .ops-sheet[data-mode='excel'] .ops-sheet__paper {
   opacity: 0;
   transform: rotate(-4deg) translate(-30px, 20px) scale(0.96);
-  filter: blur(4px);
 }
 .ops-sheet__facts {
   display: grid;
