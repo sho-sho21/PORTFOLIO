@@ -161,6 +161,22 @@ main,
   z-index: 1;
 }
 
+/* Lock dark obsidian tokens on .site-footer and .case .next so light genres
+   (e.g. Amarys & Hygge hospitality paper) can never leak ink-on-obsidian text. */
+.site-footer,
+.case .next {
+  --bg: var(--obsidian);
+  --surface: #121210;
+  --fg: var(--cream);
+  --muted: rgba(236, 231, 220, 0.72);
+  --dim: rgba(236, 231, 220, 0.56);
+  --line: rgba(236, 231, 220, 0.12);
+  --line-strong: rgba(236, 231, 220, 0.24);
+  --accent: var(--vermilion);
+  color: var(--fg);
+  background-color: var(--obsidian);
+}
+
 /* Keep Stage Pill indicator dot synced to the active genre accent */
 .stage-pill__dot {
   background: var(--genre-dot, var(--vermilion));
