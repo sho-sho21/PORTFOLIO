@@ -261,12 +261,91 @@ function footer({ cta = true } = {}) {
       </div>`
     : '';
   return `
-  <footer class="site-footer">
+  <footer class="site-footer" data-footer>
     ${ctaBlock}
+    <div class="footer-arch container">
+      <div class="footer-arch__brand">
+        <div class="footer-mono" data-footer-monogram aria-hidden="true">
+          <svg viewBox="0 0 180 180" fill="none" focusable="false">
+            <rect x="8" y="8" width="164" height="164" rx="14" stroke="rgba(236,231,220,0.14)" stroke-width="1"/>
+            <line x1="8" y1="90" x2="172" y2="90" stroke="rgba(236,231,220,0.06)" stroke-width="1"/>
+            <line x1="90" y1="8" x2="90" y2="172" stroke="rgba(236,231,220,0.06)" stroke-width="1"/>
+            <g class="fm-ring" data-fm-layer="0.18">
+              <circle cx="90" cy="90" r="64" stroke="rgba(236,231,220,0.16)" stroke-width="1" stroke-dasharray="3 5"/>
+            </g>
+            <g class="fm-ring" data-fm-layer="0.34">
+              <circle cx="90" cy="90" r="46" stroke="rgba(230,57,38,0.32)" stroke-width="1"/>
+            </g>
+            <g class="fm-glyph" data-fm-layer="0.5">
+              <path d="M77 67 C68 63, 52 64, 51 76 C50 86, 62 89, 71 91 C80 93, 84 99, 82 108 C79 118, 60 119, 49 112" stroke="#ece7dc" stroke-width="5.2" stroke-linecap="square"/>
+              <path d="M98 65 H132 M115 65 V116" stroke="#ece7dc" stroke-width="5.2" stroke-linecap="square"/>
+            </g>
+            <g class="fm-dot" data-fm-layer="0.9">
+              <circle cx="132" cy="112" r="5.5" fill="#e63926"/>
+              <circle cx="132" cy="112" r="11" stroke="rgba(230,57,38,0.45)" stroke-width="1"/>
+            </g>
+          </svg>
+        </div>
+        <div class="footer-arch__meta">
+          <p class="footer-arch__name">Shaurya Thakur</p>
+          <p class="footer-arch__bio">Co-founder &amp; MD at Asoterik. 0→1 across AI systems, commercial data ops, and brand.</p>
+        </div>
+      </div>
+
+      <nav class="footer-col" aria-label="Footer navigation">
+        <h3 class="mono footer-col__h">Navigation</h3>
+        <ul class="footer-col__list">
+          <li><a href="${B}">Home</a></li>
+          <li><a href="${B}work.html">Selected Work</a></li>
+          <li><a href="${B}dossier.html">Dossier / Press Kit</a></li>
+          <li><a href="#contact" data-scroll>Contact</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Selected case studies">
+        <h3 class="mono footer-col__h">Case Studies</h3>
+        <ul class="footer-col__list">
+          ${PROJECTS.map((p) => `<li><a href="${B}${p.slug}"><span class="mono footer-col__no">${p.no}</span>${esc(p.cardTitle)}</a></li>`).join('')}
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Ventures and links">
+        <h3 class="mono footer-col__h">Ventures &amp; Links</h3>
+        <ul class="footer-col__list">
+          <li><a href="${ASOTERIK.url}" ${ext}>${ASOTERIK.display} ${icon('ne')}</a></li>
+          <li><a href="https://github.com/sho-sho21" ${ext}>github.com/sho-sho21 ${icon('ne')}</a></li>
+          <li><a href="${B}work/shosho-asu.html#walkthrough">SHOSHO Walkthrough</a></li>
+          <li><a href="mailto:${PROFILE.email}">Email ${icon('ne')}</a></li>
+          <li><a href="https://wa.me/${PROFILE.whatsapp}" ${ext}>WhatsApp ${icon('ne')}</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col footer-telemetry">
+        <h3 class="mono footer-col__h">Live Telemetry</h3>
+        <div class="footer-telemetry__rows">
+          <div class="footer-telemetry__row">
+            <span class="mono">Local Time</span>
+            <strong class="mono footer-telemetry__clock" data-clock>IST --:--</strong>
+          </div>
+          <div class="footer-telemetry__row">
+            <span class="mono">Status</span>
+            <span class="footer-telemetry__status"><i class="brand__dot" aria-hidden="true"></i>Open to select chats</span>
+          </div>
+          <div class="footer-telemetry__row">
+            <span class="mono">Coordinates</span>
+            <span class="mono footer-telemetry__dim">22.31° N · 87.31° E</span>
+          </div>
+        </div>
+        <a href="#top" data-scroll class="footer-top-btn magnetic-el" aria-label="Back to top">
+          <span>Back to Top</span>${icon('up')}
+        </a>
+      </div>
+    </div>
+
     <div class="footer-bar container">
       <span class="mono">© ${YEAR} ${PROFILE.name}</span>
-      <span class="mono footer-bar__mid">Designed &amp; built from scratch · Kharagpur, India</span>
-      <span class="mono footer-bar__links"><a href="${ASOTERIK.url}" ${ext}>Asoterik ${icon('ne')}</a><a href="#top" data-scroll class="to-top">Top ${icon('up')}</a></span>
+      <span class="mono footer-bar__mid">Designed &amp; engineered from scratch · Kharagpur, India</span>
+      <span class="mono footer-bar__links"><a href="${ASOTERIK.url}" ${ext}>Asoterik ${icon('ne')}</a><a href="https://github.com/sho-sho21" ${ext}>GitHub ${icon('ne')}</a></span>
     </div>
   </footer>`;
 }

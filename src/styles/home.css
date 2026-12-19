@@ -972,3 +972,10 @@ html.is-failsafe .hero__plate-img {
     stroke-dashoffset: 0;
   }
 }
+
+/* ── v6-9: Contact composer polish ───────────────────────────── */
+@media (max-width: 480px) {
+  .composer__actions .btn {
+    flex: 1 1 100%;
+  }
+}

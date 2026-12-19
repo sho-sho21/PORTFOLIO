@@ -228,7 +228,7 @@ function cursor() {
 /* ── Magnetic buttons ────────────────────────────────────────── */
 function magnetic() {
   if (!finePointer || reduced) return;
-  for (const b of $$('.btn:not(.btn--text)')) {
+  for (const b of $$('.btn:not(.btn--text), .magnetic-el')) {
     const xTo = gsap.quickTo(b, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.5)' });
     const yTo = gsap.quickTo(b, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.5)' });
     b.addEventListener('pointermove', (e) => {
@@ -241,6 +241,37 @@ function magnetic() {
       yTo(0);
     });
   }
+}
+
+/* ── Footer interactive monogram ─────────────────────────────── */
+function footerMonogram() {
+  const footer = $('[data-footer]');
+  const mono = $('[data-footer-monogram]');
+  if (!footer || !mono || !finePointer || reduced) return;
+  const layers = $$('[data-fm-layer]', mono).map((el) => ({
+    d: Number(el.dataset.fmLayer) || 0.3,
+    xTo: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
+    yTo: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
+  }));
+  footer.addEventListener(
+    'pointermove',
+    (e) => {
+      const r = mono.getBoundingClientRect();
+      const dx = gsap.utils.clamp(-1, 1, (e.clientX - (r.left + r.width / 2)) / 240);
+      const dy = gsap.utils.clamp(-1, 1, (e.clientY - (r.top + r.height / 2)) / 200);
+      for (const l of layers) {
+        l.xTo(dx * 12 * l.d);
+        l.yTo(dy * 10 * l.d);
+      }
+    },
+    { passive: true },
+  );
+  footer.addEventListener('pointerleave', () => {
+    for (const l of layers) {
+      l.xTo(0);
+      l.yTo(0);
+    }
+  });
 }
 
 /* ── Copy to clipboard ───────────────────────────────────────── */
@@ -272,8 +303,14 @@ function copy() {
     const ok = await copyText(b.dataset.copy);
     toast(ok ? `Copied ${b.dataset.copy}` : 'Press Ctrl+C to copy');
     if (ok) {
+      if (!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
       b.classList.add('is-copied');
-      setTimeout(() => b.classList.remove('is-copied'), 1600);
+      b.innerHTML = `<svg class="icon icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Copied</span>`;
+      clearTimeout(b._copyTimer);
+      b._copyTimer = setTimeout(() => {
+        b.classList.remove('is-copied');
+        if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+      }, 1700);
     }
   });
 }
@@ -295,6 +332,7 @@ export function initChrome() {
   anchors();
   cursor();
   magnetic();
+  footerMonogram();
   copy();
   clock();
 }

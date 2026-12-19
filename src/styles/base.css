@@ -823,3 +823,194 @@ html.is-failsafe [data-curtain] {
     display: none;
   }
 }
+
+/* ── v6-9: Architectural Multi-Column Footer ─────────────────── */
+.footer-arch {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+  gap: clamp(32px, 4vw, 56px);
+  padding-block: clamp(56px, 7vw, 96px);
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.footer-arch__brand {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  max-width: 290px;
+}
+.footer-mono {
+  width: clamp(112px, 9.5vw, 148px);
+  aspect-ratio: 1;
+}
+.footer-mono svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.footer-arch__meta {
+  display: grid;
+  gap: 6px;
+}
+.footer-arch__name {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+}
+.footer-arch__bio {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.footer-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.footer-col__h {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.footer-col__list {
+  display: grid;
+  gap: 10px;
+}
+.footer-col__list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: rgba(236, 231, 220, 0.8);
+  transition: color var(--t-micro), transform 0.3s var(--ease-out);
+}
+.footer-col__list a:hover,
+.footer-col__list a:focus-visible {
+  color: var(--cream);
+  transform: translateX(3px);
+}
+.footer-col__list .icon {
+  width: 11px;
+  height: 11px;
+  opacity: 0.7;
+}
+.footer-col__no {
+  font-size: 9.5px;
+  color: var(--vermilion);
+}
+.footer-telemetry__rows {
+  display: grid;
+  gap: 12px;
+}
+.footer-telemetry__row {
+  display: grid;
+  gap: 3px;
+}
+.footer-telemetry__row > .mono:first-child {
+  font-size: 9.5px;
+  color: var(--dim);
+}
+.footer-telemetry__clock {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cream);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.footer-telemetry__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--cream);
+}
+.footer-telemetry__status .brand__dot {
+  width: 7px;
+  height: 7px;
+  background: #78e5ad;
+  box-shadow: 0 0 0 0 rgba(120, 229, 173, 0.55);
+  animation: pulse-green 2.8s var(--ease-out) infinite;
+}
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(120, 229, 173, 0.5); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(120, 229, 173, 0); }
+}
+.footer-telemetry__dim {
+  font-size: 11px;
+  color: var(--muted);
+}
+.footer-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(236, 231, 220, 0.04);
+  color: var(--cream);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.3s var(--ease-out), color 0.3s, border-color 0.3s;
+}
+.footer-top-btn:hover,
+.footer-top-btn:focus-visible {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+.footer-top-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+@media (max-width: 1120px) {
+  .footer-arch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-arch__brand {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    max-width: none;
+  }
+}
+@media (max-width: 600px) {
+  .footer-arch {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .footer-arch__brand {
+    grid-template-columns: 1fr;
+  }
+  .footer-mono {
+    width: 108px;
+  }
+  .footer-top-btn {
+    width: 100%;
+  }
+  .footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-telemetry__status .brand__dot {
+    animation: none;
+  }
+}
+@media print {
+  .footer-arch {
+    display: none !important;
+  }
+}
