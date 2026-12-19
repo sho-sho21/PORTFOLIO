@@ -431,12 +431,12 @@ html.is-failsafe .hero__plate-img {
 .card .poster__bottom {
   display: none;
 }
-/* In a reel card the title sits at the bottom, so the RBP graphic moves up. */
+/* In a reel card the title sits at the bottom, so only the OPS watermark shows. */
 .card .poster--rbp .poster__fx {
-  top: 30%;
+  top: 32%;
 }
-.card .poster--rbp .poster__pipe {
-  top: 50%;
+.card .poster--rbp .poster__tracks {
+  display: none;
 }
 .card__scrim {
   position: absolute;

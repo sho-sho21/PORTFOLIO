@@ -138,33 +138,57 @@ export const PROJECTS = [
     id: 'rbp-megoforex',
     no: '02',
     slug: 'work/rbp-megoforex.html',
-    title: 'RBP Finivis × MegoForex',
-    cardTitle: 'RBP Finivis × MegoForex',
-    by: 'Panchkula, Haryana',
-    kicker: 'Automated B2B / fintech growth pipeline',
-    discipline: 'Ops & Growth',
-    lenses: ['ai', 'ops'],
-    period: 'Sep – Oct 2026',
+    title: 'Growth, Data & Commercial Operations',
+    cardTitle: 'Namekart · RBP Finivis',
+    by: 'Namekart · RBP Finivis × MegoForex',
+    kicker: '100,000+ daily domain records · outbound CRM & two fintech launches',
+    discipline: 'Growth, Data & Ops',
+    lenses: ['ai', 'ops', 'lead'],
+    period: 'Sep 2025 – Oct 2026',
     year: '2026',
-    role: 'Creative Direction, Marketing & Operations Management Intern',
-    location: 'Panchkula, Haryana',
+    role: 'Operations Consultant (Namekart) · Marketing & Ops Intern (RBP Finivis)',
+    location: 'Remote · Panchkula, Haryana',
     theme: 'dark',
     poster: 'rbp',
-    logline: 'An automated growth pipeline for an RBI-licensed forex company.',
+    logline: 'Filtering 100,000+ daily domain records and wiring outbound growth for an RBI-licensed forex firm.',
     summary:
-      'Built the outbound and CRM growth stack (PhantomBuster → Instantly.ai → Zoho Flow → Interakt) while coordinating engineering, cloud, risk and marketing through two website launches.',
+      'Two commercial-operations roles: built structured data extraction and buyer-signal models for Namekart across 100,000+ daily expiring domain records, and engineered the outbound CRM pipeline and two website launches for RBP Finivis × MegoForex.',
     context:
-      'RBP Finivis is an RBI-licensed full-fledged money changer (FFMC licence 0297-2023) building white-label forex and remittance infrastructure for Indian banks, alongside its MegoForex brand. Customer acquisition and technical delivery had to move as one system.',
-    execution: [
-      'Designed and ran automated lead and growth pipelines across Zoho CRM / Zoho Flow, Interakt (WhatsApp engagement), Instantly.ai and PhantomBuster.',
-      'Coordinated daily work across full-stack engineers, cloud specialists, risk analysts and marketing strategists.',
-      'Directed two end-to-end website projects from planning to launch, keeping engineering and cloud delivery aligned with marketing and risk requirements.',
+      'Both engagements sat where raw market data meets revenue work. At Namekart, acquisition analysts needed a repeatable way to isolate commercial-grade expiring domains from 100,000+ daily records without manual review. At RBP Finivis, an RBI-licensed full-fledged money changer (FFMC licence 0297-2023) building white-label forex and remittance infrastructure alongside MegoForex, outbound acquisition and website delivery had to move together.',
+    chapters: [
+      {
+        org: 'Namekart Private Limited',
+        role: 'Operations Consultant',
+        meta: 'Contractor · Remote · Sep 2025 – Jun 2026',
+        items: [
+          'Queried and filtered 100,000+ daily expiring and pending-delete domain records to isolate high-value resale and acquisition opportunities, replacing manual review with structured, repeatable data extraction.',
+          'Built prospect and market-research models evaluating company activity, social presence, and buyer signals to rank opportunities by commercial potential and end-user demand.',
+          'Recommended data-backed acquisition price ranges by benchmarking brand value, market demand, and comparable relevance for the acquisition team.',
+          'Validated intern research outputs and flagged discrepancies to maintain data accuracy across high-volume research workflows.',
+        ],
+      },
+      {
+        org: 'RBP Finivis × MegoForex',
+        role: 'Creative Direction, Marketing & Operations Management Intern',
+        meta: 'Panchkula, Haryana · Sep – Oct 2026',
+        items: [
+          'Engineered automated outbound and CRM growth pipelines across PhantomBuster, Instantly.ai, Zoho Flow, and Interakt (WhatsApp engagement).',
+          'Coordinated engineering, cloud, risk, and marketing through two website launches for an RBI-licensed FFMC (licence 0297-2023).',
+          'Directed both web launches from planning to release, keeping technical delivery aligned with marketing and risk requirements.',
+        ],
+      },
     ],
     outcome:
-      'Both web platforms shipped on schedule and in scope, with far less hand-off friction between technical builders and commercial teams.',
-    roleShort: 'Marketing & Ops Intern',
-    metric: { value: '2', label: 'website launches, end to end' },
-    credits: ['Zoho CRM / Flow', 'Interakt', 'Instantly.ai', 'PhantomBuster', 'Cross-functional Ops'],
+      'At Namekart, analysts worked from ranked, checked shortlists instead of manual sweeps of 100,000+ daily domain records. At RBP Finivis, both websites shipped on schedule and in scope with fewer hand-off gaps between engineering and commercial teams.',
+    roleShort: 'Ops Consultant & Growth Intern',
+    metric: { value: '100,000+', label: 'daily domain records filtered' },
+    credits: ['100,000+ Daily Records', 'Buyer-Signal Models', 'Price Benchmarking', 'Research QA', 'Zoho CRM / Flow', 'Interakt', 'Instantly.ai', 'PhantomBuster'],
+    domainStages: [
+      { k: '01 · Filter', name: '100,000+ Daily Feed', line: 'Expiring and pending-delete records queried with repeatable extraction rules.' },
+      { k: '02 · Score', name: 'Buyer Signals', line: 'Company activity, social presence, and end-user demand ranked by potential.' },
+      { k: '03 · Price', name: 'Valuation Ranges', line: 'Acquisition bids benchmarked against brand value and comparable sales.' },
+      { k: '04 · Verify', name: 'Research QA', line: 'Intern outputs checked and discrepancies flagged before acquisition calls.' },
+    ],
     pipeline: [
       { name: 'PhantomBuster', role: 'Find', line: 'Collects prospect lists for the campaign.' },
       { name: 'Instantly.ai', role: 'Reach', line: 'Runs the sequenced cold-email campaigns.' },
@@ -193,14 +217,14 @@ export const PROJECTS = [
     summary:
       "A full brand overhaul (identity, website, menus, B2B brochure and Google Business local SEO) that earned MakeMyTrip's 'Hidden Gem of the Year'.",
     context:
-      'Two unbranded boutique properties in Manali and Kullu were up against established regional resorts on every OTA, with no cohesive visual or digital identity.',
+      'Two unbranded boutique stays in Manali and Kullu competed against established regional resorts on every booking site, with no consistent visual identity or web presence.',
     execution: [
-      'Led a full brand overhaul and visual identity across the website, in-house menus, B2B brochures and print collateral.',
-      'Ran Google Business Profile local SEO and unified every guest touchpoint, from concept to print.',
-      'Built guest engagement loops that turned stays into organic referrals, repeat bookings and OTA review momentum.',
+      'Rebuilt the visual identity across the website, café menus, B2B brochure and printed guest materials.',
+      'Managed Google Business Profile local SEO and kept every guest touchpoint consistent, from concept to print.',
+      'Built follow-up habits that turned stays into referrals, repeat bookings and stronger OTA reviews.',
     ],
     outcome:
-      "Won MakeMyTrip's 'Hidden Gem of the Year' recognition, repositioning the properties above established regional competitors.",
+      "Earned MakeMyTrip's 'Hidden Gem of the Year', putting both properties ahead of larger regional resorts.",
     roleShort: 'Brand & Marketing Strategist',
     metric: { value: 'Hidden Gem', label: 'of the Year, MakeMyTrip' },
     credits: ['Brand Overhaul', 'Website & Print', 'B2B Brochure', 'Local SEO', 'OTA Growth'],
@@ -209,7 +233,7 @@ export const PROJECTS = [
       { k: 'Website', v: 'The brand website' },
       { k: 'Menus', v: 'In-house café menus' },
       { k: 'B2B brochure', v: 'Trade brochure for partners' },
-      { k: 'Print', v: 'Print and graphic collateral' },
+      { k: 'Print', v: 'Printed guest materials' },
       { k: 'Local SEO', v: 'Google Business Profile' },
       { k: 'Guest loop', v: 'Referrals, repeat stays, OTA reviews' },
     ],
@@ -233,16 +257,16 @@ export const PROJECTS = [
     hero: 'laxmi-01',
     logline: 'Running a 70–80 person production floor at 15,000+ units a day.',
     summary:
-      'Directed floor operations and logistics for 15,000+ bricks a day, including institutional supply to BITS Pilani, and moved paper registers to structured Excel workflows.',
+      'Ran daily floor operations and dispatch for 15,000+ bricks a day, including institutional supply to BITS Pilani, and replaced paper registers with Excel tracking.',
     context:
-      'High-volume manufacturing and institutional supply ran on manual paper registers, which meant reconciliation delays and bottlenecks between production and dispatch.',
+      'Daily production and institutional dispatch ran on paper registers, slowing reconciliation and hiding delays between the kiln floor and loading trucks.',
     execution: [
-      'Directed daily floor operations for a 70–80 person workforce: shift schedules, task allocation and throughput targets.',
-      'Ran logistics for 15,000+ bricks a day, from raw-material intake to dispatch, with spec-compliant delivery to institutional accounts including BITS Pilani.',
-      'Digitised the paper record system into structured Excel workflows and set corrective SOPs with senior management.',
+      'Ran daily operations for 70–80 workers: shift schedules, task assignments and daily output targets.',
+      'Handled logistics for 15,000+ bricks a day, from raw clay intake to truck dispatch, meeting spec requirements for BITS Pilani and other institutional buyers.',
+      'Moved paper registers into Excel sheets and wrote simple corrective SOPs with senior management.',
     ],
     outcome:
-      'Reconciliation got faster and auditable, manual cross-checking went away, and high-value institutional repeat orders were protected.',
+      'Reconciliation became faster and auditable, manual cross-checking dropped off, and repeat institutional orders stayed on track.',
     roleShort: 'Operations Manager Intern',
     metric: { value: '15,000+', label: 'units a day, intake to dispatch' },
     credits: ['Floor Ops', 'Supply Chain', 'Excel Digitisation', 'SOP Design', 'B2B Accounts'],
@@ -275,16 +299,16 @@ export const PROJECTS = [
     hero: 'toto-infotainment',
     logline: 'A free app that helps the children of Totopara learn their own language.',
     summary:
-      'Led data procurement and cleaning, benchmarked against Duolingo and rebuilt the content taxonomy for a web and offline Android app that teaches the Toto language through stories, songs and games.',
+      'Gathered and cleaned source language records, benchmarked against Duolingo and rebuilt the content taxonomy for a web and offline Android app that teaches Toto through stories, songs and games.',
     context:
       "Toto is spoken by around 1,600 people, almost all in one village, Totopara in West Bengal's Jalpaiguri district, and UNESCO lists it as critically endangered. The learning material that existed was scattered, inconsistent and hard to find.",
     execution: [
-      'Coordinated a cross-functional team across editorial, data and design around shared timelines and quality standards.',
-      'Led data procurement and cleaning pipelines, standardising formats across the content records.',
-      'Benchmarked against category leaders including Duolingo, and pitched the insights to win approval for an end-to-end content taxonomy rebuild.',
+      'Coordinated writers, data contributors and designers around shared deadlines and quality checks.',
+      'Sourced and cleaned raw language records, standardising formats before app import.',
+      'Benchmarked against Duolingo and similar apps, then pitched and won approval to rebuild the content taxonomy from scratch.',
     ],
     outcome:
-      'Shipped as a free web app and an offline Android app, with structured content that is easier to find and grow.',
+      'Shipped as a free web app and an offline Android app, with organised lessons that are easier to browse and expand.',
     roleShort: 'Product & Data Lead',
     metric: { value: 'Web + APK', label: 'free, works offline' },
     credits: ['Product Strategy', 'Data Cleaning', 'Content Taxonomy', 'Competitor Teardowns'],
@@ -315,13 +339,13 @@ export const PROJECTS = [
     context:
       "The Technology Filmmaking & Photography Society is IIT Kharagpur's official film and photography club. It competes at Inter-IIT and runs workshops and productions all year.",
     execution: [
-      'Led a 100+ member organisation of filmmakers, editors, cinematographers and designers.',
-      'Secured a ₹2 lakh+ annual operating budget by out-pitching competing bodies at Gymkhana presentations, and added resources through alumni outreach.',
-      'Negotiated vendor contracts and ran locations, schedules and equipment across 4+ Inter-IIT and independent productions.',
-      'Grew @tfps.iitkgp to 5,700+ Instagram followers with teaser drops, timed rollouts and a planned content calendar.',
+      'Led 100+ filmmakers, editors, cinematographers and designers.',
+      'Won a ₹2L+ annual operating budget at Gymkhana pitches and brought in extra backing through alumni outreach.',
+      'Negotiated vendor rates and managed locations, schedules and gear across 4+ Inter-IIT and independent shoots.',
+      'Grew @tfps.iitkgp to 5,700+ Instagram followers through teaser drops, timed releases and a steady publishing calendar.',
     ],
     outcome:
-      'Competition entries and independent shorts delivered on budget, with more return on every production rupee and a bigger campus audience.',
+      'Delivered competition entries and independent shorts on budget while stretching every rupee further and reaching a wider campus audience.',
     roleShort: 'Governor & Head',
     metric: { value: '100+', label: 'members led' },
     credits: ['100+ Team Led', '₹2L+ Budget', 'Vendor Negotiation', '5.7K+ IG Growth', '4+ Productions'],
@@ -350,18 +374,20 @@ export const FILMS = [
 ];
 
 export const STATS = [
+  { value: 100000, prefix: '', suffix: '+', label: 'Daily domain records filtered', where: 'Namekart Private Limited', locale: 'en-US' },
+  { value: 15000, prefix: '', suffix: '+', label: 'Units a day, intake to dispatch', where: 'Laxmi Eent Udyog, Pilani' },
   { value: 100, prefix: '', suffix: '+', label: 'People led', where: 'TFPS, IIT Kharagpur' },
   { value: 2, prefix: '₹', suffix: 'L+', label: 'Annual budget secured', where: 'TFPS, IIT Kharagpur' },
-  { value: 15000, prefix: '', suffix: '+', label: 'Units a day, intake to dispatch', where: 'Laxmi Eent Udyog, Pilani' },
   { value: 5.7, prefix: '', suffix: 'K+', label: 'Organic audience built', where: '@tfps.iitkgp', decimals: 1 },
 ];
 
 export const MANIFESTO =
-  "I'm a generalist on purpose. I've run a brick-kiln floor at 15,000 units a day, led a 100-person film society, turned around a hotel brand and wired a growth stack for a fintech. Now I'm building an AI company. The thread is the same every time: take something from nothing to working, then make it repeatable.";
+  "I work across functions on purpose. I've filtered 100,000+ daily domain records for an acquisition desk, run a brick-kiln floor at 15,000 units a day, led a 100-person film society, rebuilt a hotel brand and wired outbound growth for an RBI-licensed forex firm. Now I'm building Asoterik, an applied AI company. The job stays the same: get something working from zero, then make it repeatable.";
 
 export const TIMELINE = [
   { when: '2026 – now', what: 'Co-founder & Managing Director', where: 'Asoterik · SHOSHO & ASU', href: 'work/shosho-asu.html' },
   { when: 'Sep – Oct 2026', what: 'Creative Direction, Marketing & Ops Intern', where: 'RBP Finivis × MegoForex', href: 'work/rbp-megoforex.html' },
+  { when: 'Sep 2025 – Jun 2026', what: 'Operations Consultant (Contractor)', where: 'Namekart Private Limited · Remote', href: 'work/rbp-megoforex.html' },
   { when: '2025 – 26', what: 'Content, Data & Product Strategy Lead', where: 'Toto Infotainment (applied thesis)', href: 'work/toto-infotainment.html' },
   { when: '2024 – 25', what: 'Governor & Head', where: 'TFPS, IIT Kharagpur', href: 'work/tfps.html' },
   { when: 'Summer 2024', what: 'Operations Manager Intern', where: 'Laxmi Eent Udyog, Pilani', href: 'work/laxmi-eent.html' },

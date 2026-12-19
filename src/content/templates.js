@@ -57,14 +57,14 @@ export function poster(kind) {
     </div>`;
   }
   if (kind === 'rbp') {
-    const nodes = ['Find', 'Reach', 'Route', 'Convert'];
-    return `<div class="poster poster--rbp" role="img" aria-label="RBP Finivis and MegoForex growth pipeline">
-      <div class="poster__fx" aria-hidden="true">FX</div>
-      <div class="poster__top mono"><span>RBP Finivis × MegoForex</span><span>RBI-licensed FFMC</span></div>
-      <div class="poster__pipe" aria-hidden="true">${nodes
-        .map((n, i) => `<span class="poster__node"><i></i><b>${String(i + 1).padStart(2, '0')}</b>${n}</span>`)
-        .join('<span class="poster__wire"></span>')}</div>
-      <div class="poster__bottom"><span class="poster__line">Growth, wired end to end.</span><span class="mono">Reel 02 · 2026</span></div>
+    return `<div class="poster poster--rbp" role="img" aria-label="Namekart domain data operations and RBP Finivis × MegoForex outbound growth">
+      <div class="poster__fx" aria-hidden="true">OPS</div>
+      <div class="poster__top mono"><span>Namekart · RBP Finivis × MegoForex</span><span>Data &amp; Commercial Ops</span></div>
+      <div class="poster__tracks" aria-hidden="true">
+        <div class="poster__track"><b>01 · Namekart</b><span>100,000+ daily domain records · ranked &amp; priced</span></div>
+        <div class="poster__track"><b>02 · RBP Finivis</b><span>Outbound CRM pipeline · 2 web launches (FFMC)</span></div>
+      </div>
+      <div class="poster__bottom"><span class="poster__line">Two ops tracks, built to run.</span><span class="mono">Reel 02 · 2025–26</span></div>
     </div>`;
   }
   if (kind === 'amarys') {
@@ -90,10 +90,10 @@ const longestWordEm = (text) =>
   Math.max(...text.split(/\s+/).map((w) => [...w].reduce((sum, c) => sum + (SYNE_800[c] ?? 1.1), 0))).toFixed(2);
 
 // Tabular advance widths (em) for .ledger__num (Syne 800 at -0.055em tracking)
-// so multi-digit stats (e.g. 15,000+) cap cleanly to their grid column width.
+// so multi-digit stats (e.g. 100,000+ / 15,000+) cap cleanly to their grid column width.
 const statWidthEm = (s) => {
   const dec = s.decimals || 0;
-  const text = `${s.prefix}${s.value.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })}${s.suffix}`;
+  const text = `${s.prefix}${s.value.toLocaleString(s.locale || 'en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })}${s.suffix}`;
   const w = { ',': 0.26, '.': 0.31, '+': 0.96, '₹': 0.58, K: 1.07, L: 0.80 };
   return [...text].reduce((sum, c) => sum + (/\d/.test(c) ? 0.96 : (w[c] ?? (SYNE_800[c] ?? 1.05))), 0.12).toFixed(2);
 };
@@ -417,7 +417,7 @@ function home() {
           ${STATS.map(
             (s, i) => `<li class="ledger__row" data-stat>
               <span class="mono ledger__i">${String(i + 1).padStart(2, '0')}</span>
-              <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}" style="--num-em:${statWidthEm(s)}">${s.prefix}${s.value.toLocaleString('en-IN')}${s.suffix}</span></span>
+              <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}" data-locale="${s.locale || 'en-IN'}" style="--num-em:${statWidthEm(s)}">${s.prefix}${s.value.toLocaleString(s.locale || 'en-IN')}${s.suffix}</span></span>
               <span class="ledger__label"><b>${s.label}</b><span>${s.where}</span></span>
               <span class="ledger__rule" aria-hidden="true"></span>
             </li>`,
@@ -564,7 +564,17 @@ function caseFeature(p) {
       return `
       <section class="feature feature--pipeline section">
         <div class="container">
-          ${secHead('(04) The pipeline', 'Four tools, one flow')}
+          ${secHead('(04A) Namekart Private Limited', 'Sep 2025 – Jun 2026 · Remote')}
+          <h2 class="display-m" data-split>100,000+ daily records, <em>ranked.</em></h2>
+          <ol class="domain-stages">
+            ${p.domainStages
+              .map(
+                (d) => `<li class="domain-stage" data-reveal><span class="mono">${d.k}</span><h3>${d.name}</h3><p>${d.line}</p></li>`,
+              )
+              .join('')}
+          </ol>
+          <div class="feature__divider"></div>
+          ${secHead('(04B) RBP Finivis × MegoForex', 'Four tools, one flow · Sep – Oct 2026')}
           <h2 class="display-m" data-split>From a cold list to a <em>warm chat.</em></h2>
           <div class="pipeline" data-pipeline>
             <svg class="pipeline__wire" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="2" x2="1000" y2="2"/><line class="pipeline__wire-live" x1="0" y1="2" x2="1000" y2="2" data-pipeline-line/></svg>
@@ -726,7 +736,7 @@ function caseStudy(id) {
         <span class="mono case-hero__disc">${p.discipline}</span>
       </div>
       <div class="container">
-        <h1 class="case-hero__title" data-split-lines style="--word:${longestWordEm(p.title)}">${p.title}</h1>
+        <h1 class="case-hero__title${p.title.length > 26 ? ' case-hero__title--long' : ''}" data-split-lines style="--word:${longestWordEm(p.title)}">${p.title}</h1>
         <p class="case-hero__logline" data-reveal>${p.logline}</p>
       </div>
       <div class="case-hero__media" data-curtain data-hero-media>
@@ -754,7 +764,20 @@ function caseStudy(id) {
       </div>
       <div class="act" data-reveal>
         <span class="act__no mono">(02)</span><h2 class="act__h">What I did</h2>
-        <ol class="act__list">${p.execution.map((e, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><span>${e}</span></li>`).join('')}</ol>
+        ${p.chapters
+          ? `<div class="act__chapters">${p.chapters
+              .map(
+                (ch) => `<div class="act__chapter">
+                  <div class="act__chapter-head">
+                    <h3>${ch.org}</h3>
+                    <span class="act__chapter-role">${ch.role}</span>
+                    <span class="mono">${ch.meta}</span>
+                  </div>
+                  <ol class="act__list">${ch.items.map((e, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><span>${e}</span></li>`).join('')}</ol>
+                </div>`,
+              )
+              .join('')}</div>`
+          : `<ol class="act__list">${p.execution.map((e, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><span>${e}</span></li>`).join('')}</ol>`}
       </div>
       <div class="act act--outcome" data-reveal>
         <span class="act__no mono">(03)</span><h2 class="act__h">The outcome</h2>
@@ -830,8 +853,8 @@ function dossier() {
         <p class="d-bio__lead" data-words>Shaurya Thakur is the co-founder and Managing Director of Asoterik, an applied-AI company based in India.</p>
         <div class="d-bio__body" data-reveal>
           <p>At Asoterik he is building SHOSHO, an AI-first workspace that helps growing businesses win and serve clients with a person approving every important step, and ASU, the internal AI operator that tests and improves it. He studies Bioscience &amp; Biotechnology at IIT Kharagpur, class of 2027.</p>
-          <p>Before Asoterik he ran a 70–80 person production floor at 15,000+ units a day in Pilani, led IIT Kharagpur's 100-member film and photography society as Governor &amp; Head, rebuilt the brand of two boutique stays in Manali into a MakeMyTrip "Hidden Gem of the Year", and built an automated growth pipeline for an RBI-licensed forex company.</p>
-          <p>He works where AI systems, operations and brand meet, and he likes the part where something goes from zero to working.</p>
+          <p>Alongside Asoterik and in earlier roles, he filtered 100,000+ daily expiring domain records as an Operations Consultant for Namekart, ran a 70–80 person brick-kiln floor at 15,000+ units a day in Pilani, led IIT Kharagpur's 100-member film and photography society as Governor &amp; Head, rebuilt two Manali boutique stays into a MakeMyTrip &ldquo;Hidden Gem of the Year&rdquo;, and built the outbound pipeline and two web launches for an RBI-licensed forex firm.</p>
+          <p>He works where AI systems, commercial operations and brand meet, focusing on getting ideas from zero to reliable daily execution.</p>
         </div>
       </div>
     </section>

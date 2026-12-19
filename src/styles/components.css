@@ -240,63 +240,48 @@
 .poster__fx {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 38%;
   translate: -50% -50%;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 66cqmin;
+  font-size: min(44cqmin, 38cqw);
   line-height: 0.8;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: max(1px, 0.25cqmin) rgba(201, 168, 76, 0.55);
+  -webkit-text-stroke: max(1px, 0.22cqmin) rgba(201, 168, 76, 0.52);
+  white-space: nowrap;
 }
-.poster__pipe {
+.poster__tracks {
   position: absolute;
   left: 6cqw;
   right: 6cqw;
-  top: 72%;
-  display: flex;
-  align-items: center;
-  font-family: var(--f-mono);
-  font-size: clamp(9px, 2.1cqmin, 13px);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--cream);
+  top: 60%;
+  display: grid;
+  border-top: 1px solid rgba(201, 168, 76, 0.35);
   z-index: 2;
 }
-.poster__node {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  flex: none;
+.poster__track {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding-block: max(8px, 1.8cqh);
+  border-bottom: 1px solid rgba(236, 231, 220, 0.14);
+  font-family: var(--f-mono);
+  font-size: clamp(9px, 1.9cqmin, 12.5px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(236, 231, 220, 0.82);
 }
-.poster__node i {
-  width: max(9px, 2.2cqmin);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  background: #0c0b09;
-}
-.poster__node:last-child i {
-  background: var(--vermilion);
-  border-color: var(--vermilion);
-}
-.poster__node b {
-  font-weight: 500;
+.poster__track b {
+  font-weight: 600;
   color: var(--gold);
+  white-space: nowrap;
 }
-.poster__wire {
-  flex: 1;
-  height: 1px;
-  margin-bottom: 2.8em;
-  background: repeating-linear-gradient(90deg, rgba(201, 168, 76, 0.7) 0 6px, transparent 6px 11px);
-  background-size: 22px 1px;
-  animation: wire 1.6s linear infinite;
-}
-@keyframes wire {
-  to {
-    background-position: 22px 0;
-  }
+.poster--rbp .poster__line {
+  max-width: 26ch;
+  font-size: clamp(18px, 4.4cqmin, 44px);
 }
 .poster--rbp .poster__top {
   color: rgba(236, 231, 220, 0.65);

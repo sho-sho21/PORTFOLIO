@@ -224,8 +224,9 @@ function ledger() {
     const rule = $('.ledger__rule', row);
     const target = parseFloat(num.dataset.count);
     const dec = Number(num.dataset.decimals) || 0;
+    const locale = num.dataset.locale || 'en-IN';
     const { prefix = '', suffix = '' } = num.dataset;
-    const fmt = (v) => prefix + v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+    const fmt = (v) => prefix + v.toLocaleString(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
     if (reduced) continue;
     const o = { v: 0 };
     num.textContent = fmt(0);
