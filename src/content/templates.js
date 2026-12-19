@@ -5,6 +5,7 @@ import {
   SITE, PROFILE, ASOTERIK, WALKTHROUGH_CHAPTERS, SHOSHO_FLOW, SHOSHO_STACK, SHOSHO_SHOTS, LENSES, PROJECTS, FILMS,
   STATS, MANIFESTO, TIMELINE, LAB, CONTACT_INTENTS, PAGES, projectById, nextProject,
 } from './site.js';
+import { PROJECT_GENRES, ledgerMark, DISCIPLINES } from '../js/core/ledger-marks.js';
 
 const B = SITE.base;
 const YEAR = 2026;
@@ -398,10 +399,12 @@ const stack = () =>
     .join('')}</div></div>`;
 
 function reelCard(p) {
+  const g = PROJECT_GENRES[p.id] || { label: p.discipline, color: '#e63926', text: '#ece7dc' };
   return `
-  <a class="card" href="${B}${p.slug}" data-cursor="View case" data-theme-card="${p.theme}">
+  <a class="card" href="${B}${p.slug}" data-cursor="View case" data-theme-card="${p.theme}" style="--genre:${g.color};--genre-text:${g.text}">
     <span class="card__media"><span class="card__inner" data-card-inner>${media(p, { sizes: '(max-width: 900px) 82vw, 34vw', alt: '', low: true })}</span><span class="card__scrim" aria-hidden="true"></span></span>
     <span class="card__no" aria-hidden="true">${p.no}</span>
+    <span class="card__genre mono" aria-hidden="true"><i class="card__genre-dot"></i>${g.label}</span>
     <span class="card__body">
       <span class="mono card__kicker">${p.discipline} · ${p.period}</span>
       <span class="card__title">${p.cardTitle}</span>
@@ -511,7 +514,10 @@ function home() {
             (s, i) => `<li class="ledger__row" data-stat>
               <span class="mono ledger__i">${String(i + 1).padStart(2, '0')}</span>
               <span class="ledger__num"><span data-count="${s.value}" data-prefix="${s.prefix}" data-suffix="${s.suffix}" data-decimals="${s.decimals || 0}" data-locale="${s.locale || 'en-IN'}" style="--num-em:${statWidthEm(s)}">${s.prefix}${s.value.toLocaleString(s.locale || 'en-IN')}${s.suffix}</span></span>
-              <span class="ledger__label"><b>${s.label}</b><span>${s.where}</span></span>
+              <span class="ledger__label">
+                ${ledgerMark(i)}
+                <b>${s.label}</b><span>${s.where}</span>
+              </span>
               <span class="ledger__rule" aria-hidden="true"></span>
             </li>`,
           ).join('')}
@@ -579,26 +585,34 @@ function work() {
       </div>
     </section>
     <section class="index container" aria-label="Projects">
+      <div class="index__status mono" aria-live="polite"><span data-index-count>Showing ${PROJECTS.length} of ${PROJECTS.length} productions</span></div>
       <div class="index__head mono" aria-hidden="true"><span>No.</span><span>Project</span><span>Discipline</span><span>Role</span><span>Year</span></div>
       <ul class="index__list" data-index-list>
-        ${PROJECTS.map(
-          (p, i) => `<li class="index__item" data-lenses="${p.lenses.join(' ')}" data-index="${i}">
+        ${PROJECTS.map((p, i) => {
+          const g = PROJECT_GENRES[p.id] || { label: p.discipline, dot: '#e63926' };
+          return `<li class="index__item" data-lenses="${p.lenses.join(' ')}" data-index="${i}" style="--genre:${g.dot}">
             <a class="index__row" href="${B}${p.slug}" data-cursor="View case" data-reveal>
               <span class="index__no mono">${p.no}</span>
-              <span class="index__title"><span class="index__title-in">${p.title}</span></span>
+              <span class="index__title">
+                <span class="index__title-in">${p.title}</span>
+                <span class="index__subline mono"><i class="index__dot" aria-hidden="true"></i>${g.label} · ${p.metric.value} ${p.metric.label}</span>
+              </span>
               <span class="index__disc">${p.discipline}</span>
               <span class="index__role">${p.roleShort}</span>
               <span class="index__year mono">${p.year}</span>
               <span class="index__thumb" aria-hidden="true">${media(p, { sizes: '96px' })}</span>
               ${icon('r', 'index__arrow')}
             </a>
-          </li>`,
-        ).join('')}
+          </li>`;
+        }).join('')}
       </ul>
       <p class="index__empty mono" data-index-empty hidden>Nothing here yet.</p>
     </section>
     <div class="preview" aria-hidden="true" data-preview>
-      <div class="preview__frame">${PROJECTS.map((p, i) => `<div class="preview__item" data-preview-item="${i}">${media(p, { sizes: '420px' })}</div>`).join('')}</div>
+      <div class="preview__frame">${PROJECTS.map((p, i) => {
+        const g = PROJECT_GENRES[p.id] || { label: p.discipline, dot: '#e63926' };
+        return `<div class="preview__item" data-preview-item="${i}" style="--genre:${g.dot}">${media(p, { sizes: '420px' })}<div class="preview__cap mono"><span>${p.no} · ${g.label}</span><b>${p.metric.value}</b></div></div>`;
+      }).join('')}</div>
     </div>
     <section class="index-more container" data-reveal>
       <div><span class="mono">Also</span><p class="lead">A local multi-model AI lab, a credits roll and a press kit live in the dossier.</p></div>
@@ -919,7 +933,11 @@ function dossier() {
         <p class="mono" data-reveal="fade">(Dossier) Press kit · ${YEAR}</p>
         <h1 class="display-xl d-hero__title" data-split-lines><span>Shaurya</span><span>Thakur</span></h1>
         <p class="d-hero__lede" data-reveal>Co-founder &amp; MD of <a class="u-link" href="${ASOTERIK.url}" ${ext}>Asoterik</a>. Builder of SHOSHO &amp; ASU. IIT Kharagpur '27.</p>
-        <div class="d-hero__ctas" data-reveal>${cvBlock}${btn('Email me', `mailto:${PROFILE.email}`, { kind: 'ghost', icon: 'ne' })}</div>
+        <div class="d-hero__ctas" data-reveal>
+          ${cvBlock}
+          <button type="button" class="btn btn--ghost" data-print-cv><span class="btn__label">Print / Save PDF</span>${icon('d', 'btn__icon')}</button>
+          ${btn('Email me', `mailto:${PROFILE.email}`, { kind: 'text', icon: 'ne' })}
+        </div>
       </div>
       <figure class="d-hero__portrait" data-curtain>
         <div class="d-hero__portrait-in"><div class="d-hero__portrait-move" data-parallax="8">${pic('portrait-dossier', { alt: 'Shaurya Thakur, seated, smiling, in an auditorium', sizes: '(max-width: 900px) 92vw, 40vw', eager: true, pos: '50% 30%' })}</div></div>
@@ -957,19 +975,65 @@ function dossier() {
       </dl>
     </section>
 
+    <section class="d-disciplines section container" data-disciplines>
+      ${secHead('Core disciplines', 'Select a pillar to highlight matching roles')}
+      <div class="disc-grid" role="tablist" aria-label="Core disciplines">
+        ${DISCIPLINES.map(
+          (d, i) => `<button type="button" role="tab" class="disc-card${i === 0 ? ' is-active' : ''}" aria-selected="${i === 0}" data-disc="${d.id}" style="--disc:${d.color}">
+            <span class="disc-card__head"><span class="mono">${d.no}</span><span class="disc-card__svg">${d.svg}</span></span>
+            <span class="disc-card__name">${d.name}</span>
+          </button>`,
+        ).join('')}
+      </div>
+      <div class="disc-panel" aria-live="polite" data-disc-panel>
+        ${DISCIPLINES.map(
+          (d, i) => `<div class="disc-detail${i === 0 ? ' is-active' : ''}" data-disc-detail="${d.id}" style="--disc:${d.color}"${i === 0 ? '' : ' hidden'}>
+            <div class="disc-detail__copy">
+              <span class="mono">Flagship proof</span>
+              <p>${d.proof}</p>
+              <span class="mono disc-detail__tools">Stack / methods: ${d.tools}</span>
+            </div>
+            ${btn(d.linkLabel, d.href, { kind: 'ghost', icon: 'r' })}
+          </div>`,
+        ).join('')}
+      </div>
+    </section>
+
     <section class="d-credits section container">
       ${secHead('Credits roll', '2022 – 2026')}
+      <div class="roll-filters" role="group" aria-label="Filter credits timeline">
+        ${[
+          ['all', 'All'],
+          ['ai', 'AI Systems'],
+          ['ops', 'Ops & Data'],
+          ['brand', 'Brand'],
+          ['lead', 'Leadership'],
+        ]
+          .map(
+            ([id, label], i) => `<button type="button" class="roll-filter${i === 0 ? ' is-active' : ''}" aria-pressed="${i === 0}" data-roll-filter="${id}">${label}</button>`,
+          )
+          .join('')}
+      </div>
       <ol class="roll" data-roll>
-        ${TIMELINE.map(
-          (t) => `<li class="roll__item" data-roll-item>
+        ${TIMELINE.map((t) => {
+          const discMap = {
+            'work/shosho-asu.html': 'ai ops lead',
+            'work/rbp-megoforex.html': 'ops',
+            'work/toto-infotainment.html': 'ai ops',
+            'work/tfps.html': 'lead',
+            'work/laxmi-eent.html': 'ops lead',
+            'work/amarys-hygge.html': 'brand',
+          };
+          const tags = t.href ? discMap[t.href] || 'all' : 'all ai ops brand lead';
+          return `<li class="roll__item" data-roll-item data-roll-tags="${tags}">
             ${t.href ? `<a class="roll__row" href="${B}${t.href}">` : '<div class="roll__row">'}
               <span class="roll__when mono">${t.when}</span>
               <span class="roll__what">${t.what}</span>
               <span class="roll__where">${t.where}</span>
               ${t.href ? icon('r', 'roll__arrow') : '<span></span>'}
             ${t.href ? '</a>' : '</div>'}
-          </li>`,
-        ).join('')}
+          </li>`;
+        }).join('')}
       </ol>
     </section>
 

@@ -881,3 +881,94 @@ html.is-failsafe .hero__plate-img {
     font-size: clamp(28px, 8.6vw, 80px);
   }
 }
+
+/* ── v6-8: Reel genre tags + Ledger micro-illustrations ──────── */
+.card {
+  border: 1px solid rgba(236, 231, 220, 0.08);
+  transition: border-color 0.45s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--genre, var(--vermilion));
+}
+.card__genre {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(7, 7, 6, 0.78);
+  border: 1px solid rgba(236, 231, 220, 0.22);
+  color: var(--cream);
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+}
+.card__genre-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--genre, var(--vermilion));
+  flex: none;
+}
+.card[data-theme-card='paper'] .card__genre {
+  background: rgba(236, 231, 220, 0.92);
+  border-color: rgba(9, 9, 8, 0.18);
+  color: var(--ink);
+}
+.card__scrim {
+  background: linear-gradient(180deg, rgba(7, 7, 6, 0.4) 0%, rgba(7, 7, 6, 0) 26%, rgba(7, 7, 6, 0.08) 46%, rgba(7, 7, 6, 0.94) 100%);
+}
+.ledger__mark {
+  width: 88px;
+  height: 44px;
+  margin-bottom: 6px;
+  color: var(--ink);
+  opacity: 0.85;
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+}
+.ledger__row:hover .ledger__mark {
+  opacity: 1;
+  transform: translateX(4px);
+}
+.ledger__mark .lm-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.75s var(--ease-out);
+}
+.ledger__row:hover .ledger__mark .lm-stroke--accent {
+  stroke-dashoffset: 100;
+  animation: lm-draw 0.7s var(--ease-out) forwards;
+}
+.ledger__mark .lm-bar {
+  transform-origin: center bottom;
+  transition: transform 0.45s var(--ease-out);
+}
+.ledger__row:hover .ledger__mark .lm-bar:nth-of-type(4) {
+  transform: scaleY(1.06);
+}
+.ledger__mark .lm-dot {
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-out);
+}
+.ledger__row:hover .ledger__mark .lm-dot {
+  transform: scale(1.22);
+}
+@keyframes lm-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger__row:hover .ledger__mark,
+  .ledger__row:hover .ledger__mark .lm-dot,
+  .ledger__row:hover .ledger__mark .lm-bar {
+    transform: none;
+  }
+  .ledger__row:hover .ledger__mark .lm-stroke--accent {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

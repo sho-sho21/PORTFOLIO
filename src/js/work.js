@@ -9,6 +9,7 @@ function filters() {
   const buttons = $$('[data-filter]');
   const list = $('[data-index-list]');
   const empty = $('[data-index-empty]');
+  const countEl = $('[data-index-count]');
   if (!list) return;
   const items = $$('.index__item', list);
   let running = null;
@@ -26,8 +27,16 @@ function filters() {
       running?.progress(1);
       const state = Flip.getState(items);
       const h0 = list.offsetHeight;
-      items.forEach((it) => (it.style.display = shows(it) ? '' : 'none'));
-      empty.hidden = items.some(shows);
+      let shownCount = 0;
+      items.forEach((it) => {
+        const on = shows(it);
+        it.style.display = on ? '' : 'none';
+        if (on) shownCount++;
+      });
+      if (countEl) {
+        countEl.textContent = `Showing ${shownCount} of ${items.length} production${items.length === 1 ? '' : 's'}`;
+      }
+      empty.hidden = shownCount > 0;
       if (reduced) {
         ScrollTrigger.refresh();
         return;
