@@ -75,6 +75,78 @@ export const SHOSHO_FLOW = [
 
 export const SHOSHO_STACK = ['Nemotron 3 Ultra', 'Ollama (self-hosted)', 'Claude', 'FastAPI', 'PostgreSQL + RLS', 'Passkeys', 'Razorpay + UPI', 'Playwright'];
 
+// High-resolution interactive walkthrough chapters built from real 2880x1800 desktop
+// and 780x1688 mobile release-build captures (synthetic Pinewood Retreat demo data).
+export const WALKTHROUGH_CHAPTERS = [
+  {
+    id: 'ask',
+    n: '01',
+    short: 'Ask SHOSHO',
+    title: 'Ask SHOSHO',
+    desktop: 'shosho-ask-desktop',
+    mobile: 'shosho-ask-mobile',
+    line: 'Plain questions answered straight from the workspace, using only the tools the assistant is allowed to call.',
+    pins: [
+      { n: '1', x: '29%', y: '21%', label: 'Plain query', text: '“Who replied to our offsite emails today?”' },
+      { n: '2', x: '29%', y: '26%', label: 'Scoped tool trace', text: 'Reads outreach unibox list in 0.0 s — no unrestricted DB access.' },
+      { n: '3', x: '29%', y: '34%', label: 'Grounded answer', text: 'Summarises Asha Mehta & Kavya Nair and offers reviewable drafts.' },
+    ],
+  },
+  {
+    id: 'outreach',
+    n: '02',
+    short: 'Outreach',
+    title: 'Outreach & Approval Gate',
+    desktop: 'shosho-outreach-desktop',
+    mobile: 'shosho-outreach-mobile',
+    line: 'Warmed mailboxes, A/B variants, and hash-bound approval before any contact enrols or a sequence activates.',
+    pins: [
+      { n: '1', x: '50%', y: '21%', label: 'Hash-bound gate', text: 'Sequences stay in Draft until a person approves enrollment.' },
+      { n: '2', x: '38%', y: '48%', label: 'A/B variants', text: 'Sent, replied, bounced, and unsubscribe metrics side by side.' },
+      { n: '3', x: '83%', y: '82%', label: 'Mailbox health', text: 'Health 100 · encrypted vault · hard 50/day cap.' },
+    ],
+  },
+  {
+    id: 'conversations',
+    n: '03',
+    short: 'Unibox',
+    title: 'Conversations (Unibox)',
+    desktop: 'shosho-conversations-desktop',
+    mobile: 'shosho-conversations-mobile',
+    line: 'Every connected mailbox in one inbox. A reply immediately stops the sequence; AI drafts, a human hits send.',
+    pins: [
+      { n: '1', x: '86%', y: '34%', label: 'Stop on reply', text: 'Detected replies halt follow-ups automatically.' },
+      { n: '2', x: '78%', y: '66%', label: 'Human-in-the-loop', text: '“Draft with AI” prepares text; edit freely before sending.' },
+    ],
+  },
+  {
+    id: 'crm',
+    n: '04',
+    short: 'CRM',
+    title: 'CRM Pipeline',
+    desktop: 'shosho-crm-kanban-desktop',
+    mobile: 'shosho-crm-kanban-mobile',
+    line: 'Deals tracked across New, Contacted, Replied, Proposal sent, and Negotiating — synced live with Ask SHOSHO.',
+    pins: [
+      { n: '1', x: '27%', y: '58%', label: 'Northwind Tech', text: 'Leadership offsite · 35 people · ₹4,20,000.' },
+      { n: '2', x: '60%', y: '58%', label: 'Lumen Labs', text: 'Annual sales kick-off · ₹6,50,000 · Replied.' },
+    ],
+  },
+  {
+    id: 'work',
+    n: '05',
+    short: 'Team & Handover',
+    title: 'Team Work & Specialist Handover',
+    desktop: 'shosho-work-desktop',
+    mobile: 'shosho-work-mobile',
+    line: 'Shared tasks, owners, and blockers — plus fixed-price Specialist Handover paid in tokens after admin approval.',
+    pins: [
+      { n: '1', x: '46%', y: '53%', label: 'Priority queue', text: 'Follow-ups and deal blockers assigned by owner.' },
+      { n: '2', x: '52%', y: '83%', label: 'Specialist Handover', text: 'Human QA, workflows, and builds priced cleanly in tokens.' },
+    ],
+  },
+];
+
 // Product screens captured from the release build with synthetic demo data (no real clients). Files come from media-src/ via npm run images.
 export const SHOSHO_SHOTS = {
   lead: { name: 'shosho-ask-desktop', title: 'Ask SHOSHO', line: 'Plain questions, answered from the workspace: the assistant reads the inbox with the tools it is allowed and says what it found.' },
@@ -127,11 +199,11 @@ export const PROJECTS = [
     outcome:
       'Built, packaged and priced for India, with human approval designed into every step. Now opening to its first clients.',
     roleShort: 'Co-founder & MD',
-    metric: { value: 'Live demo', label: 'customer walkthrough inside' },
+    metric: { value: '2880px', label: 'interactive UI walkthrough inside' },
     credits: ['0→1 Venture', 'AI Product', 'Pricing & Packaging', 'Brand & UX', 'Client Ops'],
     links: [
       { label: 'Explore Asoterik', url: 'https://asoterik.pages.dev', external: true },
-      { label: 'Walkthrough on Google Drive', url: 'https://drive.google.com/file/d/1kNDYs0MNQfnBZSkdijfAX30QbZBaFX_5/view?usp=sharing', external: true },
+      { label: 'Open interactive tour', url: '#walkthrough', external: false },
     ],
   },
   {

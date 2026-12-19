@@ -2,7 +2,7 @@
 // and injects the result, so each page ships as real, crawlable HTML.
 import IMAGES from './images.json';
 import {
-  SITE, PROFILE, ASOTERIK, WALKTHROUGH, SHOSHO_FLOW, SHOSHO_STACK, SHOSHO_SHOTS, LENSES, PROJECTS, FILMS,
+  SITE, PROFILE, ASOTERIK, WALKTHROUGH_CHAPTERS, SHOSHO_FLOW, SHOSHO_STACK, SHOSHO_SHOTS, LENSES, PROJECTS, FILMS,
   STATS, MANIFESTO, TIMELINE, LAB, CONTACT_INTENTS, PAGES, projectById, nextProject,
 } from './site.js';
 
@@ -225,20 +225,63 @@ const secHead = (left, right = '') =>
 
 /* ───────────────────────── shared blocks ───────────────────────── */
 function player() {
+  const first = WALKTHROUGH_CHAPTERS[0];
   return `
-  <figure class="screen" data-player data-embed="${WALKTHROUGH.embed}">
-    <div class="screen__reel mono" aria-hidden="true"><span>Reel 01</span><span class="screen__rec"><i></i>SHOSHO · Customer walkthrough</span><span data-timecode>00:00:00:00</span></div>
-    <div class="screen__frame">
-      <button class="screen__poster" type="button" data-cursor="Play" aria-label="Play the SHOSHO customer walkthrough. Loads the Google Drive player.">
-        <span class="screen__grid" aria-hidden="true"></span>
-        <span class="screen__mark" aria-hidden="true">${SHOSHO_MARK}</span>
-        <span class="screen__title" aria-hidden="true"><span class="mono">Now screening</span><span class="screen__name">The SHOSHO<br><em>walkthrough</em></span></span>
-        <span class="screen__play" aria-hidden="true">${icon('play')}</span>
-        <span class="screen__hint mono" aria-hidden="true">Play · from Google Drive</span>
-      </button>
+  <section class="wt" data-walkthrough data-wt-view="desktop" aria-label="Interactive high-resolution SHOSHO OS product walkthrough">
+    <div class="wt__top">
+      <span class="wt__brand mono"><span class="wt__dot" aria-hidden="true"></span><span>SHOSHO OS · Live UI Tour (<span data-wt-res>2880×1800</span>)</span></span>
+      <div class="wt__controls">
+        <div class="wt__toggle" role="group" aria-label="Preview viewport">
+          <button type="button" class="wt__mode is-active" aria-pressed="true" data-wt-mode="desktop">Desktop</button>
+          <button type="button" class="wt__mode" aria-pressed="false" data-wt-mode="mobile">Phone</button>
+        </div>
+        <button type="button" class="wt__icon-btn is-playing" aria-pressed="true" aria-label="Pause walkthrough tour" data-wt-play><span data-wt-play-label>Pause</span></button>
+        <button type="button" class="wt__icon-btn" aria-label="Open full-resolution screenshot" data-wt-zoom>Inspect ↗</button>
+      </div>
     </div>
-    <figcaption class="screen__foot mono"><span>A real product screen recording</span><a href="${WALKTHROUGH.share}" ${ext}>Open in Drive ${icon('ne')}</a></figcaption>
-  </figure>`;
+    <div class="wt__stage" data-wt-stage>
+      ${WALKTHROUGH_CHAPTERS.map(
+        (ch, i) => `<div class="wt__slide${i === 0 ? ' is-active' : ''}" data-wt-slide="${ch.id}" data-wt-title="${esc(ch.title)}" data-wt-line="${esc(ch.line)}" data-wt-alt="${esc(`SHOSHO OS ${ch.title} screen (synthetic Pinewood Retreat demo data)`)}" data-wt-desktop-full="${B}img/${ch.desktop}-1920.webp" data-wt-mobile-full="${B}img/${ch.mobile}.jpg" aria-hidden="${i !== 0}">
+          <div class="wt__media--desktop">${pic(ch.desktop, { alt: `SHOSHO OS ${ch.title} desktop UI (synthetic demo data)`, sizes: '(max-width: 900px) 100vw, 72vw', low: true, pos: '50% 0%' })}</div>
+          <div class="wt__media--mobile"><div class="wt__phone-shell">${pic(ch.mobile, { alt: `SHOSHO OS ${ch.title} mobile UI (synthetic demo data)`, sizes: '(max-width: 900px) 62vw, 240px', low: true, pos: '50% 0%' })}</div></div>
+          <div class="wt__pins" aria-label="${esc(ch.title)} interface callouts">
+            ${ch.pins
+              .map(
+                (pin, k) => `<button type="button" class="wt__pin${k === 0 ? ' is-active' : ''}" style="--x:${pin.x};--y:${pin.y}" aria-pressed="${k === 0}" aria-label="${esc(`${pin.label}: ${pin.text}`)}" data-wt-pin data-wt-pin-label="${esc(pin.label)}" data-wt-pin-text="${esc(pin.text)}">${pin.n}</button>`,
+              )
+              .join('')}
+          </div>
+        </div>`,
+      ).join('')}
+    </div>
+    <div class="wt__progress" aria-hidden="true"><i data-wt-progress></i></div>
+    <div class="wt__meta">
+      <div class="wt__copy">
+        <div class="wt__title-row"><h3 class="wt__title" data-wt-title>${esc(first.title)}</h3><span class="wt__counter mono" data-wt-counter>01 / 0${WALKTHROUGH_CHAPTERS.length}</span></div>
+        <p class="wt__line" data-wt-line>${esc(first.line)}</p>
+        <p class="wt__hotspot" data-wt-hotspot-text aria-live="polite">${esc(`${first.pins[0].label}: ${first.pins[0].text}`)}</p>
+      </div>
+      <div class="wt__arrows">
+        <button type="button" class="wt__arrow" aria-label="Previous screen" data-wt-prev>${icon('r', 'flip')}</button>
+        <button type="button" class="wt__arrow" aria-label="Next screen" data-wt-next>${icon('r')}</button>
+      </div>
+    </div>
+    <div class="wt__tabs" role="tablist" aria-label="SHOSHO OS walkthrough chapters">
+      ${WALKTHROUGH_CHAPTERS.map(
+        (ch, i) => `<button type="button" role="tab" class="wt__tab${i === 0 ? ' is-active' : ''}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-wt-tab="${ch.id}"><span class="wt__tab-n mono">${ch.n}</span><span class="wt__tab-t">${esc(ch.short)}</span></button>`,
+      ).join('')}
+    </div>
+    <div class="wt__foot mono">
+      <span>Actual release-build captures · synthetic demo data (Pinewood Retreat)</span>
+      <span>Click numbered pins to inspect UI · Inspect ↗ for full resolution</span>
+    </div>
+  </section>`;
+}
+
+function routingLab() {
+  return `<div class="routing-lab-wrap" data-routing-lab>
+    <p class="mono">Interactive SHOSHO routing schematic · ${SHOSHO_FLOW.map((s) => s.title).join(' → ')}</p>
+  </div>`;
 }
 
 function flow() {
@@ -379,7 +422,7 @@ function home() {
           </div>
           <div class="venture__screen" id="walkthrough" data-reveal="screen">${player()}</div>
         </div>
-        ${flow()}
+        ${routingLab()}
       </div>
       ${stack()}
     </section>
@@ -539,7 +582,7 @@ function caseFeature(p) {
           ${secHead('(04) Screening', 'Product walkthrough')}
           <h2 class="display-m" data-split>See it <em>work.</em></h2>
           <div class="feature__screen" data-reveal="screen">${player()}</div>
-          ${flow()}
+          ${routingLab()}
           ${shots()}
           <div class="principles">
             ${ASOTERIK.principles
@@ -548,14 +591,19 @@ function caseFeature(p) {
               )
               .join('')}
           </div>
-          <div class="asu" data-reveal>
-            <div class="asu__mark mono" aria-hidden="true">ASU</div>
-            <div class="asu__copy">
-              <span class="mono">Behind the scenes</span>
-              <h3>ASU, the operator that never touches production.</h3>
-              <p>ASU is Asoterik's internal AI operator. It watches how SHOSHO behaves, tests changes in its own isolated workspace and proposes fixes. It is not customer-facing, it never works inside a client's workspace, and nothing it builds ships without an independent check and a founder's approval.</p>
+          <div class="asu asu--interactive" data-reveal>
+            <div class="asu__top">
+              <div class="asu__copy">
+                <div class="asu__mark mono" aria-hidden="true">ASU</div>
+                <span class="mono">Behind the scenes</span>
+                <h3>ASU, the operator that never touches production.</h3>
+                <p>ASU is Asoterik's internal AI operator. It watches how SHOSHO behaves, tests changes in its own isolated workspace and proposes fixes. It is not customer-facing, it never works inside a client's workspace, and nothing it builds ships without an independent check and a founder's approval.</p>
+              </div>
+              <figure class="asu__mascot">${pic('mood-shosho-mascot', { alt: "SHOSHO's desktop mascot: a meditating wolf in a red robe above a mountain ridge", sizes: '(max-width: 900px) 80vw, 30vw' })}<figcaption class="mono">The desktop app's mascot</figcaption></figure>
             </div>
-            <figure class="asu__mascot">${pic('mood-shosho-mascot', { alt: "SHOSHO's desktop mascot: a meditating wolf in a red robe above a mountain ridge", sizes: '(max-width: 900px) 80vw, 30vw' })}<figcaption class="mono">The desktop app's mascot</figcaption></figure>
+            <div class="asu__sandbox" data-asu-sandbox>
+              <p class="mono">Interactive ASU isolation blueprint · isolated sandbox vs. production boundary</p>
+            </div>
           </div>
         </div>
         ${stack()}
@@ -791,7 +839,7 @@ function caseStudy(id) {
     <section class="credits section container">
       ${secHead(p.gallery ? '(06) Stage credits' : '(05) Stage credits', p.period)}
       <ul class="credits__list">${p.credits.map((c) => `<li data-reveal>${c}</li>`).join('')}</ul>
-      ${p.links.length ? `<div class="credits__links" data-reveal>${p.links.map((l, i) => btn(l.label, l.url, { kind: i === 0 ? 'primary' : 'ghost', icon: 'ne', external: true })).join('')}</div>` : ''}
+      ${p.links.length ? `<div class="credits__links" data-reveal>${p.links.map((l, i) => btn(l.label, l.url, { kind: i === 0 ? 'primary' : 'ghost', icon: l.external ? 'ne' : 'up', external: l.external })).join('')}</div>` : ''}
     </section>
 
     <a class="next" href="${B}${n.slug}" data-cursor="Next">

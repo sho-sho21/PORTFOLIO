@@ -322,8 +322,8 @@ html.is-failsafe .hero__plate-img {
 }
 .venture__grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(40px, 6vw, 110px);
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+  gap: clamp(32px, 5vw, 88px);
   margin-top: clamp(48px, 6vw, 96px);
   align-items: start;
 }

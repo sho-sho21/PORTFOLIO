@@ -1,10 +1,13 @@
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/case.css';
+import '../styles/walkthrough.css';
+import '../styles/shosho-labs.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
-import { initPlayers, initLightbox } from './core/player.js';
-import { initFlows } from './core/flow.js';
+import { initLightbox } from './core/player.js';
+import { initWalkthroughs } from './core/walkthrough.js';
+import { initRoutingLabs, initAsuSandboxes } from './core/shosho-labs.js';
 
 /* RBP: a packet travels the wire and lights each tool as it arrives. */
 function pipeline() {
@@ -81,8 +84,9 @@ function opsToggle() {
 }
 
 boot(() => {
-  initPlayers();
-  initFlows();
+  initWalkthroughs();
+  initRoutingLabs();
+  initAsuSandboxes();
   initLightbox();
   pipeline();
   opsToggle();

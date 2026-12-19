@@ -1,10 +1,12 @@
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/home.css';
+import '../styles/walkthrough.css';
+import '../styles/shosho-labs.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, SplitText, reduced, $, $$ } from './core/motion.js';
-import { initPlayers } from './core/player.js';
-import { initFlows } from './core/flow.js';
+import { initWalkthroughs } from './core/walkthrough.js';
+import { initRoutingLabs } from './core/shosho-labs.js';
 import { CONTACT_INTENTS, PROFILE } from '../content/site.js';
 
 const html = document.documentElement;
@@ -318,8 +320,8 @@ function stagePill() {
 
 boot(() => {
   hero();
-  initPlayers();
-  initFlows();
+  initWalkthroughs();
+  initRoutingLabs();
   reel();
   ledger();
   composer();
