@@ -1,0 +1,205 @@
+/* ═══ v6-2: Six Scroll-Driven Visual Genres ══════════════════════
+   Each CV chapter carries its own authentic palette, hairline
+   border, accent, and ultra-subtle atmospheric texture.
+   Transitions are strictly GPU-safe (opacity + background-color)
+   with zero layout reflows and zero heavy shadow repaints. */
+
+:root {
+  --border: var(--line);
+  --texture: none;
+  --genre-tint: transparent;
+  --genre-opacity: 0;
+  --genre-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dim: rgba(236, 231, 220, 0.56); /* >= 5.1:1 WCAG AA on obsidian */
+}
+
+[data-theme='light'] {
+  --dim: rgba(9, 9, 8, 0.6); /* >= 5.0:1 WCAG AA on warm paper */
+}
+
+/* ── 1. AI & Ventures (Asoterik / SHOSHO & ASU) ──────────────── */
+[data-genre='ai'],
+body[data-active-genre='ai'] {
+  --bg: #080907;
+  --surface: #11130e;
+  --fg: #ece7dc;
+  --muted: rgba(236, 231, 220, 0.74);
+  --dim: rgba(236, 231, 220, 0.58);
+  --accent: #d6fffd;
+  --border: rgba(214, 255, 253, 0.16);
+  --line: rgba(214, 255, 253, 0.12);
+  --line-strong: rgba(214, 255, 253, 0.24);
+  --texture: linear-gradient(rgba(214, 255, 253, 0.048) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 255, 253, 0.048) 1px, transparent 1px);
+  --genre-tint: radial-gradient(62% 55% at 78% 18%, rgba(214, 255, 253, 0.095), transparent 72%);
+  --genre-opacity: 1;
+}
+
+/* ── 2. Data, Domains & Growth Ops (Namekart × RBP / MegoForex) */
+[data-genre='ops'],
+body[data-active-genre='ops'] {
+  --bg: #0b0b08;
+  --surface: #151410;
+  --fg: #ece7dc;
+  --muted: rgba(236, 231, 220, 0.74);
+  --dim: rgba(236, 231, 220, 0.58);
+  --accent: #c9a84c;
+  --border: rgba(201, 168, 76, 0.2);
+  --line: rgba(201, 168, 76, 0.14);
+  --line-strong: rgba(201, 168, 76, 0.28);
+  --texture: repeating-linear-gradient(0deg, rgba(201, 168, 76, 0.045) 0 1px, transparent 1px 40px);
+  --genre-tint: radial-gradient(60% 52% at 84% 12%, rgba(201, 168, 76, 0.12), transparent 70%);
+  --genre-opacity: 1;
+}
+
+/* ── 3. Hospitality & Brand Turnaround (Amarys & Hygge, Manali) */
+[data-genre='hospitality'],
+body[data-active-genre='hospitality'] {
+  --bg: #ece7dc;
+  --surface: #e3dcd0;
+  --fg: #090908;
+  --muted: rgba(9, 9, 8, 0.72);
+  --dim: rgba(9, 9, 8, 0.6);
+  --accent: #b8281a;
+  --border: rgba(37, 60, 47, 0.18);
+  --line: rgba(9, 9, 8, 0.14);
+  --line-strong: rgba(9, 9, 8, 0.28);
+  --texture: radial-gradient(rgba(37, 60, 47, 0.055) 1px, transparent 1px);
+  --genre-tint: radial-gradient(62% 52% at 18% 8%, rgba(37, 60, 47, 0.075), transparent 68%);
+  --genre-opacity: 1;
+}
+
+/* ── 4. Industrial & Ground Ops (Laxmi Eent Udyog, Pilani) ──── */
+[data-genre='industrial'],
+body[data-active-genre='industrial'] {
+  --bg: #0e1011;
+  --surface: #15191b;
+  --fg: #ece7dc;
+  --muted: rgba(236, 231, 220, 0.74);
+  --dim: rgba(236, 231, 220, 0.58);
+  --accent: #e26b4a;
+  --border: rgba(226, 107, 74, 0.2);
+  --line: rgba(236, 231, 220, 0.12);
+  --line-strong: rgba(226, 107, 74, 0.3);
+  --texture: linear-gradient(rgba(226, 107, 74, 0.052) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 107, 74, 0.052) 1px, transparent 1px);
+  --genre-tint: radial-gradient(62% 52% at 20% 24%, rgba(226, 107, 74, 0.115), transparent 72%);
+  --genre-opacity: 1;
+}
+
+/* ── 5. Product, Language & Archive (Toto Infotainment) ─────── */
+[data-genre='archive'],
+body[data-active-genre='archive'] {
+  --bg: #0f1110;
+  --surface: #161d24;
+  --fg: #ece7dc;
+  --muted: rgba(236, 231, 220, 0.76);
+  --dim: rgba(236, 231, 220, 0.58);
+  --accent: #dfc07b;
+  --border: rgba(223, 192, 123, 0.18);
+  --line: rgba(223, 192, 123, 0.13);
+  --line-strong: rgba(223, 192, 123, 0.26);
+  --texture: radial-gradient(rgba(223, 192, 123, 0.052) 1px, transparent 1px);
+  --genre-tint: radial-gradient(66% 58% at 75% 15%, rgba(25, 42, 62, 0.62), transparent 74%);
+  --genre-opacity: 1;
+}
+
+/* ── 6. Cinema & Creative Leadership (TFPS, IIT Kharagpur) ──── */
+[data-genre='cinema'],
+body[data-active-genre='cinema'] {
+  --bg: #141310;
+  --surface: #1c1a15;
+  --fg: #ece7dc;
+  --muted: rgba(236, 231, 220, 0.74);
+  --dim: rgba(236, 231, 220, 0.58);
+  --accent: #e3c56f;
+  --border: rgba(201, 168, 76, 0.22);
+  --line: rgba(201, 168, 76, 0.16);
+  --line-strong: rgba(201, 168, 76, 0.32);
+  --texture: repeating-linear-gradient(90deg, rgba(201, 168, 76, 0.036) 0 1px, transparent 1px 64px);
+  --genre-tint: radial-gradient(66% 56% at 50% 10%, rgba(201, 168, 76, 0.13), transparent 72%);
+  --genre-opacity: 1;
+}
+
+/* Keep smooth background crossfade on scroll without reflow/shadow repaints. */
+body {
+  background-color: var(--bg);
+  transition: background-color 0.75s var(--genre-ease), color 0.5s var(--genre-ease);
+}
+
+/* Let body background + fixed GPU-only .genre-veil show through case & genre sections. */
+main.case,
+.case[data-case-theme='paper'],
+.case[data-case-theme='cinema'],
+section[data-genre]:not(.ledger):not(.closing):not(.hero):not(.reel) {
+  background-color: transparent;
+}
+.case[data-case-theme='paper'] {
+  --dim: rgba(9, 9, 8, 0.6);
+}
+
+/* Dedicated GPU-only atmospheric wash behind page content */
+.genre-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s var(--genre-ease);
+  background-image: var(--genre-tint), var(--texture);
+  background-size: 100% 100%, 48px 48px;
+}
+
+body[data-active-genre]:not([data-active-genre='default']) .genre-veil {
+  opacity: 1;
+}
+
+/* Ensure main content sits cleanly above the ambient veil */
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep Stage Pill indicator dot synced to the active genre accent */
+.stage-pill__dot {
+  background: var(--genre-dot, var(--vermilion));
+  transition: background-color 0.45s var(--genre-ease);
+}
+
+/* Respect light-mode buttons/links inside hospitality paper sections */
+body[data-active-genre='hospitality'] .stage-pill {
+  background: rgba(236, 231, 220, 0.88);
+  border-color: rgba(9, 9, 8, 0.16);
+  color: rgba(9, 9, 8, 0.74);
+}
+body[data-active-genre='hospitality'] .stage-pill__act {
+  color: var(--ink);
+}
+
+/* Ensure the Home reel stays obsidian base while showing card hover tints */
+.reel[data-genre] {
+  background: var(--obsidian);
+}
+.reel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--reel-ambient, transparent);
+  transition: opacity 0.55s var(--genre-ease);
+}
+.reel.is-previewing::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .genre-veil,
+  section[data-genre],
+  .reel::before,
+  .stage-pill__dot {
+    transition: none !important;
+  }
+}

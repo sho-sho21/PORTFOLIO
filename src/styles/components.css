@@ -367,15 +367,19 @@
   aspect-ratio: 1;
   color: var(--vermilion-ink);
 }
+.case-hero__media .poster__seal {
+  top: 22%;
+}
 .poster__seal svg {
   width: 100%;
   height: 100%;
+  overflow: visible;
   animation: spin 28s linear infinite;
 }
 .poster__seal text {
   font-family: var(--f-mono);
-  font-size: 10.4px;
-  letter-spacing: 0.18em;
+  font-size: 8.6px;
+  letter-spacing: 0.12em;
   fill: currentColor;
 }
 .poster__seal span {

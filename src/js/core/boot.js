@@ -4,6 +4,7 @@
 import { initScroll, ScrollTrigger, scrollTo } from './motion.js';
 import { initChrome, initLightZones } from './chrome.js';
 import { initReveals } from './reveal.js';
+import { initGenres } from './genres.js';
 
 export function boot(pageInit) {
   const html = document.documentElement;
@@ -11,6 +12,7 @@ export function boot(pageInit) {
     initScroll();
     initChrome();
     pageInit?.();
+    initGenres();
     initLightZones();
     initReveals();
     ScrollTrigger.sort();

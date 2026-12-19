@@ -3,6 +3,7 @@ import '../styles/components.css';
 import '../styles/home.css';
 import '../styles/walkthrough.css';
 import '../styles/shosho-labs.css';
+import '../styles/genres.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, SplitText, reduced, $, $$ } from './core/motion.js';
 import { initWalkthroughs } from './core/walkthrough.js';

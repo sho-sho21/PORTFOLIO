@@ -1,6 +1,7 @@
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/work.css';
+import '../styles/genres.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, Flip, reduced, finePointer, $, $$ } from './core/motion.js';
 

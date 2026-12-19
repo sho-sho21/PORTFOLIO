@@ -6,6 +6,7 @@ import '../styles/shosho-labs.css';
 import '../styles/ops-labs.css';
 import '../styles/craft-labs.css';
 import '../styles/archive-labs.css';
+import '../styles/genres.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 import { initLightbox } from './core/player.js';

@@ -1,6 +1,7 @@
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/dossier.css';
+import '../styles/genres.css';
 import { boot } from './core/boot.js';
 import { ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 

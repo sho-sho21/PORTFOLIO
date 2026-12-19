@@ -123,7 +123,7 @@ export function poster(kind) {
       <div class="poster__top mono"><span>Manali · Himachal Pradesh</span><span>Reel 03</span></div>
       <svg class="poster__ridge" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 L46 62 L70 80 L118 22 L150 58 L176 40 L214 86 L252 30 L290 70 L318 52 L360 92 L400 64"/><path class="poster__ridge-2" d="M0 118 L60 88 L104 104 L160 70 L212 100 L268 76 L330 106 L400 90"/></svg>
       <div class="poster__word">Amarys<span>&amp; Hygge Home</span></div>
-      <div class="poster__seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="seal-arc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#seal-arc">HIDDEN GEM OF THE YEAR · MAKEMYTRIP · </textPath></text></svg><span>★</span></div>
+      <div class="poster__seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="seal-arc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text textLength="264" lengthAdjust="spacing"><textPath href="#seal-arc">HIDDEN GEM OF THE YEAR · MAKEMYTRIP ·</textPath></text></svg><span>★</span></div>
       <div class="poster__bottom"><span class="poster__line">A brand turnaround, from menu to map.</span></div>
     </div>`;
   }
@@ -477,10 +477,20 @@ const stack = () =>
     .map(() => `<span class="marquee__set">${SHOSHO_STACK.map((s) => `<span>${s}</span><i>✦</i>`).join('')}</span>`)
     .join('')}</div></div>`;
 
+const CASE_GENRE = {
+  'shosho-asu': 'ai',
+  'rbp-megoforex': 'ops',
+  'amarys-hygge': 'hospitality',
+  'laxmi-eent': 'industrial',
+  'toto-infotainment': 'archive',
+  tfps: 'cinema',
+};
+
 function reelCard(p) {
   const g = PROJECT_GENRES[p.id] || { label: p.discipline, color: '#e63926', text: '#ece7dc' };
+  const cg = CASE_GENRE[p.id] || 'default';
   return `
-  <a class="card" href="${B}${p.slug}" data-cursor="View case" data-theme-card="${p.theme}" style="--genre:${g.color};--genre-text:${g.text}">
+  <a class="card" href="${B}${p.slug}" data-cursor="View case" data-theme-card="${p.theme}" data-card-genre="${cg}" style="--genre:${g.color};--genre-text:${g.text}">
     <span class="card__media"><span class="card__inner" data-card-inner>${media(p, { sizes: '(max-width: 900px) 82vw, 34vw', alt: '', low: true })}</span><span class="card__scrim" aria-hidden="true"></span></span>
     <span class="card__no" aria-hidden="true">${p.no}</span>
     <span class="card__genre mono" aria-hidden="true"><i class="card__genre-dot"></i>${g.label}</span>
@@ -534,7 +544,7 @@ function home() {
       </div>
     </section>
 
-    <section class="venture section" id="asoterik" data-act="II" data-act-name="The Company">
+    <section class="venture section" id="asoterik" data-act="II" data-act-name="The Company" data-genre="ai">
       <div class="container">
         ${secHead('(02) The company', `<a href="${ASOTERIK.url}" ${ext} class="u-link">${ASOTERIK.display} ${icon('ne')}</a>`)}
         <h2 class="display-l venture__title" data-split>Practical AI for <em>growing</em> businesses.</h2>
@@ -559,7 +569,7 @@ function home() {
       ${stack()}
     </section>
 
-    <section class="reel" id="work" data-act="III" data-act-name="Selected Work" data-reel>
+    <section class="reel" id="work" data-act="III" data-act-name="Selected Work" data-genre="ops" data-reel>
       <div class="reel__pin" data-reel-pin>
         <div class="reel__head container">
           <div>
@@ -584,7 +594,7 @@ function home() {
       </div>
     </section>
 
-    <section class="ledger section" data-theme="light" data-act="IV" data-act-name="The Ledger">
+    <section class="ledger section" data-theme="light" data-act="IV" data-act-name="The Ledger" data-genre="hospitality">
       <div class="container">
         ${secHead('(04) The ledger', 'From the record · 2022 – 2026')}
         <h2 class="display-l ledger__title" data-split>Numbers I can <em>stand behind.</em></h2>
@@ -613,7 +623,7 @@ function home() {
       </div>
     </section>
 
-    <section class="closing section" id="contact" data-act="V" data-act-name="Contact">
+    <section class="closing section" id="contact" data-act="V" data-act-name="Contact" data-genre="default">
       <div class="container">
         ${secHead('(05) Contact', 'Replies within a day')}
         <h2 class="closing__title" data-split-lines><span>Let's build</span><span>something <em>real.</em></span></h2>
@@ -900,8 +910,9 @@ function caseStudy(id) {
   const heroMedia = p.poster
     ? poster(p.poster)
     : pic(p.hero, { alt: p.gallery?.[0]?.cap || p.title, sizes: '100vw', eager: true });
+  const cg = CASE_GENRE[p.id] || 'default';
   return `
-  <main id="main" class="case case--${p.id}" data-case-theme="${p.theme}">
+  <main id="main" class="case case--${p.id}" data-case-theme="${p.theme}" data-genre-page="${cg}" data-genre="${cg}">
     <header class="case-hero" id="top">
       <div class="case-hero__top container">
         <a class="mono link-back" href="${B}work.html">${icon('r', 'flip')} All work</a>
@@ -1125,7 +1136,7 @@ function dossier() {
       </a>
     </section>
 
-    <section class="d-lab section" id="lab" data-theme="carbon">
+    <section class="d-lab section" id="lab" data-theme="carbon" data-genre="ai">
       <div class="container d-lab__grid">
         <div class="d-lab__copy">
           ${secHead('(Lab) Side quests', 'Local workstation')}
