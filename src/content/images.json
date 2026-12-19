@@ -221,6 +221,111 @@
     ],
     "tone": "rgb(248,248,248)"
   },
+  "shosho-ask-desktop": {
+    "w": 2880,
+    "h": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-ask-mobile": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      480,
+      780
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-conversations-desktop": {
+    "w": 2880,
+    "h": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-conversations-mobile": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      480,
+      780
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-crm-kanban-desktop": {
+    "w": 2880,
+    "h": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-crm-kanban-mobile": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      480,
+      780
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-outreach-desktop": {
+    "w": 2880,
+    "h": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-outreach-mobile": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      480,
+      780
+    ],
+    "tone": "rgb(24,24,24)"
+  },
+  "shosho-work-desktop": {
+    "w": 2880,
+    "h": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "tone": "rgb(8,8,8)"
+  },
+  "shosho-work-mobile": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      480,
+      780
+    ],
+    "tone": "rgb(24,24,24)"
+  },
   "tfps-core": {
     "w": 1920,
     "h": 775,

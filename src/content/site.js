@@ -64,7 +64,7 @@ export const SHOSHO_FLOW = [
   {
     n: '02',
     title: 'Draft, then approve',
-    line: 'AI drafts the outreach on our own server. Nothing sends until a person approves it.',
+    line: 'AI drafts the outreach on paid, metered models or on our own server. Nothing sends until a person approves it.',
   },
   {
     n: '03',
@@ -73,7 +73,19 @@ export const SHOSHO_FLOW = [
   },
 ];
 
-export const SHOSHO_STACK = ['Ollama (self-hosted)', 'Claude', 'Gemini', 'FastMCP', 'FastAPI', 'PostgreSQL', 'Passkeys', 'UPI billing'];
+export const SHOSHO_STACK = ['Nemotron 3 Ultra', 'Ollama (self-hosted)', 'Claude', 'FastAPI', 'PostgreSQL + RLS', 'Passkeys', 'Razorpay + UPI', 'Playwright'];
+
+// Product screens captured from the release build with synthetic demo data (no real clients). Files come from media-src/ via npm run images.
+export const SHOSHO_SHOTS = {
+  lead: { name: 'shosho-ask-desktop', title: 'Ask SHOSHO', line: 'Plain questions, answered from the workspace: the assistant reads the inbox with the tools it is allowed and says what it found.' },
+  grid: [
+    { name: 'shosho-crm-kanban-desktop', title: 'CRM pipeline', line: 'Deals on a drag-and-drop board; every move is saved and logged.' },
+    { name: 'shosho-conversations-desktop', title: 'Conversations', line: 'Every mailbox in one inbox; a reply stops the sequence.' },
+    { name: 'shosho-outreach-desktop', title: 'Outreach', line: 'Sequences, mailboxes and results in one place.' },
+    { name: 'shosho-work-desktop', title: 'Team work', line: 'Tasks, owners and blockers for the whole team, plus Specialist Handover for work a person should do.' },
+  ],
+  phone: ['shosho-ask-mobile', 'shosho-crm-kanban-mobile', 'shosho-conversations-mobile', 'shosho-work-mobile'],
+};
 
 export const LENSES = [
   { id: 'all', label: 'All' },
@@ -108,8 +120,8 @@ export const PROJECTS = [
       'Co-founded Asoterik and lead it as Managing Director: strategy, positioning, pricing and client operations.',
       'Ran on-ground discovery with hospitality and SMB operators to find the daily workflows that actually cost them deals.',
       "Set SHOSHO's product direction around three rules: human approvals, operational clarity, measurable outcomes.",
-      'Designed the three-plan model (Base, Pro, Max, priced in INR) and the UPI billing flow for Indian businesses.',
-      'Work with my co-founder and CTO on a local-first architecture: AI on our own server, paid APIs only under hard caps.',
+      'Designed the three-plan model (Base, Pro, Max, priced in INR) with UPI and Razorpay billing, prepaid token top-ups and Specialist Handover: fixed-price work from our team, paid in tokens once a client admin approves.',
+      'Work with my co-founder and CTO on the architecture: client AI on paid, metered models with one fallback and a hard 20% cost cap (or on our own server), and each client walled off from the others with PostgreSQL row-level security.',
       'Direct ASU, our internal AI operator, which tests and improves SHOSHO in an isolated workspace. Nothing ships without a human sign-off.',
     ],
     outcome:

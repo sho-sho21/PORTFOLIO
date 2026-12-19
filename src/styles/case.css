@@ -1047,3 +1047,20 @@ body:has(.case[data-case-theme='cinema']) {
     aspect-ratio: 16 / 9;
   }
 }
+
+/* SHOSHO product screens */
+.shots { margin-top: clamp(56px, 7vw, 110px); display: grid; gap: clamp(16px, 2vw, 28px); }
+.shots__label { color: var(--muted); }
+.shot { display: grid; gap: 12px; margin: 0; }
+.shot .pic { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--carbon); }
+.shot .pic img { width: 100%; height: auto; display: block; }
+.shot figcaption { display: grid; gap: 4px; }
+.shot figcaption b { font-family: var(--f-display); font-weight: 700; font-size: clamp(18px, 1.4vw, 22px); letter-spacing: -0.02em; }
+.shot figcaption span { color: var(--muted); max-width: 60ch; }
+.shots__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.shots__phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); max-width: 980px; }
+.shot--phone .pic { border-radius: 18px; }
+@media (max-width: 900px) {
+  .shots__grid { grid-template-columns: 1fr; }
+  .shots__phones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

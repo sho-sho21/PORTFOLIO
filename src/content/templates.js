@@ -2,7 +2,7 @@
 // and injects the result, so each page ships as real, crawlable HTML.
 import IMAGES from './images.json';
 import {
-  SITE, PROFILE, ASOTERIK, WALKTHROUGH, SHOSHO_FLOW, SHOSHO_STACK, LENSES, PROJECTS, FILMS,
+  SITE, PROFILE, ASOTERIK, WALKTHROUGH, SHOSHO_FLOW, SHOSHO_STACK, SHOSHO_SHOTS, LENSES, PROJECTS, FILMS,
   STATS, MANIFESTO, TIMELINE, LAB, CONTACT_INTENTS, PAGES, projectById, nextProject,
 } from './site.js';
 
@@ -515,6 +515,20 @@ function work() {
   ${footer()}`;
 }
 
+function shots() {
+  const S = SHOSHO_SHOTS;
+  const fig = (x, sizes, cls = '') =>
+    `<figure class="shot ${cls}" data-reveal>${pic(x.name, { alt: `SHOSHO ${x.title} screen (synthetic demo data)`, sizes })}<figcaption><b>${x.title}</b><span>${x.line}</span></figcaption></figure>`;
+  return `<div class="shots">
+    <p class="shots__label mono">Inside the product · synthetic demo data</p>
+    ${fig(S.lead, '(max-width: 900px) 100vw, 80vw', 'shot--lead')}
+    <div class="shots__grid">${S.grid.map((x) => fig(x, '(max-width: 900px) 100vw, 40vw')).join('')}</div>
+    <div class="shots__phones" aria-label="The same screens on a phone">${S.phone
+      .map((n) => `<figure class="shot shot--phone" data-reveal>${pic(n, { alt: 'SHOSHO on a phone (synthetic demo data)', sizes: '(max-width: 900px) 45vw, 18vw' })}</figure>`)
+      .join('')}</div>
+  </div>`;
+}
+
 /* ───────────────────────── case studies ───────────────────────── */
 function caseFeature(p) {
   switch (p.id) {
@@ -526,6 +540,7 @@ function caseFeature(p) {
           <h2 class="display-m" data-split>See it <em>work.</em></h2>
           <div class="feature__screen" data-reveal="screen">${player()}</div>
           ${flow()}
+          ${shots()}
           <div class="principles">
             ${ASOTERIK.principles
               .map(
