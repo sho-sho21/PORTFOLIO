@@ -527,12 +527,15 @@ function home() {
             </div>
           </div>
           <div class="hero__slot" data-hero-slot>
-            <div class="hero__plate" data-hero-plate>
+            <div class="hero__plate" data-hero-plate data-cursor="Focus" role="button" tabindex="0" aria-label="Plate 01: Shaurya Thakur portrait — click to trigger shutter">
               <div class="hero__plate-img" data-hero-img>${pic('portrait-hero', { alt: 'Shaurya Thakur in silhouette at golden hour', sizes: '(max-width: 900px) 210vw, 100vw', eager: true, pos: '72% 30%' })}</div>
+              <span class="hero__lens-glow" data-hero-glow aria-hidden="true"></span>
+              <span class="hero__reticle" data-hero-reticle aria-hidden="true"><i></i></span>
+              <span class="hero__shutter" data-hero-shutter aria-hidden="true"></span>
               <span class="hero__plate-shade" data-hero-shade aria-hidden="true"></span>
             </div>
             <span class="hero__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="hero__slate mono" aria-hidden="true"><span>Plate 01 · 35mm</span><span>22.31° N · 87.31° E</span></span>
+            <span class="hero__slate mono" aria-hidden="true"><span data-hero-slate-a>Plate 01 · 35mm</span><span data-hero-slate-b>22.31° N · 87.31° E</span></span>
           </div>
         </div>
         <div class="hero__word hero__word--last" aria-hidden="true" data-word="last"><span class="hero__word-in" data-fit-follow>${PROFILE.last}</span></div>

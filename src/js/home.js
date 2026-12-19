@@ -5,13 +5,20 @@ import '../styles/walkthrough.css';
 import '../styles/shosho-labs.css';
 import '../styles/genres.css';
 import { boot } from './core/boot.js';
-import { gsap, ScrollTrigger, SplitText, reduced, $, $$ } from './core/motion.js';
+import { gsap, ScrollTrigger, SplitText, reduced, finePointer, $, $$ } from './core/motion.js';
 import { initWalkthroughs } from './core/walkthrough.js';
 import { initRoutingLabs } from './core/shosho-labs.js';
 import { CONTACT_INTENTS, PROFILE } from '../content/site.js';
 
 const html = document.documentElement;
 const fontsReady = (ms) => Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, ms))]);
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+const afterPaint = (fn) => {
+  requestAnimationFrame(() => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 140 });
+    else setTimeout(fn, 1);
+  });
+};
 
 /* ═══ Act I · Opening ════════════════════════════════════════════
    SHAURYA / THAKUR fill the stage; the 35mm plate sits between them.
@@ -51,10 +58,10 @@ function hero() {
   fit();
   ScrollTrigger.addEventListener('refreshInit', fit);
 
-  /* Opening sequence */
+  /* Opening sequence — waits for first paint + tight font cap to prevent frame-1 stutter */
   if (!reduced) {
-    const delay = html.classList.contains('is-arriving') ? 0.45 : 0.15;
-    fontsReady(1500).then(() => {
+    const delay = html.classList.contains('is-arriving') ? 0.35 : 0.08;
+    Promise.all([fontsReady(900), nextFrame()]).then(() => {
       let played = false;
       $$('.hero__word-in', root).forEach((word, k) => {
         SplitText.create(word, {
@@ -64,14 +71,16 @@ function hero() {
           onSplit(self) {
             gsap.set(word, { visibility: 'visible' });
             if (played) return undefined;
+            gsap.set(self.chars, { willChange: 'transform, opacity' });
             return gsap.from(self.chars, {
               yPercent: 112,
               rotate: 7,
               opacity: 0,
-              duration: 1.5,
+              duration: 1.35,
               ease: 'expo.out',
-              stagger: 0.045,
-              delay: delay + k * 0.16,
+              stagger: 0.04,
+              delay: delay + k * 0.14,
+              clearProps: 'willChange',
               onComplete: () => {
                 if (k === 1) played = true;
               },
@@ -79,11 +88,12 @@ function hero() {
           },
         });
       });
-      gsap.fromTo(plateImg, { clipPath: 'inset(100% 0% 0% 0%)', visibility: 'visible' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', delay: delay + 0.25, clearProps: 'clipPath' });
-      gsap.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: delay + 0.35, clearProps: 'scale' });
-      gsap.fromTo($$('[data-intro]', root), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: delay + 0.75, clearProps: 'transform' });
+      gsap.fromTo(plateImg, { clipPath: 'inset(100% 0% 0% 0%)', visibility: 'visible', willChange: 'clip-path' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', delay: delay + 0.18, clearProps: 'clipPath,willChange' });
+      gsap.fromTo(img, { scale: 1.24, willChange: 'transform' }, { scale: 1, duration: 2.1, ease: 'expo.out', delay: delay + 0.25, clearProps: 'scale,willChange' });
+      gsap.fromTo($$('[data-intro]', root), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.15, ease: 'expo.out', stagger: 0.08, delay: delay + 0.55, clearProps: 'transform' });
     });
   }
+  heroOptical(root);
   if (reduced) return;
 
   const mm = gsap.matchMedia();
@@ -157,6 +167,109 @@ function hero() {
     gsap.to(first, { xPercent: -14, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to(last, { xPercent: 14, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
   });
+}
+
+/* Tactile 35mm optical plate layer: velocity-reactive sheen, subtle depth parallax,
+   corner bracket tension, live offset readout, and shutter click pulse. */
+function heroOptical(root) {
+  const slot = $('[data-hero-slot]', root);
+  const plate = $('[data-hero-plate]', root);
+  const plateImg = $('[data-hero-img]', root);
+  const glow = $('[data-hero-glow]', root);
+  const reticle = $('[data-hero-reticle]', root);
+  const shutter = $('[data-hero-shutter]', root);
+  const slateA = $('[data-hero-slate-a]', root);
+  const slateB = $('[data-hero-slate-b]', root);
+  if (!slot || !plate || !plateImg) return;
+
+  let altTag = false;
+  const baseA = slateA?.textContent || 'Plate 01 · 35mm';
+  const baseB = slateB?.textContent || '22.31° N · 87.31° E';
+
+  const fireShutter = () => {
+    altTag = !altTag;
+    if (slateA) slateA.textContent = altTag ? 'KGP · Golden Hour' : baseA;
+    if (slateB && !slot.classList.contains('is-focused')) {
+      slateB.textContent = altTag ? 'f/1.8 · 1/1000 · ISO 200' : baseB;
+    }
+    if (shutter && !reduced) {
+      gsap.killTweensOf(shutter);
+      gsap.fromTo(shutter, { opacity: 0.65 }, { opacity: 0, duration: 0.36, ease: 'power2.out' });
+    }
+  };
+  plate.addEventListener('click', fireShutter);
+  plate.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fireShutter();
+    }
+  });
+
+  if (!finePointer || reduced) return;
+
+  const qImgX = gsap.quickTo(plateImg, 'x', { duration: 0.55, ease: 'power3.out' });
+  const qImgY = gsap.quickTo(plateImg, 'y', { duration: 0.55, ease: 'power3.out' });
+  const qGlowX = glow ? gsap.quickTo(glow, 'x', { duration: 0.4, ease: 'power3.out' }) : null;
+  const qGlowY = glow ? gsap.quickTo(glow, 'y', { duration: 0.4, ease: 'power3.out' }) : null;
+  const qGlowO = glow ? gsap.quickTo(glow, 'opacity', { duration: 0.35, ease: 'power2.out' }) : null;
+  const qRetX = reticle ? gsap.quickTo(reticle, 'x', { duration: 0.25, ease: 'power3.out' }) : null;
+  const qRetY = reticle ? gsap.quickTo(reticle, 'y', { duration: 0.25, ease: 'power3.out' }) : null;
+  const qRetO = reticle ? gsap.quickTo(reticle, 'opacity', { duration: 0.25, ease: 'power2.out' }) : null;
+
+  let lastX = 0;
+  let lastY = 0;
+  let hasPrev = false;
+
+  const onEnter = () => {
+    slot.classList.add('is-focused');
+    qGlowO?.(0.32);
+    qRetO?.(0.82);
+  };
+  const onMove = (e) => {
+    if (window.scrollY > window.innerHeight * 0.28) return;
+    const r = plate.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    const dx = hasPrev ? e.clientX - lastX : 0;
+    const dy = hasPrev ? e.clientY - lastY : 0;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    hasPrev = true;
+    const speed = Math.min(1, Math.hypot(dx, dy) / 28);
+
+    qImgX(-nx * 9);
+    qImgY(-ny * 7);
+    qGlowX?.(nx * r.width * 0.42);
+    qGlowY?.(ny * r.height * 0.42);
+    qGlowO?.(0.26 + speed * 0.34);
+    qRetX?.(nx * r.width * 0.36);
+    qRetY?.(ny * r.height * 0.36);
+
+    if (slateB) {
+      const fx = nx >= 0 ? `+${nx.toFixed(2)}` : nx.toFixed(2);
+      const fy = ny >= 0 ? `+${ny.toFixed(2)}` : ny.toFixed(2);
+      slateB.textContent = `${fx} · ${fy} EV`;
+    }
+  };
+  const onLeave = () => {
+    slot.classList.remove('is-focused');
+    hasPrev = false;
+    qImgX(0);
+    qImgY(0);
+    qGlowX?.(0);
+    qGlowY?.(0);
+    qGlowO?.(0);
+    qRetX?.(0);
+    qRetY?.(0);
+    qRetO?.(0);
+    if (slateB) slateB.textContent = altTag ? 'f/1.8 · 1/1000 · ISO 200' : baseB;
+  };
+
+  plate.addEventListener('pointerenter', onEnter);
+  plate.addEventListener('pointermove', onMove, { passive: true });
+  plate.addEventListener('pointerleave', onLeave);
+  ScrollTrigger.create({ trigger: root, start: 'top+=60 top', onEnter: onLeave });
 }
 
 /* ═══ Act III · The reel ═════════════════════════════════════════ */
@@ -320,11 +433,15 @@ function stagePill() {
 }
 
 boot(() => {
+  // Frame-1 pinned scenes only: keeps layout & scroll offsets deterministic.
   hero();
-  initWalkthroughs();
-  initRoutingLabs();
   reel();
-  ledger();
-  composer();
   stagePill();
+  // Defer below-the-fold heavy widgets until after first paint settles.
+  afterPaint(() => {
+    initWalkthroughs();
+    initRoutingLabs();
+    ledger();
+    composer();
+  });
 });

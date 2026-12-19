@@ -24,7 +24,16 @@ export function boot(pageInit) {
 
   const loaded = (fn) =>
     document.readyState === 'complete' ? fn() : window.addEventListener('load', fn, { once: true });
-  const refresh = () => ScrollTrigger.refresh();
+  let refreshRaf = 0;
+  let refreshTimer = 0;
+  const refresh = () => {
+    if (refreshRaf) return;
+    refreshRaf = requestAnimationFrame(() => {
+      refreshRaf = 0;
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 40);
+    });
+  };
   document.fonts?.ready.then(refresh);
   loaded(refresh);
 

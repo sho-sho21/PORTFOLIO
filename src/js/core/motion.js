@@ -21,10 +21,15 @@ export const getLenis = () => lenis;
 
 export function initScroll() {
   if (reduced) return null;
+  if (!finePointer) {
+    // Keep mobile/touch scrolling 100% native with zero Lenis overhead.
+    gsap.ticker.lagSmoothing(500, 33);
+    return null;
+  }
   lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
+  gsap.ticker.lagSmoothing(500, 33);
   return lenis;
 }
 
