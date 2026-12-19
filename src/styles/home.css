@@ -431,9 +431,14 @@ html.is-failsafe .hero__plate-img {
 .card .poster__bottom {
   display: none;
 }
-/* In a reel card the title sits at the bottom, so only the OPS watermark shows. */
+/* In a reel card the title sits at the bottom, so frame the SVG art cleanly above it. */
+.card .poster--rbp .poster__art {
+  top: 6%;
+  bottom: auto;
+  height: 62%;
+}
 .card .poster--rbp .poster__fx {
-  top: 32%;
+  top: 24%;
 }
 .card .poster--rbp .poster__tracks {
   display: none;

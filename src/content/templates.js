@@ -58,12 +58,62 @@ export function poster(kind) {
   }
   if (kind === 'rbp') {
     return `<div class="poster poster--rbp" role="img" aria-label="Namekart domain data operations and RBP Finivis × MegoForex outbound growth">
-      <div class="poster__fx" aria-hidden="true">OPS</div>
+      <div class="poster__grid-gold" aria-hidden="true"></div>
+      <svg class="poster__art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="rbp-ray" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c9a84c" stop-opacity="0.12"/>
+            <stop offset="55%" stop-color="#c9a84c" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#78e5ad" stop-opacity="0.92"/>
+          </linearGradient>
+          <linearGradient id="rbp-bus" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c9a84c" stop-opacity="0.35"/>
+            <stop offset="72%" stop-color="#c9a84c" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#e63926" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <!-- Upper track: Domain Signal Funnel (100k+ -> filtered high-signal) -->
+        <g opacity="0.9">
+          <path d="M90 92 C210 92, 260 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.14" stroke-width="1"/>
+          <path d="M90 108 C210 108, 265 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.2" stroke-width="1"/>
+          <path d="M90 124 C215 124, 270 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.28" stroke-width="1.2"/>
+          <path d="M90 140 C220 140, 275 156, 510 156" fill="none" stroke="url(#rbp-ray)" stroke-width="1.8"/>
+          <path d="M90 156 L510 156" fill="none" stroke="url(#rbp-ray)" stroke-width="2.2"/>
+          <path d="M90 172 C220 172, 275 156, 510 156" fill="none" stroke="url(#rbp-ray)" stroke-width="1.8"/>
+          <path d="M90 188 C215 188, 270 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.28" stroke-width="1.2"/>
+          <path d="M90 204 C210 204, 265 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.2" stroke-width="1"/>
+          <path d="M90 220 C210 220, 260 156, 510 156" fill="none" stroke="#c9a84c" stroke-opacity="0.14" stroke-width="1"/>
+          <!-- 4 precision aperture gates -->
+          <line x1="185" y1="88" x2="185" y2="122" stroke="#c9a84c" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="185" y1="190" x2="185" y2="224" stroke="#c9a84c" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="275" y1="106" x2="275" y2="136" stroke="#c9a84c" stroke-opacity="0.7" stroke-width="1.5"/>
+          <line x1="275" y1="176" x2="275" y2="206" stroke="#c9a84c" stroke-opacity="0.7" stroke-width="1.5"/>
+          <line x1="365" y1="122" x2="365" y2="144" stroke="#c9a84c" stroke-opacity="0.85" stroke-width="1.5"/>
+          <line x1="365" y1="168" x2="365" y2="190" stroke="#c9a84c" stroke-opacity="0.85" stroke-width="1.5"/>
+          <circle cx="510" cy="156" r="11" fill="#0c0b09" stroke="#78e5ad" stroke-width="2"/>
+          <circle cx="510" cy="156" r="4" fill="#78e5ad"/>
+          <circle cx="90" cy="108" r="2.2" fill="#c9a84c" fill-opacity="0.55"/>
+          <circle cx="90" cy="140" r="2.2" fill="#c9a84c" fill-opacity="0.75"/>
+          <circle cx="90" cy="156" r="2.8" fill="#ece7dc"/>
+          <circle cx="90" cy="172" r="2.2" fill="#c9a84c" fill-opacity="0.75"/>
+          <circle cx="90" cy="204" r="2.2" fill="#c9a84c" fill-opacity="0.55"/>
+        </g>
+        <!-- Lower track: 4-Node Outbound & CRM Signal Bus -->
+        <g>
+          <line x1="120" y1="264" x2="480" y2="264" stroke="#c9a84c" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4 6"/>
+          <line x1="120" y1="264" x2="480" y2="264" stroke="url(#rbp-bus)" stroke-width="2"/>
+          <circle cx="120" cy="264" r="9" fill="#0c0b09" stroke="#c9a84c" stroke-width="1.8"/>
+          <circle cx="120" cy="264" r="2.8" fill="#c9a84c"/>
+          <circle cx="240" cy="264" r="9" fill="#0c0b09" stroke="#c9a84c" stroke-width="1.8"/>
+          <circle cx="240" cy="264" r="2.8" fill="#c9a84c"/>
+          <circle cx="360" cy="264" r="9" fill="#0c0b09" stroke="#c9a84c" stroke-width="1.8"/>
+          <circle cx="360" cy="264" r="2.8" fill="#c9a84c"/>
+          <circle cx="480" cy="264" r="11" fill="#0c0b09" stroke="#e63926" stroke-width="2"/>
+          <circle cx="480" cy="264" r="4" fill="#e63926"/>
+        </g>
+      </svg>
+      <div class="poster__fx poster__fx--subtle" aria-hidden="true">OPS</div>
       <div class="poster__top mono"><span>Namekart · RBP Finivis × MegoForex</span><span>Data &amp; Commercial Ops</span></div>
-      <div class="poster__tracks" aria-hidden="true">
-        <div class="poster__track"><b>01 · Namekart</b><span>100,000+ daily domain records · ranked &amp; priced</span></div>
-        <div class="poster__track"><b>02 · RBP Finivis</b><span>Outbound CRM pipeline · 2 web launches (FFMC)</span></div>
-      </div>
       <div class="poster__bottom"><span class="poster__line">Two ops tracks, built to run.</span><span class="mono">Reel 02 · 2025–26</span></div>
     </div>`;
   }
@@ -614,19 +664,19 @@ function caseFeature(p) {
         <div class="container">
           ${secHead('(04A) Namekart Private Limited', 'Sep 2025 – Jun 2026 · Remote')}
           <h2 class="display-m" data-split>100,000+ daily records, <em>ranked.</em></h2>
-          <ol class="domain-stages">
-            ${p.domainStages
-              .map(
-                (d) => `<li class="domain-stage" data-reveal><span class="mono">${d.k}</span><h3>${d.name}</h3><p>${d.line}</p></li>`,
-              )
-              .join('')}
-          </ol>
+          <div class="olab-wrap" data-domain-funnel>
+            <ol class="domain-stages">
+              ${p.domainStages
+                .map(
+                  (d) => `<li class="domain-stage" data-reveal><span class="mono">${d.k}</span><h3>${d.name}</h3><p>${d.line}</p></li>`,
+                )
+                .join('')}
+            </ol>
+          </div>
           <div class="feature__divider"></div>
           ${secHead('(04B) RBP Finivis × MegoForex', 'Four tools, one flow · Sep – Oct 2026')}
           <h2 class="display-m" data-split>From a cold list to a <em>warm chat.</em></h2>
-          <div class="pipeline" data-pipeline>
-            <svg class="pipeline__wire" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="2" x2="1000" y2="2"/><line class="pipeline__wire-live" x1="0" y1="2" x2="1000" y2="2" data-pipeline-line/></svg>
-            <span class="pipeline__packet" aria-hidden="true" data-packet></span>
+          <div class="olab-wrap" data-growth-pipeline>
             <ol class="pipeline__nodes">
               ${p.pipeline
                 .map(

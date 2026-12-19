@@ -3,11 +3,13 @@ import '../styles/components.css';
 import '../styles/case.css';
 import '../styles/walkthrough.css';
 import '../styles/shosho-labs.css';
+import '../styles/ops-labs.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 import { initLightbox } from './core/player.js';
 import { initWalkthroughs } from './core/walkthrough.js';
 import { initRoutingLabs, initAsuSandboxes } from './core/shosho-labs.js';
+import { initDomainFunnels, initGrowthPipelines } from './core/ops-labs.js';
 
 /* RBP: a packet travels the wire and lights each tool as it arrives. */
 function pipeline() {
@@ -87,6 +89,8 @@ boot(() => {
   initWalkthroughs();
   initRoutingLabs();
   initAsuSandboxes();
+  initDomainFunnels();
+  initGrowthPipelines();
   initLightbox();
   pipeline();
   opsToggle();
