@@ -694,18 +694,20 @@ function caseFeature(p) {
         <div class="container">
           ${secHead('(04) The spread', 'Every touchpoint, one voice')}
           <h2 class="display-m" data-split>From the menu <em>to the map.</em></h2>
-          <div class="spread">
-            <div class="spread__award" data-reveal>
-              <div class="seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="seal-big" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><text><textPath href="#seal-big">HIDDEN GEM OF THE YEAR · MAKEMYTRIP · HIDDEN GEM OF THE YEAR · </textPath></text></svg><span>★</span></div>
-              <p class="spread__award-k mono">Recognition</p>
-              <p class="spread__award-v">Hidden Gem <em>of the Year</em></p>
-              <p class="spread__award-by">MakeMyTrip</p>
+          <div class="clab-wrap" data-hospitality-map>
+            <div class="spread">
+              <div class="spread__award" data-reveal>
+                <div class="seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="seal-big" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><text><textPath href="#seal-big">HIDDEN GEM OF THE YEAR · MAKEMYTRIP · HIDDEN GEM OF THE YEAR · </textPath></text></svg><span>★</span></div>
+                <p class="spread__award-k mono">Recognition</p>
+                <p class="spread__award-v">Hidden Gem <em>of the Year</em></p>
+                <p class="spread__award-by">MakeMyTrip</p>
+              </div>
+              <ol class="touchpoints">
+                ${p.touchpoints
+                  .map((t, i) => `<li data-reveal><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${t.k}</b><span>${t.v}</span></li>`)
+                  .join('')}
+              </ol>
             </div>
-            <ol class="touchpoints">
-              ${p.touchpoints
-                .map((t, i) => `<li data-reveal><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${t.k}</b><span>${t.v}</span></li>`)
-                .join('')}
-            </ol>
           </div>
         </div>
       </section>`;
@@ -715,34 +717,8 @@ function caseFeature(p) {
         <div class="container">
           ${secHead('(04) Before / after', 'Paper register vs. Excel ops')}
           <h2 class="display-m" data-split>The same floor, <em>two systems.</em></h2>
-          <div class="ops-toggle" data-ops>
-            <div class="ops-toggle__switch" role="group" aria-label="Compare record systems">
-              <button type="button" class="ops-toggle__btn is-active" aria-pressed="true" data-ops-mode="paper">Paper register</button>
-              <button type="button" class="ops-toggle__btn" aria-pressed="false" data-ops-mode="excel">Excel ops</button>
-              <span class="ops-toggle__thumb" aria-hidden="true"></span>
-            </div>
-            <div class="ops-sheet" data-ops-sheet data-mode="paper">
-              <div class="ops-sheet__paper" aria-hidden="true">
-                <span class="ops-sheet__scrawl" style="--w:72%"></span><span class="ops-sheet__scrawl" style="--w:54%"></span><span class="ops-sheet__scrawl ops-sheet__scrawl--x" style="--w:66%"></span><span class="ops-sheet__scrawl" style="--w:80%"></span><span class="ops-sheet__scrawl" style="--w:47%"></span><span class="ops-sheet__scrawl ops-sheet__scrawl--x" style="--w:59%"></span><span class="ops-sheet__scrawl" style="--w:76%"></span>
-              </div>
-              <div class="ops-sheet__grid" aria-hidden="true">
-                <div class="ops-sheet__h mono"><span>Date</span><span>Batch</span><span>Units</span><span>Account</span><span>Status</span></div>
-                ${[
-                  ['Mon', 'B-14', '15,200', 'BITS Pilani', 'Dispatched'],
-                  ['Tue', 'B-15', '15,050', 'Institutional', 'Dispatched'],
-                  ['Wed', 'B-16', '15,400', 'BITS Pilani', 'Loading'],
-                  ['Thu', 'B-17', '15,100', 'Local trade', 'Drying'],
-                ]
-                  .map((r) => `<div class="ops-sheet__r">${r.map((c) => `<span>${c}</span>`).join('')}</div>`)
-                  .join('')}
-              </div>
-              <dl class="ops-sheet__facts">
-                <div><dt class="mono">Workflow</dt><dd data-ops-text="paper">Manual cross-checks between registers</dd><dd data-ops-text="excel" hidden>One structured sheet per batch, auditable</dd></div>
-                <div><dt class="mono">Reconciliation</dt><dd data-ops-text="paper">Slow, error-prone, end of week</dd><dd data-ops-text="excel" hidden>Faster, with corrective SOPs</dd></div>
-                <div><dt class="mono">Scale</dt><dd>15,000+ units a day · 70–80 people</dd></div>
-              </dl>
-            </div>
-            <p class="mono ops-toggle__note">Illustrative layout · sample rows</p>
+          <div class="clab-wrap" data-kiln-ops>
+            <p class="mono">Interactive kiln-to-BITS-Pilani supply blueprint · Paper register vs. Excel ops · 15,000+ units/day</p>
           </div>
         </div>
       </section>`;

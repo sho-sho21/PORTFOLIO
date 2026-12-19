@@ -443,6 +443,16 @@ html.is-failsafe .hero__plate-img {
 .card .poster--rbp .poster__tracks {
   display: none;
 }
+/* Keep Amarys wordmark cleanly above .card__body and inside parallax bleed. */
+.card .poster--amarys .poster__word {
+  top: 44%;
+  font-size: 22cqmin;
+}
+.card .poster--amarys .poster__seal {
+  top: 10%;
+  right: 12cqw;
+  width: max(76px, 24cqmin);
+}
 .card__scrim {
   position: absolute;
   inset: 0;
