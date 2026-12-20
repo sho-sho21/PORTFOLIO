@@ -1,17 +1,25 @@
 import '../styles/base.css';
+import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/dossier.css';
-import '../styles/genres.css';
+import '../styles/illustrations.css';
+import '../styles/systems-diagrams.css';
+import '../styles/village-footer.css';
 import { boot } from './core/boot.js';
 import { ScrollTrigger, reduced, $, $$ } from './core/motion.js';
+import { initSystemsDiagrams } from './core/systems-diagrams.js';
+import { initVillageFooter } from './core/village-footer.js';
 
-/* Credits roll: each credit lights up as it rolls past. */
+/* Credits roll: keep items clearly readable, highlighting active rows on scroll. */
 function roll() {
-  if (reduced) return;
+  if (reduced) {
+    $$('[data-roll-item]').forEach((item) => item.classList.add('is-lit'));
+    return;
+  }
   for (const item of $$('[data-roll-item]')) {
     ScrollTrigger.create({
       trigger: item,
-      start: 'top 80%',
+      start: 'top 90%',
       onEnter: () => item.classList.add('is-lit'),
       onLeaveBack: () => item.classList.remove('is-lit'),
     });
@@ -28,11 +36,11 @@ function terminal() {
       setTimeout(() => {
         l.style.opacity = '1';
         if (i === lines.length - 1) term.classList.add('is-typed');
-      }, i * 65),
+      }, i * 40),
     );
   };
   if (reduced) term.classList.add('is-typed');
-  else ScrollTrigger.create({ trigger: term, start: 'top 78%', once: true, onEnter: typeIn });
+  else ScrollTrigger.create({ trigger: term, start: 'top 82%', once: true, onEnter: typeIn });
 
   const out = $('[data-terminal-out]', term);
   const run = $('[data-terminal-run]', term);
@@ -44,7 +52,7 @@ function terminal() {
     '(simulated run of the simplified script)',
   ];
   run?.addEventListener('click', () => {
-    if (run.disabled) return;
+    if (run.disabled || !out) return;
     run.disabled = true;
     out.replaceChildren();
     session.forEach((text, i) =>
@@ -56,7 +64,7 @@ function terminal() {
           out.appendChild(line);
           if (i === session.length - 1) run.disabled = false;
         },
-        reduced ? 0 : 200 + i * 430,
+        reduced ? 0 : 120 + i * 260,
       ),
     );
   });
@@ -120,7 +128,9 @@ function disciplines() {
 }
 
 boot(() => {
+  initSystemsDiagrams();
   roll();
   disciplines();
   terminal();
+  initVillageFooter();
 });

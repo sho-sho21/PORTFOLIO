@@ -452,7 +452,7 @@ function buildHospitalityDesktopSvg(sealPathId, riverId) {
         <polygon points="24,0 4,4 0,0 4,-4" fill="#253c2f" opacity="0.5"/>
         <polygon points="-24,0 -4,4 0,0 -4,-4" fill="#253c2f" opacity="0.5"/>
         <circle r="3" fill="#c9a84c" stroke="#253c2f" stroke-width="0.8"/>
-        <text x="0" y="-39" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#253c2f">N</text>
+        <text x="0" y="-39" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="600" fill="#253c2f">N</text>
         <text x="41" y="3" text-anchor="middle" font-family="monospace" font-size="8" fill="#564e41">E</text>
         <text x="0" y="45" text-anchor="middle" font-family="monospace" font-size="8" fill="#564e41">S</text>
         <text x="-41" y="3" text-anchor="middle" font-family="monospace" font-size="8" fill="#564e41">W</text>
@@ -463,14 +463,14 @@ function buildHospitalityDesktopSvg(sealPathId, riverId) {
         <circle cx="806" cy="86" r="59" fill="#f4f0e6" opacity="0.92" stroke="#8f6b20" stroke-width="1.2"/>
         <circle cx="806" cy="86" r="55" fill="none" stroke="#b8281a" stroke-width="1.1" stroke-dasharray="3 2.5"/>
         <g class="hm__seal-ring">
-          <text font-family="monospace" font-size="8.6" font-weight="700" letter-spacing="1.65" fill="#b8281a">
+          <text font-family="monospace" font-size="8.6" font-weight="600" letter-spacing="1.65" fill="#b8281a">
             <textPath href="#${sealPathId}" startOffset="0%">MAKEMYTRIP · HIDDEN GEM OF THE YEAR · </textPath>
           </text>
         </g>
         <circle cx="806" cy="86" r="32" fill="#b8281a"/>
         <circle cx="806" cy="86" r="28" fill="none" stroke="#e8cf86" stroke-width="0.9"/>
         <polygon points="806,66 814,76 806,86 798,76" fill="#e8cf86"/>
-        <text x="806" y="101" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" letter-spacing="1.4" fill="#fbf8f1">AWARD</text>
+        <text x="806" y="101" text-anchor="middle" font-family="monospace" font-size="8" font-weight="600" letter-spacing="1.4" fill="#fbf8f1">AWARD</text>
       </g>
 
       <!-- Editorial Valley Labels -->
@@ -504,7 +504,7 @@ function buildHospitalityMobileSvg(sealId) {
     return `
       <g data-hm-mpin="${idx}" class="hm__pin">
         <circle cx="${tp.mx}" cy="${tp.my}" r="${active ? 9 : 6.5}" fill="${active ? '#b8281a' : '#253c2f'}" stroke="#f4f0e6" stroke-width="1.6"/>
-        <text x="${tp.mx}" y="${tp.my + 3}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="700" fill="#f4f0e6">${tp.num}</text>
+        <text x="${tp.mx}" y="${tp.my + 3}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="600" fill="#f4f0e6">${tp.num}</text>
       </g>
     `;
   }).join('');
@@ -525,8 +525,8 @@ function buildHospitalityMobileSvg(sealId) {
       <g transform="translate(362, 34)">
         <circle r="24" fill="#b8281a" stroke="#8f6b20" stroke-width="1.5"/>
         <circle r="20" fill="none" stroke="#e8cf86" stroke-width="0.9" stroke-dasharray="2 2"/>
-        <text x="0" y="-2" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#fbf8f1">HIDDEN</text>
-        <text x="0" y="7" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#e8cf86">GEM</text>
+        <text x="0" y="-2" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="600" fill="#fbf8f1">HIDDEN</text>
+        <text x="0" y="7" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="600" fill="#e8cf86">GEM</text>
       </g>
 
       <!-- Layered ridges -->
@@ -565,7 +565,6 @@ function mountHospitalityMap(root) {
   ).join('');
 
   root.classList.add('clab', 'hm');
-  root.setAttribute('data-theme', 'light');
   root.innerHTML = `
     <div class="hm__head">
       <div class="hm__eyebrow">
@@ -1000,9 +999,9 @@ function buildKilnBlueprintSvg() {
         />
         <!-- Corner drafting ticks -->
         <path d="M${st.x} 48 L${st.x} 38 L${st.x + 10} 38 M${st.x + 134} 38 L${st.x + 144} 38 L${st.x + 144} 48" fill="none" stroke="#e26b4a" stroke-width="1.2" opacity="0.7"/>
-        <text x="${st.x + 12}" y="58" font-family="monospace" font-size="10.5" font-weight="700" fill="#dfc26e">${st.num}</text>
+        <text x="${st.x + 12}" y="58" font-family="monospace" font-size="10.5" font-weight="600" fill="#dfc26e">${st.num}</text>
         <g transform="translate(${st.x + 41}, 54)">${renderStationGlyph(st.id)}</g>
-        <text x="${st.cx}" y="118" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#ece7dc">${escapeHtml(st.name)}</text>
+        <text x="${st.cx}" y="118" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#ece7dc">${escapeHtml(st.name)}</text>
         <text x="${st.cx}" y="136" text-anchor="middle" font-family="monospace" font-size="10" fill="#9ea5a8">${escapeHtml(st.sub)}</text>
       </g>
     `
@@ -1030,18 +1029,18 @@ function buildKilnBlueprintSvg() {
         <line x1="664" y1="184" x2="700" y2="191" stroke="#ff8570" stroke-width="2.2" stroke-dasharray="4 4"/>
         <line x1="744" y1="177" x2="786" y2="184" stroke="#ff8570" stroke-width="2.2" stroke-dasharray="4 4"/>
 
-        <text x="546" y="209" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#ff8570">UNRECONCILED</text>
-        <text x="726" y="209" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#ff8570">WEEK-END LAG</text>
+        <text x="546" y="209" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="600" fill="#ff8570">UNRECONCILED</text>
+        <text x="726" y="209" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="600" fill="#ff8570">RECON. DELAY</text>
       </g>
 
       <!-- ? Discrepancy Beacon Flags (Paper mode) -->
       <g class="ko__flag">
         <circle cx="546" cy="184" r="12" fill="#e63926" stroke="#ece7dc" stroke-width="1.5"/>
-        <text x="546" y="188.5" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#ece7dc">?</text>
+        <text x="546" y="188.5" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="#ece7dc">?</text>
       </g>
       <g class="ko__flag">
         <circle cx="726" cy="184" r="12" fill="#e63926" stroke="#ece7dc" stroke-width="1.5"/>
-        <text x="726" y="188.5" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#ece7dc">?</text>
+        <text x="726" y="188.5" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="#ece7dc">?</text>
       </g>
 
       <!-- EXCEL OPS MODE: locked emerald straight rail + GPU flowing batch diamonds -->

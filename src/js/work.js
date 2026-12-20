@@ -1,11 +1,16 @@
 import '../styles/base.css';
+import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/work.css';
-import '../styles/genres.css';
+import '../styles/ascii.css';
+import '../styles/illustrations.css';
+import '../styles/village-footer.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, Flip, reduced, finePointer, $, $$ } from './core/motion.js';
+import { initAsciiScenes } from './core/ascii-scenes.js';
+import { initVillageFooter } from './core/village-footer.js';
 
-/* Filters: rows re-flow with Flip; the list's height eases so the page never jumps. */
+/* Filters: rows re-flow smoothly with Flip; height eases cleanly without jumps. */
 function filters() {
   const buttons = $$('[data-filter]');
   const list = $('[data-index-list]');
@@ -27,7 +32,6 @@ function filters() {
       const shows = (it) => lens === 'all' || it.dataset.lenses.split(' ').includes(lens);
       running?.progress(1);
       const state = Flip.getState(items);
-      const h0 = list.offsetHeight;
       let shownCount = 0;
       items.forEach((it) => {
         const on = shows(it);
@@ -37,59 +41,45 @@ function filters() {
       if (countEl) {
         countEl.textContent = `Showing ${shownCount} of ${items.length} production${items.length === 1 ? '' : 's'}`;
       }
-      empty.hidden = shownCount > 0;
+      if (empty) empty.hidden = shownCount > 0;
       if (reduced) {
         ScrollTrigger.refresh();
         return;
       }
-      const h1 = list.offsetHeight;
-      gsap.fromTo(list, { height: h0 }, { height: h1, duration: 0.75, ease: 'expo.inOut', clearProps: 'height' });
       running = Flip.from(state, {
-        duration: 0.75,
-        ease: 'expo.inOut',
+        duration: 0.28,
+        ease: 'power3.out',
         absolute: true,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', delay: 0.15 }),
-        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.3, ease: 'power2.in' }),
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.16, ease: 'power2.out' }),
         onComplete: () => ScrollTrigger.refresh(),
       });
     });
   }
 }
 
-/* Cursor preview: follows the pointer, tilts with its speed, wipes between projects. */
+/* Hover preview: clean GPU follow with crisp 180ms opacity/scale illustration switch (zero jitter tilt). */
 function preview() {
   const pv = $('[data-preview]');
   const list = $('[data-index-list]');
   if (!pv || !list || !finePointer) return;
-  const frame = $('.preview__frame', pv);
   const items = $$('[data-preview-item]', pv);
-  // The previews sit behind clip-paths, so lazy loading would wait for the first
-  // hover. Fetch them quietly once the page has settled instead.
-  const warm = () => $$('img', pv).forEach((i) => (i.loading = 'eager'));
-  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
-  else setTimeout(warm, 1500);
-  const xTo = gsap.quickTo(pv, 'x', { duration: 0.65, ease: 'power3.out' });
-  const yTo = gsap.quickTo(pv, 'y', { duration: 0.65, ease: 'power3.out' });
-  const rTo = gsap.quickTo(frame, 'rotation', { duration: 0.9, ease: 'power3.out' });
-  let lastX = 0;
-  let settle;
+  const xTo = gsap.quickTo(pv, 'x', { duration: 0.24, ease: 'power3.out' });
+  const yTo = gsap.quickTo(pv, 'y', { duration: 0.24, ease: 'power3.out' });
+
   window.addEventListener(
     'pointermove',
     (e) => {
+      if (!pv.classList.contains('is-on')) return;
       xTo(e.clientX);
       yTo(e.clientY);
-      if (!reduced) rTo(gsap.utils.clamp(-9, 9, (e.clientX - lastX) * 0.45));
-      lastX = e.clientX;
-      clearTimeout(settle);
-      settle = setTimeout(() => rTo(0), 90);
     },
     { passive: true },
   );
+
   for (const row of $$('.index__row', list)) {
-    const i = Number(row.closest('[data-index]').dataset.index);
+    const i = Number(row.closest('[data-index]')?.dataset.index);
     row.addEventListener('pointerenter', (e) => {
-      // Arriving from hidden (e.g. the list scrolled under a still mouse, so no
-      // pointermove has placed it yet): appear at the cursor, don't fly in.
       if (!pv.classList.contains('is-on')) {
         xTo(e.clientX, e.clientX);
         yTo(e.clientY, e.clientY);
@@ -97,11 +87,23 @@ function preview() {
       pv.classList.add('is-on');
       items.forEach((it, k) => it.classList.toggle('is-active', k === i));
     });
+    row.addEventListener('focus', () => {
+      const r = row.getBoundingClientRect();
+      xTo(r.right - 220, r.right - 220);
+      yTo(r.top + r.height / 2, r.top + r.height / 2);
+      pv.classList.add('is-on');
+      items.forEach((it, k) => it.classList.toggle('is-active', k === i));
+    });
   }
   list.addEventListener('pointerleave', () => pv.classList.remove('is-on'));
+  list.addEventListener('focusout', (e) => {
+    if (!list.contains(e.relatedTarget)) pv.classList.remove('is-on');
+  });
 }
 
 boot(() => {
+  initAsciiScenes();
   filters();
   preview();
+  initVillageFooter();
 });

@@ -12,6 +12,8 @@ export function initWalkthroughs() {
 }
 
 function setupWalkthrough(root) {
+  if (root.dataset.wtReady === '1') return;
+  root.dataset.wtReady = '1';
   const slides = [...root.querySelectorAll('[data-wt-slide]')];
   const tabs = [...root.querySelectorAll('[data-wt-tab]')];
   const modeBtns = [...root.querySelectorAll('[data-wt-mode]')];
@@ -165,7 +167,7 @@ function setupWalkthrough(root) {
       if (label) label.textContent = playing ? 'Pause' : 'Play tour';
       playBtn.classList.toggle('is-playing', playing);
     }
-    if (playing && inView && !hovered && !reduced) {
+    if (playing && inView && !hovered && !document.hidden && !reduced) {
       if (!raf) {
         lastTick = performance.now();
         raf = requestAnimationFrame(tick);
@@ -178,7 +180,7 @@ function setupWalkthrough(root) {
 
   function tick(now) {
     raf = 0;
-    if (!playing || !inView || hovered || reduced) return;
+    if (!playing || !inView || hovered || document.hidden || reduced) return;
     const dt = Math.min(100, now - lastTick);
     lastTick = now;
     elapsed += dt / 1000;
@@ -264,6 +266,8 @@ function setupWalkthrough(root) {
     hovered = false;
     updatePlayState();
   });
+
+  document.addEventListener('visibilitychange', () => updatePlayState());
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(

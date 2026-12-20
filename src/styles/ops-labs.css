@@ -17,7 +17,7 @@
   --ol-plate: #10100d;
   --ol-surface: #161511;
   --ol-elev: #1e1c16;
-  --ol-gold: var(--gold, #c9a84c);
+  --ol-gold: #c9a84c;
   --ol-gold-bright: #dfc26e;
   --ol-gold-soft: rgba(201, 168, 76, 0.14);
   --ol-gold-line: rgba(201, 168, 76, 0.28);
@@ -29,7 +29,7 @@
   --ol-emerald: #78e5ad;    /* ~12.4:1 on #0b0b09, ~11.5:1 on #161511 */
   --ol-emerald-soft: rgba(120, 229, 173, 0.12);
   --ol-emerald-line: rgba(120, 229, 173, 0.36);
-  --ol-vermilion: var(--vermilion, #e63926);
+  --ol-vermilion: #e63926;
   --ol-vermilion-text: #ff7e6d; /* ~7.6:1 on #0b0b09, ~7.0:1 on #161511 */
   --ol-vermilion-soft: rgba(230, 57, 38, 0.13);
   --ol-vermilion-line: rgba(230, 57, 38, 0.4);
@@ -484,17 +484,15 @@
 .df__stream-band {
   transform-box: fill-box;
   transform-origin: center left;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
 }
 
 .df__flow-dash {
   stroke-dasharray: 4 7;
-  animation: olab-dash-flow 3.6s linear infinite;
 }
 
 .df__flow-dash--slow {
   stroke-dasharray: 2.5 9;
-  animation: olab-dash-flow 5.4s linear infinite;
 }
 
 .df__gate-svg {
@@ -502,7 +500,7 @@
 }
 
 .df__gate-jaw {
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
 }
 
 .df__gate-svg .df__gate-housing {
@@ -535,7 +533,7 @@
 
 .df__intake-pulse {
   transform-origin: center;
-  animation: olab-tick-breathe 2.6s ease-in-out infinite;
+  opacity: 0.85;
 }
 
 /* Valuation & Audit Inspector Strip beneath Desktop SVG */
@@ -768,7 +766,7 @@
   width: 100%;
   background: linear-gradient(90deg, var(--ol-gold) 0%, var(--ol-emerald) 100%);
   transform-origin: left center;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .df__m-meter-note {
@@ -871,7 +869,6 @@
 
 .gp__bus-dash {
   stroke-dasharray: 5 6;
-  animation: olab-dash-flow 2.8s linear infinite;
 }
 
 .gp__bus-dash--paused {
@@ -1145,26 +1142,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ol-text-2);
-}
-
-/* ── Keyframes (GPU-only stroke-dashoffset & opacity) ──────────── */
-@keyframes olab-dash-flow {
-  from {
-    stroke-dashoffset: 22;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes olab-tick-breathe {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.95;
-  }
 }
 
 /* ── Reduced Motion ────────────────────────────────────────────── */

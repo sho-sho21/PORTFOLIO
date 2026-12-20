@@ -131,7 +131,16 @@ async function auditRoute(route, vp) {
     const links = [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     const ids = new Set([...document.querySelectorAll('[id]')].map((e) => e.id));
     const badAnchors = links.filter((h) => h.startsWith('#') && h.length > 1 && !ids.has(h.slice(1)));
-    const internal = [...document.querySelectorAll('a[href]')].map((a) => a.href).filter((h) => h.startsWith(location.origin));
+    const internal = [...document.querySelectorAll('a[href]')]
+      .map((a) => {
+        const raw = typeof a.href === 'string' ? a.href : a.href?.baseVal || a.getAttribute('href') || '';
+        try {
+          return new URL(raw, location.href).href;
+        } catch {
+          return '';
+        }
+      })
+      .filter((h) => h.startsWith(location.origin));
     return { overflowX, images: imgs.length, broken, hidden, clipped, badAnchors, internal, booted: doc.classList.contains('is-booted'), failsafe: doc.classList.contains('is-failsafe') };
   });
   report.internal.forEach((h) => internalLinks.add(h.split('#')[0]));

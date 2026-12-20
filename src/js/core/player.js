@@ -35,8 +35,10 @@ export function initPlayers() {
     if (tc) timecode(tc);
     poster?.addEventListener('click', () => {
       if (player.classList.contains('is-playing')) return;
+      const embed = String(player.dataset.embed || '').trim();
+      if (!/^https:\/\/drive\.google\.com\//i.test(embed)) return;
       const iframe = document.createElement('iframe');
-      iframe.src = player.dataset.embed;
+      iframe.src = embed;
       iframe.title = 'SHOSHO customer walkthrough (Google Drive player)';
       iframe.allow = 'autoplay; fullscreen; picture-in-picture';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';

@@ -1,6 +1,6 @@
-// Scroll reveals: CSS-transition reveals via IntersectionObserver, plus GSAP for
-// masked headline wipes, clip-path image curtains, parallax and word scrubs.
-import { gsap, ScrollTrigger, SplitText, reduced, $$ } from './motion.js';
+// Scroll reveals: safe GPU-only opacity + translateY(12px) IntersectionObserver reveals.
+// Avoids fragile SplitText mask clipping and low-opacity word scrubs.
+import { gsap, ScrollTrigger, reduced, $$ } from './motion.js';
 
 function staggerSiblings(els) {
   const groups = new Map();
@@ -12,95 +12,81 @@ function staggerSiblings(els) {
   for (const list of groups.values()) {
     if (list.length < 2) continue;
     list.forEach((el, i) => {
-      el.style.transitionDelay = `${Math.min(i, 6) * 70}ms`;
+      el.style.transitionDelay = `${Math.min(i, 5) * 45}ms`;
     });
+  }
+}
+
+function revealElement(el) {
+  el.classList.add('is-in');
+  if (el.hasAttribute('data-split') || el.hasAttribute('data-split-lines')) {
+    el.classList.add('is-split');
   }
 }
 
 function simpleReveals() {
-  const els = $$('[data-reveal]');
+  const els = $$('[data-reveal], [data-split], [data-split-lines], [data-curtain]');
+  if (!els.length) return;
   if (reduced || !('IntersectionObserver' in window)) {
-    els.forEach((el) => el.classList.add('is-in'));
+    els.forEach(revealElement);
     return;
   }
+
   staggerSiblings(els);
+
+  // Reveal anything already inside or above the viewport immediately so fast loads/anchors never stall.
+  const vh = window.innerHeight || 900;
+  const pending = [];
+  for (const el of els) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vh * 0.96 || rect.bottom <= 0) {
+      revealElement(el);
+    } else {
+      pending.push(el);
+    }
+  }
+  if (!pending.length) return;
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('is-in');
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
+        revealElement(e.target);
         io.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.01 },
+    { rootMargin: '60px 0px 40px 0px', threshold: 0.01 },
   );
-  els.forEach((el) => io.observe(el));
-}
+  pending.forEach((el) => io.observe(el));
 
-function headlines() {
-  for (const el of $$('[data-split], [data-split-lines]')) {
-    if (reduced) {
-      el.classList.add('is-split');
-      continue;
+  // Safety sweep on scroll end in case programmatic jumps bypass observer ticks.
+  let sweepRaf = 0;
+  const sweep = () => {
+    sweepRaf = 0;
+    const h = window.innerHeight || 900;
+    for (const el of pending) {
+      if (el.classList.contains('is-in')) continue;
+      if (el.getBoundingClientRect().top < h * 1.05) {
+        revealElement(el);
+        io.unobserve(el);
+      }
     }
-    const linesOnly = el.hasAttribute('data-split-lines');
-    SplitText.create(el, {
-      type: linesOnly ? 'lines' : 'lines,words',
-      mask: 'lines',
-      linesClass: 'split-line',
-      autoSplit: true,
-      onSplit(self) {
-        el.classList.add('is-split');
-        return gsap.from(linesOnly ? self.lines : self.words, {
-          yPercent: 118,
-          duration: linesOnly ? 1.25 : 1.1,
-          ease: 'expo.out',
-          stagger: linesOnly ? 0.1 : 0.04,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        });
-      },
-    });
-  }
-}
-
-// A clip-path curtain hides its image from native lazy loading (the browser sees
-// a fully clipped box), so start each image's download well before the reveal.
-function preloadAhead(el) {
-  const imgs = $$('img[loading="lazy"]', el);
-  if (!imgs.length) return;
-  ScrollTrigger.create({
-    trigger: el,
-    start: 'top bottom+=120%',
-    once: true,
-    onEnter: () => imgs.forEach((i) => (i.loading = 'eager')),
-  });
-}
-
-function curtains() {
-  for (const el of $$('[data-curtain]')) {
-    if (reduced) {
-      el.classList.add('is-in');
-      continue;
-    }
-    preloadAhead(el);
-    const img = el.querySelector('img');
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      onComplete: () => {
-        el.classList.add('is-in');
-        gsap.set(el, { clearProps: 'clipPath' });
-      },
-    });
-    tl.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.35, ease: 'expo.inOut' });
-    if (img) tl.fromTo(img, { scale: 1.1 }, { scale: 1, duration: 1.8, ease: 'expo.out', clearProps: 'scale' }, 0.1);
-  }
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!sweepRaf) sweepRaf = requestAnimationFrame(sweep);
+    },
+    { passive: true },
+  );
 }
 
 function parallax() {
   if (reduced) return;
   for (const el of $$('[data-parallax]')) {
-    const n = parseFloat(el.dataset.parallax) || 10;
+    const n = parseFloat(el.dataset.parallax) || 8;
     const host = el.parentElement;
+    if (!host) continue;
     const amt = Math.abs(n);
     Object.assign(el.style, { position: 'absolute', inset: `-${amt}% 0`, willChange: 'transform' });
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -118,32 +104,9 @@ function parallax() {
   }
 }
 
-function wordScrubs() {
-  for (const el of $$('[data-words]')) {
-    if (reduced) continue;
-    SplitText.create(el, {
-      type: 'words',
-      autoSplit: true,
-      onSplit(self) {
-        return gsap.fromTo(
-          self.words,
-          { opacity: 0.14 },
-          {
-            opacity: 1,
-            ease: 'none',
-            stagger: 0.08,
-            scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 55%', scrub: true },
-          },
-        );
-      },
-    });
-  }
-}
-
 export function initReveals() {
+  // Ensure any remaining [data-intro] elements are always visible.
+  $$('[data-intro]').forEach((el) => el.classList.add('is-in'));
   simpleReveals();
-  headlines();
-  curtains();
   parallax();
-  wordScrubs();
 }

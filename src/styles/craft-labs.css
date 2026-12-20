@@ -164,36 +164,9 @@
   transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Rotating embossed MakeMyTrip Hidden Gem seal */
-@keyframes hmSealSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes hmPulseRing {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.72;
-  }
-  100% {
-    transform: scale(1.85);
-    opacity: 0;
-  }
-}
-
 .hm__seal-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: hmSealSpin 38s linear infinite;
-}
-
-.hm__stage:hover .hm__seal-ring,
-.hm__stage:focus-within .hm__seal-ring {
-  animation-play-state: paused;
 }
 
 /* Interactive brass pin nodes inside desktop SVG */
@@ -219,7 +192,8 @@
 }
 
 .hm__pin[aria-pressed='true'] .hm__pin-pulse {
-  animation: hmPulseRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  opacity: 0.35;
+  transform: scale(1.25);
 }
 
 .hm__pin-outer {
@@ -248,7 +222,7 @@
 .hm__pin-num {
   font-family: var(--f-mono, ui-monospace, monospace);
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
   pointer-events: none;
 }
 
@@ -319,7 +293,7 @@
 
 .hm__pill-num {
   color: var(--hm-brass-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hm__pill[aria-pressed='true'] .hm__pill-num {
@@ -795,39 +769,10 @@
   max-width: 100%;
 }
 
-/* SVG Mode-Driven States (GPU opacity / transform / stroke-dashoffset) */
-@keyframes koAlertPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes koFlowToken {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(704px, 0, 0);
-    opacity: 0;
-  }
-}
-
 .ko__flow-solid {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  transition: stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
   opacity: 0;
 }
 
@@ -852,19 +797,14 @@
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
-.ko[data-mode='paper'] .ko__flag {
-  animation: koAlertPulse 1.9s ease-in-out infinite;
-}
-
 .ko[data-mode='excel'] .ko__flag {
   opacity: 0;
   transform: scale(0.7);
-  animation: none;
 }
 
 .ko__tokens {
   opacity: 0;
-  transition: opacity 320ms ease;
+  transition: opacity 240ms ease;
 }
 
 .ko[data-mode='excel'] .ko__tokens {
@@ -872,20 +812,16 @@
 }
 
 .ko__token {
-  will-change: transform, opacity;
-  opacity: 0;
+  opacity: 1;
+  transform: translate3d(180px, 0, 0);
 }
 
-.ko[data-mode='excel'] .ko__token {
-  animation: koFlowToken 4.2s linear infinite;
+.ko__token--2 {
+  transform: translate3d(356px, 0, 0);
 }
 
-.ko[data-mode='excel'] .ko__token--2 {
-  animation-delay: -1.4s;
-}
-
-.ko[data-mode='excel'] .ko__token--3 {
-  animation-delay: -2.8s;
+.ko__token--3 {
+  transform: translate3d(532px, 0, 0);
 }
 
 .ko__station {
@@ -945,7 +881,7 @@
   background: var(--ko-terra-soft);
   font-family: var(--f-mono, ui-monospace, monospace);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ko-terra);
 }
 
@@ -976,7 +912,7 @@
 .ko__m-badge {
   font-family: var(--f-mono, ui-monospace, monospace);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 3px 7px;
@@ -1076,7 +1012,7 @@
 .ko__paper-title {
   font-family: var(--f-serif, Georgia, serif);
   font-size: clamp(18px, 2vw, 22px);
-  font-style: italic;
+  font-style: normal;
   color: #181612;
 }
 
@@ -1088,7 +1024,7 @@
   color: #9e2519;
   font-family: var(--f-mono, ui-monospace, monospace);
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transform: rotate(-3deg);
@@ -1117,7 +1053,7 @@
 }
 
 .ko__paper-date {
-  font-weight: 700;
+  font-weight: 600;
   color: #181612;
 }
 
@@ -1131,7 +1067,7 @@
 
 .ko__paper-scrawl {
   font-family: var(--f-serif, Georgia, serif);
-  font-style: italic;
+  font-style: normal;
   font-size: 15px;
   color: #2c3340;
 }
@@ -1139,7 +1075,7 @@
 .ko__paper-flag {
   font-family: var(--f-mono, ui-monospace, monospace);
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #9e2519;
   letter-spacing: 0.04em;
 }
@@ -1247,7 +1183,7 @@
 
 .ko__batch-code {
   color: var(--ko-gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ko__units {
@@ -1262,7 +1198,7 @@
   padding: 3px 8px;
   border-radius: 3px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   border: 1px solid var(--ko-line-strong);

@@ -1,4 +1,5 @@
 import '../styles/base.css';
+import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/case.css';
 import '../styles/walkthrough.css';
@@ -6,9 +7,15 @@ import '../styles/shosho-labs.css';
 import '../styles/ops-labs.css';
 import '../styles/craft-labs.css';
 import '../styles/archive-labs.css';
-import '../styles/genres.css';
+import '../styles/ascii.css';
+import '../styles/illustrations.css';
+import '../styles/systems-diagrams.css';
+import '../styles/village-footer.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
+import { initAsciiScenes } from './core/ascii-scenes.js';
+import { initSystemsDiagrams } from './core/systems-diagrams.js';
+import { initVillageFooter } from './core/village-footer.js';
 import { initLightbox } from './core/player.js';
 import { initWalkthroughs } from './core/walkthrough.js';
 import { initRoutingLabs, initAsuSandboxes } from './core/shosho-labs.js';
@@ -25,7 +32,7 @@ function pipeline() {
   const nodes = $$('[data-node]', root);
   if (reduced) {
     nodes.forEach((n) => n.classList.add('is-lit'));
-    gsap.set(line, { strokeDashoffset: 0 });
+    if (line) gsap.set(line, { strokeDashoffset: 0 });
     return;
   }
   const mm = gsap.matchMedia();
@@ -51,8 +58,8 @@ function pipeline() {
         onUpdate: (self) => light(self.progress),
       },
     });
-    tl.fromTo(line, { strokeDashoffset: 1000 }, { strokeDashoffset: 0 }, 0)
-      .fromTo(packet, { x: 0, opacity: 1 }, { x: () => root.clientWidth }, 0);
+    if (line) tl.fromTo(line, { strokeDashoffset: 1000 }, { strokeDashoffset: 0 }, 0);
+    if (packet) tl.fromTo(packet, { x: 0, opacity: 1 }, { x: () => root.clientWidth }, 0);
     return () => nodes.forEach((n) => n.classList.remove('is-lit'));
   });
   mm.add('(max-width: 900px)', () => {
@@ -73,6 +80,7 @@ function opsToggle() {
   if (!root) return;
   const sheet = $('[data-ops-sheet]', root);
   const buttons = $$('[data-ops-mode]', root);
+  if (!sheet || !buttons.length) return;
   for (const b of buttons) {
     b.addEventListener('click', () => {
       const mode = b.dataset.opsMode;
@@ -84,13 +92,15 @@ function opsToggle() {
       sheet.dataset.mode = mode;
       $$('[data-ops-text]', sheet).forEach((t) => (t.hidden = t.dataset.opsText !== mode));
       if (!reduced && mode === 'excel') {
-        gsap.fromTo($$('.ops-sheet__r', sheet), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08, delay: 0.2, clearProps: 'all' });
+        gsap.fromTo($$('.ops-sheet__r', sheet), { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.32, ease: 'power3.out', stagger: 0.04, clearProps: 'all' });
       }
     });
   }
 }
 
 boot(() => {
+  initAsciiScenes();
+  initSystemsDiagrams();
   initWalkthroughs();
   initRoutingLabs();
   initAsuSandboxes();
@@ -103,4 +113,5 @@ boot(() => {
   initLightbox();
   pipeline();
   opsToggle();
+  initVillageFooter();
 });

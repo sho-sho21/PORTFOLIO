@@ -1,0 +1,152 @@
+/* ═══ Frameless 60fps ASCII Stage System ═════════════════════════
+   Zero hard box edges, zero layout animations, zero transition: all.
+   Composite-only UI feedback (transform/opacity) with crisp CLS-free sizing. */
+
+.ascii-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  contain: layout style paint;
+  --ascii-focus: #d6fffd;
+}
+
+.ascii-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Interactive scenes: subtle tactile press & crisp accessible focus ring. */
+.ascii-stage[data-ascii-interactive='true'] {
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 12px;
+}
+
+.ascii-stage[data-ascii-interactive='true']:active > .ascii-canvas {
+  transform: scale(0.985) translate3d(0, 0, 0);
+}
+
+.ascii-stage[data-ascii-interactive='true']:focus-visible {
+  outline: 1.5px solid var(--ascii-focus);
+  outline-offset: 4px;
+}
+
+/* Scene-intrinsic responsive ratios preventing CLS. */
+.ascii-stage--hero-orrery {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 680px;
+  min-height: 280px;
+  margin-inline: auto;
+}
+
+.ascii-stage--shosho-wordmark {
+  aspect-ratio: 16 / 5;
+  width: 100%;
+  min-height: 152px;
+  max-height: 290px;
+}
+
+.ascii-stage--genre-band {
+  aspect-ratio: 8 / 1;
+  width: 100%;
+  min-height: 108px;
+  max-height: 172px;
+}
+
+.ascii-stage--scroll-bloom,
+[data-ascii-divider] {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  max-height: 52px;
+}
+
+/* Explicit sanitized height override from renderAsciiMount(..., { height }) */
+.ascii-stage[style*='--ascii-h'] {
+  aspect-ratio: auto;
+  height: var(--ascii-h);
+  min-height: var(--ascii-h);
+  max-height: none;
+}
+
+/* Per-world focus-ring accents (matched cleanly to dark/light ground). */
+.ascii-stage--ai {
+  --ascii-focus: #d6fffd;
+}
+.ascii-stage--ops {
+  --ascii-focus: #1d3f94;
+}
+.ascii-stage--ops[data-ascii-mode='dark'] {
+  --ascii-focus: #a9cbff;
+}
+.ascii-stage--hospitality {
+  --ascii-focus: #244736;
+}
+.ascii-stage--hospitality[data-ascii-mode='dark'] {
+  --ascii-focus: #97cfb3;
+}
+.ascii-stage--industrial {
+  --ascii-focus: #e26b4a;
+}
+.ascii-stage--archive {
+  --ascii-focus: #dfc07b;
+}
+.ascii-stage--cinema {
+  --ascii-focus: #ffd66b;
+}
+
+/* Graceful fallback if Canvas 2D is unsupported. */
+.ascii-fallback {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-mono, 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre;
+  color: var(--ascii-focus, #d6fffd);
+  opacity: 0.78;
+}
+
+/* Tablet & mobile sizing tuning (zero overflow, crisp density). */
+@media (max-width: 768px) {
+  .ascii-stage--hero-orrery {
+    min-height: 248px;
+    max-width: 440px;
+  }
+
+  .ascii-stage--shosho-wordmark {
+    aspect-ratio: 12 / 5;
+    min-height: 132px;
+  }
+
+  .ascii-stage--genre-band {
+    aspect-ratio: 4 / 1;
+    min-height: 92px;
+    max-height: 144px;
+  }
+}
+
+/* Respect reduced motion cleanly without hiding the static canvas frame. */
+@media (prefers-reduced-motion: reduce) {
+  .ascii-canvas {
+    transition: none;
+  }
+  .ascii-stage[data-ascii-interactive='true']:active > .ascii-canvas {
+    transform: none;
+  }
+}

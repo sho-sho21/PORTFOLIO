@@ -553,11 +553,15 @@ function mountRoutingLab(root) {
     traceOn('t-loop', rejected);
     svgEl('loop-label').setAttribute('fill', rejected ? '#e6c56f' : '#c2bdb2');
 
-    // Continuous subtle flow pulses on active route (GPU only, respects reduced-motion)
+    // One-shot flow pulses strictly on user actions (never looping or auto-firing on init)
     const flowPulse = (name, on) => {
       const el = svgEl(name);
       if (!el) return;
-      el.classList.toggle('is-flowing', on && !REDUCED_MOTION());
+      if (!on || trigger === 'init' || REDUCED_MOTION()) {
+        el.classList.remove('is-flowing');
+        return;
+      }
+      retriggerClass(el, 'is-flowing');
     };
     flowPulse('p-01-02', true);
     flowPulse('p-02-q', !valid);
@@ -770,7 +774,7 @@ function mountRoutingLab(root) {
     } else if (replied) {
       dot.className = 'slab__live-dot is-mint';
       status.innerHTML =
-        '<strong>STOPPED ON REPLY</strong> Asha Mehta replied. Follow-up sequence halted immediately and CRM deal moved to <em>Replied</em> (₹4.2L · UPI / Razorpay ready).';
+        '<strong>STOPPED ON REPLY</strong> Asha Mehta replied. Follow-up sequence halted immediately and CRM deal moved to Replied (₹4.2L · UPI / Razorpay ready).';
       mGate.textContent = 'APPROVED';
       mGate.className = 'slab__metric-v is-ok';
     } else if (approved) {
@@ -788,7 +792,7 @@ function mountRoutingLab(root) {
     } else {
       dot.className = 'slab__live-dot';
       status.innerHTML =
-        `<strong>HOLD</strong> Draft ready from ${engineLabel}. Nothing leaves SHOSHO until a human clicks <em>Approve &amp; Release</em>.`;
+        `<strong>HOLD</strong> Draft ready from ${engineLabel}. Nothing leaves SHOSHO until a human clicks Approve &amp; Release.`;
       mGate.textContent = 'LOCKED';
       mGate.className = 'slab__metric-v is-amber';
     }
@@ -1396,7 +1400,7 @@ function mountAsuSandbox(root) {
     } else if (atGate) {
       dot.className = 'slab__live-dot';
       status.innerHTML =
-        '<strong>AWAITING FOUNDER APPROVAL</strong> All 4 sandbox stages passed and independent check cleared the patch. Click <em>Approve at Gate</em> to promote to production.';
+        '<strong>AWAITING FOUNDER APPROVAL</strong> All 4 sandbox stages passed and independent check cleared the patch. Click Approve at Gate to promote to production.';
       mStage.textContent = 'At Gate (4/4)';
       mStage.className = 'slab__metric-v is-amber';
       mGate.textContent = 'LOCKED';
@@ -1405,7 +1409,7 @@ function mountAsuSandbox(root) {
       const names = ['', 'Watch Behavior', 'Isolated Test Suite', 'Build Patch', 'Independent Check'];
       dot.className = 'slab__live-dot is-mint';
       status.innerHTML =
-        `<strong>RUNNING (${step}/4)</strong> Executing <em>${names[step]}</em> inside the isolated sandbox container with zero production credentials.`;
+        `<strong>RUNNING (${step}/4)</strong> Executing ${names[step]} inside the isolated sandbox container with zero production credentials.`;
       mStage.textContent = `Stage ${step}/4`;
       mStage.className = 'slab__metric-v is-mint';
       mGate.textContent = 'SEALED';

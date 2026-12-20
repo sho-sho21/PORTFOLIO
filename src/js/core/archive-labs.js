@@ -278,14 +278,14 @@ function buildTotoDesktopSvg(svgId) {
         <rect class="ta__deliv-bg" x="452" y="96" width="96" height="56" rx="4" fill="#19232e" stroke="rgba(223,192,123,0.52)" stroke-width="1.1" />
         <circle cx="464" cy="112" r="3" fill="#dfc07b" />
         <text x="473" y="115" fill="#dfc07b" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em">DELIVERY 01</text>
-        <text x="462" y="132" fill="#ece7dc" font-family="Plus Jakarta Sans Variable, Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Web App</text>
+        <text x="462" y="132" fill="#ece7dc" font-family="Plus Jakarta Sans Variable, Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Web App</text>
         <text x="462" y="144" fill="#b9b3a6" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5">Free · Browser</text>
 
         <!-- Offline APK -->
         <rect class="ta__deliv-bg" x="452" y="182" width="96" height="56" rx="4" fill="#19232e" stroke="rgba(227,139,107,0.52)" stroke-width="1.1" />
         <circle cx="464" cy="198" r="3" fill="#e38b6b" />
         <text x="473" y="201" fill="#e38b6b" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em">DELIVERY 02</text>
-        <text x="462" y="218" fill="#ece7dc" font-family="Plus Jakarta Sans Variable, Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Offline APK</text>
+        <text x="462" y="218" fill="#ece7dc" font-family="Plus Jakarta Sans Variable, Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Offline APK</text>
         <text x="462" y="230" fill="#b9b3a6" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5">Android · Local</text>
       </g>
 
@@ -688,7 +688,7 @@ function buildViewfinderSvg(svgId) {
 
       <!-- Left Optical Telemetry Flank -->
       <text x="28" y="42" fill="#e3c56f" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="0.12em">GATE 35MM</text>
-      <text x="28" y="64" fill="#ece7dc" data-cr-svg-ratio font-family="Syne Variable, Syne, Arial Black, sans-serif" font-size="22" font-weight="700">1.85:1</text>
+      <text x="28" y="64" fill="#ece7dc" data-cr-svg-ratio font-family="Syne Variable, Syne, Arial Black, sans-serif" font-size="22" font-weight="600">1.85:1</text>
       <text x="28" y="82" fill="#bdb6a8" data-cr-svg-ratio-name font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.06em">THEATRICAL</text>
       <line x1="28" y1="100" x2="124" y2="100" stroke="rgba(236,231,220,0.14)" stroke-width="1" />
       <text x="28" y="122" fill="#bdb6a8" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="9" letter-spacing="0.08em">RATE</text>
@@ -702,7 +702,7 @@ function buildViewfinderSvg(svgId) {
 
       <!-- Right Optical Telemetry Flank -->
       <text x="892" y="42" text-anchor="end" fill="#e89252" data-cr-svg-take font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="0.12em">TAKE 01</text>
-      <text x="892" y="64" text-anchor="end" fill="#ece7dc" data-cr-svg-stat font-family="Syne Variable, Syne, Arial Black, sans-serif" font-size="15" font-weight="700">100+</text>
+      <text x="892" y="64" text-anchor="end" fill="#ece7dc" data-cr-svg-stat font-family="Syne Variable, Syne, Arial Black, sans-serif" font-size="15" font-weight="600">100+</text>
       <text x="892" y="80" text-anchor="end" fill="#bdb6a8" data-cr-svg-cat font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.06em">MEMBERS</text>
       <line x1="796" y1="100" x2="892" y2="100" stroke="rgba(236,231,220,0.14)" stroke-width="1" />
       <text x="892" y="122" text-anchor="end" fill="#bdb6a8" font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="9" letter-spacing="0.08em">OVERLAY</text>
@@ -739,7 +739,7 @@ function buildViewfinderSvg(svgId) {
         </g>
 
         <!-- Center minimal ground-glass readout -->
-        <text x="460" y="294" text-anchor="middle" fill="rgba(236,231,220,0.42)" data-cr-ground-label font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.14em">TFPS · IIT KHARAGPUR · 1.85:1 GATE</text>
+        <text x="460" y="294" text-anchor="middle" fill="rgba(236,231,220,0.62)" data-cr-ground-label font-family="JetBrains Mono Variable, JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.14em">TFPS · IIT KHARAGPUR · 1.85:1 GATE</text>
 
         <!-- Physical Matte Shutter Blades (GPU scaleX / scaleY) -->
         <rect class="cr__blade cr__blade--left" x="166" y="16" width="294" height="288" />

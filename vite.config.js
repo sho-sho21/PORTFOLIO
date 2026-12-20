@@ -18,8 +18,8 @@ const ENTRIES = {
   tfps: 'work/tfps.html',
 };
 
-// Fonts worth preloading: the display face and the body face (latin subsets).
-const PRELOAD = [/syne-latin-wght-normal.*\.woff2$/, /plus-jakarta-sans-latin-wght-normal.*\.woff2$/];
+// Fonts worth preloading: the display/body face (Geist) and mono face (JetBrains Mono), latin subsets.
+const PRELOAD = [/geist-latin-wght-normal.*\.woff2$/, /jetbrains-mono-latin-wght-normal.*\.woff2$/];
 
 /**
  * Renders each page's <head> meta and <body> markup from src/content at build
@@ -38,7 +38,7 @@ function portfolioPages() {
           const fonts = Object.keys(ctx.bundle).filter((f) => PRELOAD.some((re) => re.test(f)));
           head += fonts.map((f) => `\n    <link rel="preload" href="${BASE}${f}" as="font" type="font/woff2" crossorigin>`).join('');
         }
-        return html.replace('<!--@head-->', head).replace('<!--@body-->', renderBody(key));
+        return html.replace('<!--@head-->', () => head).replace('<!--@body-->', () => renderBody(key));
       },
     },
   };

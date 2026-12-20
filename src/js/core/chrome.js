@@ -1,6 +1,6 @@
-// Site chrome: header behaviour, progress hairline, mobile menu, in-page anchors,
-// page curtain transitions, cursor label, magnetic buttons, copy, clock, toast.
-import { gsap, ScrollTrigger, reduced, finePointer, scrollTo, stopScroll, startScroll, $, $$ } from './motion.js';
+// Site chrome: header behaviour, progress hairline, light-world polarity swap,
+// mobile menu, in-page anchors, snappy page curtain transitions, copy, clock, toast.
+import { ScrollTrigger, reduced, scrollTo, stopScroll, startScroll, $, $$ } from './motion.js';
 import { PROJECTS } from '../../content/site.js';
 
 const html = document.documentElement;
@@ -26,11 +26,11 @@ function header() {
   ScrollTrigger.create({
     start: 0,
     end: 'max',
-    refreshPriority: -1, // spans the whole page: measure after every pin
+    refreshPriority: -1,
     onUpdate(self) {
       const y = self.scroll();
       if (bar) bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
-      head.classList.toggle('is-scrolled', y > 40);
+      head.classList.toggle('is-scrolled', y > 32);
       const menuOpen = html.classList.contains('menu-open');
       if (!menuOpen && Math.abs(y - last) > 6) {
         head.classList.toggle('is-hidden', y > last && y > 160);
@@ -40,14 +40,23 @@ function header() {
   });
 }
 
-/* ── Light zones: paper chapters flip the header to ink ─────────── */
-// Created after the page's pins so their start/end include pin spacing.
+/* ── Light zones: flip fixed header to dark ink over paper/linen worlds ── */
 export function initLightZones() {
   const head = $('[data-header]');
   if (!head) return;
-  const zones = $$("[data-theme='light'], .case[data-case-theme='paper'] > :not(.next)");
+  const zones = $$("section.ledger, [data-theme='light'], main[data-world='ops'], main[data-world='hospitality']");
+  if (!zones.length) {
+    head.classList.remove('is-light');
+    return;
+  }
   const active = new Set();
   const sync = () => head.classList.toggle('is-light', active.size > 0);
+  // Seed initial polarity synchronously before first scroll tick.
+  zones.forEach((z) => {
+    const r = z.getBoundingClientRect();
+    if (r.top <= 36 && r.bottom >= 36) active.add(z);
+  });
+  sync();
   zones.forEach((z) =>
     ScrollTrigger.create({
       trigger: z,
@@ -66,16 +75,17 @@ function menu() {
   const btn = $('[data-menu-btn]');
   const panel = $('[data-menu]');
   if (!btn || !panel) return;
+  const label = btn.querySelector('.menu-btn__label');
   const set = (open) => {
     btn.setAttribute('aria-expanded', String(open));
-    btn.querySelector('.menu-btn__label').textContent = open ? 'Close' : 'Menu';
+    if (label) label.textContent = open ? 'Close' : 'Menu';
     panel.classList.toggle('is-open', open);
     html.classList.toggle('menu-open', open);
     if (open) {
       panel.removeAttribute('inert');
       $('[data-header]')?.classList.remove('is-hidden');
       stopScroll();
-      setTimeout(() => panel.querySelector('a')?.focus({ preventScroll: true }), 350);
+      setTimeout(() => panel.querySelector('a')?.focus({ preventScroll: true }), 220);
     } else {
       panel.setAttribute('inert', '');
       startScroll();
@@ -110,7 +120,7 @@ function anchors() {
   });
 }
 
-/* ── Page curtain transitions ────────────────────────────────── */
+/* ── Page curtain transitions (snappy 280ms) ─────────────────── */
 function labelFor(url) {
   const path = url.pathname.replace(BASE, '');
   if (path === '' || path === 'index.html') return 'Shaurya Thakur';
@@ -121,12 +131,11 @@ function labelFor(url) {
 }
 
 function transitions() {
-  // Arrival: the curtain is already covering (set by the inline head script); lift it.
   if (html.classList.contains('is-arriving')) {
     try {
       sessionStorage.removeItem('st-nav');
     } catch {
-      /* storage blocked: nothing to clean up */
+      /* storage blocked */
     }
     const label = $('[data-curtain-label]');
     if (label) label.textContent = labelFor(new URL(location.href));
@@ -134,16 +143,26 @@ function transitions() {
       requestAnimationFrame(() => {
         html.classList.add('is-revealing');
         html.classList.remove('is-arriving');
-        setTimeout(() => html.classList.remove('is-revealing'), 1000);
+        setTimeout(() => html.classList.remove('is-revealing'), 420);
       }),
     );
   }
 
+  const getHref = (a) => (typeof a.href === 'string' ? a.href : a.href?.baseVal || a.getAttribute('href') || '');
+  const getTarget = (a) => (typeof a.target === 'string' ? a.target : a.target?.baseVal || a.getAttribute('target') || '');
+
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target === '_blank' || a.hasAttribute('download')) return;
-    const url = new URL(a.href, location.href);
+    if (getTarget(a) === '_blank' || a.hasAttribute('download')) return;
+    const rawHref = getHref(a);
+    if (!rawHref) return;
+    let url;
+    try {
+      url = new URL(rawHref, location.href);
+    } catch {
+      return;
+    }
     if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
     if (/\.(pdf|jpe?g|png|webp|svg)$/i.test(url.pathname)) return;
     const samePage = url.pathname === location.pathname || (url.pathname === BASE && location.pathname === BASE + 'index.html');
@@ -165,24 +184,29 @@ function transitions() {
     try {
       sessionStorage.setItem('st-nav', '1');
     } catch {
-      /* storage blocked: the next page simply loads without the curtain */
+      /* storage blocked */
     }
     setTimeout(() => {
       location.href = url.href;
-    }, 640);
+    }, 280);
   });
 
-  // Back/forward cache: never come back to a covered page.
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) html.classList.remove('is-leaving', 'is-arriving', 'is-revealing');
   });
 
-  // Prefetch internal pages on intent, so the curtain lifts onto a ready page.
   const seen = new Set();
   const prefetch = (e) => {
     const a = e.target.closest?.('a[href]');
-    if (!a || a.target === '_blank') return;
-    const url = new URL(a.href, location.href);
+    if (!a || getTarget(a) === '_blank') return;
+    const rawHref = getHref(a);
+    if (!rawHref) return;
+    let url;
+    try {
+      url = new URL(rawHref, location.href);
+    } catch {
+      return;
+    }
     if (url.origin !== location.origin || !url.pathname.startsWith(BASE) || url.pathname === location.pathname) return;
     if (seen.has(url.pathname)) return;
     seen.add(url.pathname);
@@ -196,85 +220,23 @@ function transitions() {
   document.addEventListener('focusin', prefetch);
 }
 
-/* ── Cursor label ────────────────────────────────────────────── */
-function cursor() {
-  const el = $('.cursor');
-  const label = $('[data-cursor-label]');
-  if (!el || !label || !finePointer) return;
-  const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
-  const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      xTo(e.clientX);
-      yTo(e.clientY);
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest?.('[data-cursor]');
-    if (t) {
-      label.textContent = t.dataset.cursor;
-      el.classList.add('is-active');
-    }
-  });
-  document.addEventListener('pointerout', (e) => {
-    const t = e.target.closest?.('[data-cursor]');
-    if (t && !t.contains(e.relatedTarget)) el.classList.remove('is-active');
-  });
-  document.addEventListener('pointerleave', () => el.classList.remove('is-active'));
+/* ── Copy to clipboard (safe DOM swap, zero innerHTML) ────────── */
+function makeCheckIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'icon icon--check');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'square');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'm5 12.5 4.5 4.5L19 7.5');
+  svg.appendChild(path);
+  return svg;
 }
 
-/* ── Magnetic buttons ────────────────────────────────────────── */
-function magnetic() {
-  if (!finePointer || reduced) return;
-  for (const b of $$('.btn:not(.btn--text), .magnetic-el')) {
-    const xTo = gsap.quickTo(b, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.5)' });
-    const yTo = gsap.quickTo(b, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.5)' });
-    b.addEventListener('pointermove', (e) => {
-      const r = b.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
-      yTo((e.clientY - (r.top + r.height / 2)) * 0.32);
-    });
-    b.addEventListener('pointerleave', () => {
-      xTo(0);
-      yTo(0);
-    });
-  }
-}
-
-/* ── Footer interactive monogram ─────────────────────────────── */
-function footerMonogram() {
-  const footer = $('[data-footer]');
-  const mono = $('[data-footer-monogram]');
-  if (!footer || !mono || !finePointer || reduced) return;
-  const layers = $$('[data-fm-layer]', mono).map((el) => ({
-    d: Number(el.dataset.fmLayer) || 0.3,
-    xTo: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
-    yTo: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
-  }));
-  footer.addEventListener(
-    'pointermove',
-    (e) => {
-      const r = mono.getBoundingClientRect();
-      const dx = gsap.utils.clamp(-1, 1, (e.clientX - (r.left + r.width / 2)) / 240);
-      const dy = gsap.utils.clamp(-1, 1, (e.clientY - (r.top + r.height / 2)) / 200);
-      for (const l of layers) {
-        l.xTo(dx * 12 * l.d);
-        l.yTo(dy * 10 * l.d);
-      }
-    },
-    { passive: true },
-  );
-  footer.addEventListener('pointerleave', () => {
-    for (const l of layers) {
-      l.xTo(0);
-      l.yTo(0);
-    }
-  });
-}
-
-/* ── Copy to clipboard ───────────────────────────────────────── */
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -296,6 +258,9 @@ async function copyText(text) {
     return ok;
   }
 }
+
+const origNodes = new WeakMap();
+
 function copy() {
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]');
@@ -303,19 +268,24 @@ function copy() {
     const ok = await copyText(b.dataset.copy);
     toast(ok ? `Copied ${b.dataset.copy}` : 'Press Ctrl+C to copy');
     if (ok) {
-      if (!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
+      if (!origNodes.has(b)) {
+        origNodes.set(b, [...b.childNodes].map((n) => n.cloneNode(true)));
+      }
       b.classList.add('is-copied');
-      b.innerHTML = `<svg class="icon icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Copied</span>`;
+      const span = document.createElement('span');
+      span.textContent = 'Copied';
+      b.replaceChildren(makeCheckIcon(), span);
       clearTimeout(b._copyTimer);
       b._copyTimer = setTimeout(() => {
         b.classList.remove('is-copied');
-        if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+        const saved = origNodes.get(b);
+        if (saved) b.replaceChildren(...saved.map((n) => n.cloneNode(true)));
       }, 1700);
     }
   });
 }
 
-/* ── IST clock ───────────────────────────────────────────────── */
+/* ── IST clock (only activates if [data-clock] is present) ───── */
 function clock() {
   const els = $$('[data-clock]');
   if (!els.length) return;
@@ -330,9 +300,6 @@ export function initChrome() {
   header();
   menu();
   anchors();
-  cursor();
-  magnetic();
-  footerMonogram();
   copy();
   clock();
 }

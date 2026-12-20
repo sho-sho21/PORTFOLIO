@@ -26,7 +26,7 @@
   --sl-text-3: #a6a197; /* >= 7.2:1 on #0d0e0b, >= 6.4:1 on #161814 */
   --sl-amber: #e6c56f;  /* >= 11.4:1 on #0d0e0b */
   --sl-alert: #ff7a69;  /* >= 7.1:1 on #0d0e0b, >= 6.3:1 on #161814 */
-  --sl-alert-stroke: var(--vermilion, #e63926);
+  --sl-alert-stroke: #e63926;
   --sl-ok: #78e5ad;     /* >= 12.1:1 on #0d0e0b */
   --sl-border: rgba(214, 255, 253, 0.16);
   --sl-border-subtle: rgba(236, 231, 220, 0.14);
@@ -406,7 +406,7 @@
 
 .slab__pulse.is-flowing {
   opacity: 1;
-  animation: slab-dash 1.75s linear infinite;
+  animation: slab-dash-once 760ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
 .slab__pulse.is-once {
@@ -449,7 +449,7 @@
 .rl__arm {
   transform-box: view-box;
   transform-origin: 650px 104px;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), stroke 240ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), stroke 240ms ease;
 }
 
 .rl__arm.is-open {
@@ -476,20 +476,7 @@
 }
 
 .rl__hold-ring.is-visible {
-  opacity: 1;
-  animation: slab-beacon 1.9s ease-in-out infinite;
-}
-
-@keyframes slab-beacon {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 0.35;
-  }
+  opacity: 0.85;
 }
 
 /* ASU shield deflection + latch */
@@ -545,7 +532,7 @@
 .asu__bulkhead-bolt {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), fill 240ms ease, stroke 240ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), fill 240ms ease, stroke 240ms ease;
 }
 
 .asu__bulkhead-bolt.is-open {
@@ -970,6 +957,10 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--sl-text);
+}
+
+.slab__live-text em {
+  font-style: normal;
 }
 
 .slab__live-text strong {
