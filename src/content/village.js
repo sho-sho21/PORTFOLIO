@@ -146,8 +146,9 @@ export function renderVillage({ esc, pic, icon, flower }) {
   return `
   <a class="skip-link" href="#shelf">Skip to the list of buildings</a>
   <div class="world" data-world-root>
-    <noscript><img class="world__poster" src="${B}village/poster.webp" width="2000" height="1250" alt="A small 3D island village at dusk: a glass tower with a flower on top, a clock-tower hall, an exchange, a mountain lodge, a stilt house, a brick kiln, a cinema and a lighthouse."></noscript>
+    <noscript><img class="world__poster" src="${B}village/poster.webp" width="2000" height="1250" alt="A small 3D island village on a misty, moonlit night: a glass tower with a flower on top, a clock-tower hall, an exchange, a mountain lodge, a stilt house, a brick kiln, a cinema and a lighthouse."></noscript>
     <canvas class="world__canvas" data-canvas tabindex="0" aria-label="The village in 3D. Scroll to zoom in, drag to look around."></canvas>
+    <div class="world__lens" aria-hidden="true"></div>
   </div>
   <header class="top">
     <button type="button" class="top__brand" data-go="sky" aria-label="Shaurya Thakur, back to the start">${flower}<span>Shaurya Thakur</span></button>
@@ -173,7 +174,7 @@ export function renderVillage({ esc, pic, icon, flower }) {
     <div class="walk" data-walk-ui hidden>
       <div class="stick" data-stick aria-hidden="true"><i></i></div>
       <button type="button" class="v-btn v-btn--main walk__door" data-door hidden></button>
-      <div class="walk__bar"><button type="button" class="v-btn" data-walk-exit>${icon('close')}Stop walking</button><button type="button" class="v-btn" data-vr hidden>Enter VR</button></div>
+      <div class="walk__bar"><button type="button" class="v-btn" data-torch aria-pressed="true">Torch</button><button type="button" class="v-btn" data-walk-exit>${icon('close')}Stop walking</button><button type="button" class="v-btn" data-vr hidden>Enter VR</button></div>
     </div>
     <div class="load" data-load role="status"><span data-load-text>Building the village</span><i><b data-load-bar></b></i></div>
   </main>

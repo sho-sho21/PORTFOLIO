@@ -63,6 +63,9 @@ canvas:focus-visible { outline-offset: -4px; }
 .is-dragging .world__canvas { cursor: grabbing; }
 .is-walking .world__canvas { outline: none; }
 .world__poster { object-fit: cover; }
+/* lens falloff: a plain gradient, so it costs nothing per frame */
+.world__lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 82% at 50% 46%, transparent 52%, rgba(3, 5, 6, 0.72) 100%); }
+[data-torch][aria-pressed='true'] { border-color: #ffb45e; color: #ffd9a3; }
 .is-flat[data-stop='sky'] .world__poster { opacity: 0.4; }
 
 /* ── top ───────────────────────────────────────────────────────── */

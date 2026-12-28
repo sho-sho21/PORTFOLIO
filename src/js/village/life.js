@@ -1,32 +1,30 @@
 // Everything in the village that moves: sky, sea, koi, smoke, lamps, people, birds.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { AIR, air, tinted } from './atmosphere.js';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, z, -y); // Blender (z up) to three (y up)
-const SKY_GLSL = /* glsl */ `
-  vec3 skyCol(vec3 d){
-    float h = clamp(d.y, 0., 1.);
-    vec3 c = mix(vec3(.969,.725,.553), vec3(.898,.604,.647), smoothstep(0., .1, h));
-    c = mix(c, vec3(.52,.50,.66), smoothstep(.08, .3, h));
-    c = mix(c, vec3(.22,.29,.38), smoothstep(.26, .62, h));
-    c = mix(c, vec3(.1255,.1333,.1059), smoothstep(.55, 1., h));
-    float s = max(dot(d, normalize(vec3(-.72, .2, .55))), 0.);
-    return c + vec3(1.,.62,.32) * (pow(s, 7.) * .22 + pow(s, 60.) * .35);
-  }`;
-
 export function sky() {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(1400, 48, 24),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
+      uniforms: { ...air },
       vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec3 d; ${SKY_GLSL}
-        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        void main(){ vec3 n = normalize(d); vec3 c = skyCol(n);
+      fragmentShader: `varying vec3 d; ${AIR}
+        void main(){ vec3 n = normalize(d); vec3 c = skyBase(n);
           vec2 q = n.xz / (n.y + .4) * 46., i = floor(q), f = fract(q) - .5; // the little plus-sign stars from asoterik
-          float on = step(.93, hash(i)); float plus = max(step(abs(f.x), .05) * step(abs(f.y), .2), step(abs(f.y), .05) * step(abs(f.x), .2));
-          c += vec3(.84, 1., .99) * on * plus * smoothstep(.22, .6, n.y) * .6;
-          gl_FragColor = vec4(c, 1.); }`,
+          float plus = max(step(abs(f.x), .05) * step(abs(f.y), .2), step(abs(f.y), .05) * step(abs(f.x), .2));
+          float stars = step(.94, hash(i)) * plus * smoothstep(.12, .5, n.y);
+          float m = dot(n, MOON);
+          vec2 k = n.xz / (n.y + .22) * 1.5 + time * .012;
+          float cl = noise(k) * .5 + noise(k * 2.1 + 7.) * .28 + noise(k * 4.3 - time * .02) * .15 + noise(k * 9.) * .07;
+          float cover = smoothstep(.42, .72, cl);
+          vec3 disc = vec3(.95, 1., 1.05) * smoothstep(.99885, .99905, m) * (.72 + .5 * noise(n.xy * 60.));
+          c += (vec3(.35, .45, .46) * stars + disc) * (1. - cover * .88);
+          vec3 lit = vec3(.016, .025, .032) + vec3(.22, .29, .34) * pow(max(m, 0.), 9.) * (1.3 - cover) + vec3(.35, .42, .5) * flash * cl;
+          c = mix(c, lit, cover * smoothstep(-.02, .2, n.y) * .85);
+          gl_FragColor = graded(c); }`,
     }),
   );
   m.frustumCulled = false;
@@ -35,51 +33,46 @@ export function sky() {
 }
 
 const WATER_FRAG = /* glsl */ `
-  uniform float time, calm; uniform sampler2D ground; uniform vec4 bounds; uniform vec3 deep; varying vec3 w; ${SKY_GLSL}
-  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  uniform float calm; uniform sampler2D depth; uniform vec4 bounds; varying vec3 w; ${AIR}
   float wave(vec2 p){ return noise(p * .35 + time * .25) + .5 * noise(p * .9 - time * .32) + .25 * noise(p * 2.3 + time * .5); }
   void main(){
     vec3 v = normalize(cameraPosition - w); float dist = length(cameraPosition - w);
-    float amp = mix(.30, .10, calm) / (1. + dist * .02) * smoothstep(420., 60., dist); vec2 p = w.xz;
+    float amp = mix(.42, .1, calm) / (1. + dist * .012); vec2 p = w.xz;
     float a = wave(p), b = wave(p + vec2(.35, 0.)), c = wave(p + vec2(0., .35));
     vec3 n = normalize(vec3((a - b) * amp * 3., 1., (a - c) * amp * 3.));
-    float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 4.);
+    float fr = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.);
     vec3 r = reflect(-v, n); r.y = abs(r.y);
-    vec3 col = mix(deep, skyCol(normalize(r)), clamp(fr, 0., .9));
+    vec3 col = mix(vec3(.0025, .0085, .011), skyBase(r) * 1.25, clamp(fr, 0., .92));
+    col += vec3(.7, .85, 1.) * (pow(max(dot(r, MOON), 0.), 180.) * 1.3 + pow(max(dot(r, MOON), 0.), 18.) * .035);
+    for (int i = 0; i < 3; i++) { vec3 l = lamps[i].xyz - w; float e = length(l); col += vec3(1., .55, .22) * pow(max(dot(r, l / e), 0.), 120.) * lamps[i].w * 4. / (1. + e * .3); }
     if (calm < .5) {
       vec2 g = (vec2(p.x, -p.y) - bounds.xy) / bounds.zw;
-      float h = (g.x > 0. && g.y > 0. && g.x < 1. && g.y < 1.) ? texture2D(ground, g).r : -9.;
-      col = mix(col, vec3(.16, .47, .47), smoothstep(-3.4, -.2, h) * .55);
+      float h = (g.x > 0. && g.y > 0. && g.x < 1. && g.y < 1.) ? texture2D(depth, g).r : -9.;
+      col = mix(col, vec3(.008, .034, .038), smoothstep(-3.4, -.2, h) * .6);
       float band = sin((h + .9) * 7. - time * 1.1 + a * 3.);
-      col = mix(col, vec3(.93, .95, .9), smoothstep(-1.1, -.05, h) * smoothstep(.55, .9, band) * .6);
-      col = mix(col, vec3(.95, .96, .92), smoothstep(-.22, .02, h) * .55);
+      col = mix(col, vec3(.10, .15, .17), smoothstep(-1.1, -.05, h) * smoothstep(.55, .9, band) * .5);
+      col = mix(col, vec3(.13, .19, .21), smoothstep(-.22, .02, h) * .5);
     }
-    float haze = smoothstep(160., 900., dist);
-    col = mix(col, skyCol(normalize(vec3(-v.x, .015, -v.z))), haze);
-    gl_FragColor = vec4(col, 1.);
+    gl_FragColor = graded(fogged(col, w));
   }`;
 const WATER_VERT = 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }';
 
-export function water(data, clock) {
+export function water(data) {
   const { n, h, x0, y0, step } = data.ground;
-  const tex = new THREE.DataTexture(Float32Array.from(h, (v) => v / 20), n, n, THREE.RedFormat, THREE.FloatType);
   // half floats filter everywhere, 32-bit floats do not
-  tex.image.data = Uint16Array.from(h, (v) => THREE.DataUtils.toHalfFloat(v / 20));
-  tex.type = THREE.HalfFloatType;
+  const tex = new THREE.DataTexture(Uint16Array.from(h, (v) => THREE.DataUtils.toHalfFloat(v / 20)), n, n, THREE.RedFormat, THREE.HalfFloatType);
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  const make = (geo, calm, deep) => {
+  const make = (geo, calm) => {
     const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
       vertexShader: WATER_VERT, fragmentShader: WATER_FRAG,
-      uniforms: { time: clock, calm: { value: calm }, ground: { value: tex }, bounds: { value: new THREE.Vector4(x0, y0, step * (n - 1), step * (n - 1)) }, deep: { value: new THREE.Color().setRGB(...deep) } },
+      uniforms: { ...air, calm: { value: calm }, depth: { value: tex }, bounds: { value: new THREE.Vector4(x0, y0, step * (n - 1), step * (n - 1)) } },
     }));
     return m;
   };
-  const sea = make(new THREE.CircleGeometry(1300, 64), 0, [0.05, 0.2, 0.23]);
+  const sea = make(new THREE.CircleGeometry(1300, 64), 0);
   const [px, py, pr, pl] = data.pond;
-  const pond = make(new THREE.CircleGeometry(pr + 1.2, 40), 1, [0.05, 0.17, 0.17]);
+  const pond = make(new THREE.CircleGeometry(pr + 1.2, 40), 1);
   pond.material.transparent = true;
   pond.position.copy(v3(px, py, pl));
   return { sea, pond };
@@ -98,20 +91,21 @@ const paint = (geo, fn) => {
   geo.deleteAttribute('uv');
   return geo;
 };
-const vc = () => new THREE.MeshBasicMaterial({ vertexColors: true });
+
 
 export function koi(data) {
   const [px, py, pr, pl] = data.pond;
   const group = new THREE.Group();
   const skins = [['#f4efe6', '#F25AA8'], ['#f4efe6', '#e8622c'], ['#FFD66B', '#f0a030'], ['#f4efe6', '#CC0074'], ['#e8622c', '#f4efe6'], ['#D6FFFD', '#F25AA8'], ['#FFD66B', '#f4efe6']];
+  const skin = tinted();
   const fish = skins.map(([a, b], i) => {
     const body = new THREE.SphereGeometry(0.5, 12, 8).scale(1.15, 0.24, 0.3);
-    paint(body, (x, y, z) => [Math.sin(x * 9 + i * 2) + Math.cos(z * 14 + i) > 0.55 ? b : a, 0.8 + y * 1.2]);
+    paint(body, (x, y, z) => [Math.sin(x * 9 + i * 2) + Math.cos(z * 14 + i) > 0.55 ? b : a, 0.3 + y * 0.5]);
     const tail = new THREE.ConeGeometry(0.26, 0.5, 4).rotateZ(-Math.PI / 2).scale(1, 0.2, 1).translate(-0.72, 0, 0);
-    paint(tail, () => [b, 0.9]);
+    paint(tail, () => [b, 0.3]);
     const fin = new THREE.ConeGeometry(0.2, 0.36, 3).rotateX(Math.PI / 2).scale(1, 0.15, 2.6);
-    paint(fin, () => [b, 0.85]);
-    const m = new THREE.Mesh(mergeGeometries([body, tail, fin]), vc());
+    paint(fin, () => [b, 0.28]);
+    const m = new THREE.Mesh(mergeGeometries([body, tail, fin]), skin);
     m.scale.setScalar(0.85 + (i % 3) * 0.18);
     group.add(m);
     return { m, r: pr * (0.28 + 0.09 * i), s: (i % 2 ? 1 : -1) * (0.16 + 0.03 * (i % 4)), o: i * 1.7 };
@@ -140,8 +134,8 @@ export function halos(list, clock) {
     uniforms: { time: clock, px: { value: 800 } },
     vertexShader: `attribute vec3 tint; attribute float size; uniform float px, time; varying vec3 c;
       void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); q.z += .5; gl_Position = projectionMatrix * q;
-        c = tint * (.92 + .08 * sin(time * 2.1 + position.x * 9.)); gl_PointSize = min(size * px * projectionMatrix[1][1] / -q.z, 700.); }`,
-    fragmentShader: 'varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 2.6); gl_FragColor = vec4(c * a * .5, a); }',
+        float k = fract(position.x * 7.31 + position.z * 3.7); float bad = k > .82 ? .45 + .55 * step(.25, fract(sin(floor(time * 9.) * 12.9 + k * 78.) * 4375.)) * step(.2, fract(time * .13 + k)) + .1 : 1.; c = tint * bad * (.92 + .08 * sin(time * 2.1 + k * 60.)); gl_PointSize = min(size * px * projectionMatrix[1][1] / -q.z, 700.); }`,
+    fragmentShader: 'varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 2.6) * .5 + pow(max(1. - d, 0.), 9.) * .7; gl_FragColor = vec4(c * a, a); }',
   });
   const p = new THREE.Points(g, m);
   p.frustumCulled = false;
@@ -170,64 +164,100 @@ export function smoke(sources, clock) {
         vec4 e = modelViewMatrix * vec4(q, 1.); gl_Position = projectionMatrix * e; a = smoothstep(0., .1, t) * (1. - t) * .55;
         gl_PointSize = min(look.x * (.5 + t * 2.) * px * projectionMatrix[1][1] / -e.z, 500.); }`,
     fragmentShader: `varying float a; varying float s; void main(){ vec2 p = gl_PointCoord - .5; float d = length(p) * 2.; float b = smoothstep(1., .15, d);
-        vec3 c = mix(vec3(.55, .48, .56), vec3(.98, .84, .76), clamp(.55 - p.y - p.x, 0., 1.)); gl_FragColor = vec4(c, b * a); }`,
+        vec3 c = mix(vec3(.10, .12, .14), vec3(.26, .31, .35), clamp(.55 + p.y - p.x, 0., 1.)); gl_FragColor = vec4(c, b * a); }`,
   }));
   p.frustumCulled = false;
   return p;
 }
 
+/** Hooded figures doing the rounds with lanterns. One draw call for all of them. */
 export function people(data, groundAt, count = 18) {
   const lines = data.paths.map((p) => p.map(([x, y]) => new THREE.Vector2(x, y)));
-  const cols = ['#D6FFFD', '#F25AA8', '#FFD66B', '#8DBF5A', '#e8604c', '#5f86c9', '#efe6d0'];
-  const skin = ['#8d5a3c', '#b97a52', '#d9a27a', '#6e452f'];
-  const group = new THREE.Group();
+  const part = (geo, fn, leg = 0) => {
+    const g = paint(geo.index ? geo.toNonIndexed() : geo, fn);
+    g.setAttribute('leg', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(leg), 1));
+    return g;
+  };
+  const coat = (x, y) => ['#2c3238', 0.35 + 0.35 * y];
+  const geo = mergeGeometries([
+    part(new THREE.CylinderGeometry(0.15, 0.36, 1.05, 9).translate(0, 0.95, 0), coat),
+    part(new THREE.SphereGeometry(0.2, 10, 8).scale(1, 1.15, 1.1).translate(0, 1.58, 0), coat),
+    part(new THREE.SphereGeometry(0.12, 8, 6).translate(0, 1.56, 0.12), () => ['#0a0b0c', 0.5]),
+    part(new THREE.CapsuleGeometry(0.06, 0.4, 2, 6).rotateX(1.25).translate(0.26, 1.2, 0.22), coat),
+    part(new THREE.CylinderGeometry(0.075, 0.09, 0.2, 6).translate(0.26, 0.98, 0.46), () => ['#ffb45e', 1.25]),
+    part(new THREE.CylinderGeometry(0.03, 0.1, 0.06, 6).translate(0.26, 1.11, 0.46), () => ['#101214', 1]),
+    ...[-1, 1].map((s) => part(new THREE.CapsuleGeometry(0.075, 0.42, 2, 6).translate(s * 0.1, 0.3, 0), () => ['#14171b', 0.8], s)),
+  ]);
+  const gait = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
+  geo.setAttribute('gait', gait);
+  const mesh = new THREE.InstancedMesh(geo, tinted({ defines: { LEGS: 1 } }), count);
+  mesh.frustumCulled = false;
+  const glow = halos(Array.from({ length: count }, () => ({ at: new THREE.Vector3(0, -50, 0), col: '#ff9d4a', size: 2.4 })), air.time);
   const walkers = Array.from({ length: count }, (_, i) => {
-    const c = cols[i % cols.length];
-    const body = paint(new THREE.CapsuleGeometry(0.2, 0.5, 3, 10).translate(0, 0.92, 0), (x, y) => [c, 0.5 + 0.35 * y]);
-    const head = paint(new THREE.SphereGeometry(0.19, 12, 10).translate(0, 1.6, 0), (x, y) => [y > 1.63 - x * 0 ? '#2b201c' : skin[i % 4], 0.9]);
-    const legs = [-1, 1].map((s) => paint(new THREE.CapsuleGeometry(0.075, 0.42, 2, 6).translate(s * 0.1, -0.24, 0), () => ['#2b2f4e', 0.75]));
-    const m = new THREE.Group();
-    m.add(new THREE.Mesh(mergeGeometries([body, head]), vc()));
-    const leg = legs.map((l) => { const q = new THREE.Mesh(l, m.children[0].material); q.position.y = 0.56; m.add(q); return q; });
     const line = lines[i % lines.length];
     const len = [0];
     for (let k = 1; k < line.length; k++) len.push(len[k - 1] + line[k].distanceTo(line[k - 1]));
-    m.scale.setScalar(0.92 + (i % 5) * 0.05);
-    group.add(m);
-    return { m, leg, line, len, total: len.at(-1), speed: 0.75 + (i % 4) * 0.16, off: i * 13.7, side: i % 2 ? 0.75 : -0.75 };
+    return { line, len, total: len.at(-1), speed: 0.55 + (i % 4) * 0.12, off: i * 13.7, side: i % 2 ? 0.75 : -0.75, size: 0.95 + (i % 5) * 0.05 };
   });
+  const o = new THREE.Object3D();
+  const hand = new THREE.Vector3();
   return {
-    group,
+    mesh, glow,
     update(t) {
-      for (const w of walkers) {
+      walkers.forEach((w, i) => {
         const loop = (w.off + t * w.speed) % (w.total * 2);
         const back = loop > w.total;
         const d = back ? w.total * 2 - loop : loop;
         let k = 1;
         while (k < w.len.length - 1 && w.len[k] < d) k++;
-        const a = w.line[k - 1], b = w.line[k];
-        const f = (d - w.len[k - 1]) / (w.len[k] - w.len[k - 1]);
-        const dx = (b.x - a.x) / (w.len[k] - w.len[k - 1]), dy = (b.y - a.y) / (w.len[k] - w.len[k - 1]);
+        const a = w.line[k - 1], b = w.line[k], l = w.len[k] - w.len[k - 1];
+        const f = (d - w.len[k - 1]) / l, dx = (b.x - a.x) / l, dy = (b.y - a.y) / l;
         const x = a.x + (b.x - a.x) * f - dy * w.side, y = a.y + (b.y - a.y) * f + dx * w.side;
         const s = Math.sin(t * w.speed * 5.6 + w.off);
         const gy = groundAt(x, -y);
-        w.m.visible = gy > 1.2; // not on the footbridge or in a building's steps
-        w.m.position.set(x, gy + Math.abs(s) * 0.04, -y);
-        w.m.rotation.y = Math.atan2(dx, -dy) + (back ? Math.PI : 0);
-        w.leg[0].rotation.x = s * 0.55;
-        w.leg[1].rotation.x = -s * 0.55;
-      }
+        o.position.set(x, gy > 1.2 ? gy + Math.abs(s) * 0.04 : -50, -y); // not on the footbridge or in a building's steps
+        o.rotation.y = Math.atan2(dx, -dy) + (back ? Math.PI : 0);
+        o.scale.setScalar(w.size);
+        o.updateMatrix();
+        mesh.setMatrixAt(i, o.matrix);
+        gait.setX(i, s);
+        hand.set(0.26, 0.98, 0.46).applyMatrix4(o.matrix).toArray(glow.geometry.attributes.position.array, i * 3);
+      });
+      mesh.instanceMatrix.needsUpdate = gait.needsUpdate = glow.geometry.attributes.position.needsUpdate = true;
     },
   };
 }
 
-export function birds(count = 9) {
+/** Fine rain, wrapped around the camera. The GPU does all the moving. */
+export function rain(count) {
+  const g = new THREE.BufferGeometry();
+  const p = new Float32Array(count * 6), e = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const v = [Math.random() * 44, Math.random() * 26, Math.random() * 44];
+    p.set([...v, ...v], i * 6);
+    e[i * 2 + 1] = 1;
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  g.setAttribute('end', new THREE.BufferAttribute(e, 1));
+  const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...air },
+    vertexShader: `attribute float end; uniform float time; varying float a;
+      void main(){ vec3 box = vec3(44., 26., 44.); vec3 q = mod(position - vec3(time * 1.6, time * 19., time * .7) - cameraPosition, box) - box * .5;
+        a = smoothstep(22., 6., length(q)) * smoothstep(.6, 2.5, length(q)) * (1. - end * .8);
+        q += cameraPosition + vec3(.045, .55, .02) * end; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`,
+    fragmentShader: 'varying float a; void main(){ gl_FragColor = vec4(vec3(.42, .52, .58) * a * .4, 1.); }',
+  }));
+  m.frustumCulled = false;
+  return m;
+}
+
+export function birds(count = 13) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0.35, 0, 0, -0.35, -1.1, 0, -0.1, 0, 0, 0.35, 1.1, 0, -0.1, 0, 0, -0.35]), 3));
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: { time: { value: 0 } },
     vertexShader: 'uniform float time; void main(){ vec3 p = position; float o = instanceMatrix[3].x; p.y += abs(p.x) * sin(time * 8. + o) * .6; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.); }',
-    fragmentShader: 'void main(){ gl_FragColor = vec4(.16, .15, .2, 1.); }',
+    fragmentShader: 'void main(){ gl_FragColor = vec4(.03, .04, .05, 1.); }',
   });
   const m = new THREE.InstancedMesh(g, mat, count);
   m.frustumCulled = false;
@@ -252,15 +282,15 @@ export function birds(count = 9) {
 
 export function boat() {
   const hull = new THREE.CylinderGeometry(0.95, 0.5, 0.8, 16, 1, false).scale(1, 1, 2.3);
-  paint(hull, (x, y) => (y > 0.3 ? ['#efe6d0', 0.95] : ['#CC0074', 0.55 + y * 0.4]));
-  const deck = paint(new THREE.CylinderGeometry(0.82, 0.82, 0.04, 16).scale(1, 1, 2.3).translate(0, 0.42, 0), () => ['#9a6a43', 0.7]);
-  const mast = paint(new THREE.CylinderGeometry(0.05, 0.05, 4, 6).translate(0, 2.3, 0.2), () => ['#5d3d28', 0.9]);
+  paint(hull, (x, y) => (y > 0.3 ? ['#efe6d0', 0.12] : ['#CC0074', 0.08 + y * 0.08]));
+  const deck = paint(new THREE.CylinderGeometry(0.82, 0.82, 0.04, 16).scale(1, 1, 2.3).translate(0, 0.42, 0), () => ['#9a6a43', 0.12]);
+  const mast = paint(new THREE.CylinderGeometry(0.05, 0.05, 4, 6).translate(0, 2.3, 0.2), () => ['#5d3d28', 0.12]);
   const s = new THREE.BufferGeometry();
   s.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0.9, 0.1, 0, 4.2, 0.1, 0.5, 0.95, -1.9, 0, 0.9, 0.1, 0.5, 0.95, -1.9, 0, 4.2, 0.1]), 3));
   s.computeVertexNormals();
-  paint(s, (x, y) => ['#fff3df', 0.72 + y * 0.06]);
+  paint(s, (x, y) => ['#b9c7d6', 0.08 + y * 0.02]);
   const all = mergeGeometries([hull, deck, mast].map((q) => q.toNonIndexed()).concat(s));
-  return new THREE.Mesh(all, vc());
+  return new THREE.Mesh(all, tinted());
 }
 
 export function beam() {
@@ -268,7 +298,7 @@ export function beam() {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     vertexShader: 'varying float k, e; void main(){ k = length(position) / 60.; vec3 q = (modelViewMatrix * vec4(position, 1.)).xyz; e = abs(dot(normalize(normalMatrix * normal), normalize(q))); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying float k, e; void main(){ gl_FragColor = vec4(vec3(1., .88, .6) * pow(max(1. - k, 0.), 1.6) * e * e * .3, 1.); }',
+    fragmentShader: 'varying float k, e; void main(){ gl_FragColor = vec4(vec3(1., .88, .6) * pow(max(1. - k, 0.), 1.4) * e * e * .42, 1.); }',
   });
   const a = new THREE.Mesh(g, m), b = new THREE.Mesh(g, m);
   b.rotation.y = Math.PI;

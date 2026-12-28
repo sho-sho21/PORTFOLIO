@@ -28,7 +28,7 @@ def hq(k):
     for i in range(9):
         x = -4.8 + i * 1.2
         if abs(x) > 1.3:
-            k.box(x, -2.86, 1.15, 1.02, .1, 3.3, PHOS, 0, glow=.75)
+            k.box(x, -2.86, 1.15, 1.02, .1, 3.3, PHOS, 0, glow=.42)
     for i in range(10):
         k.box(-5.4 + i * 1.2, -2.95, .8, .14, .26, 4.2, CARB, .02)
     for s in (-1, 1):
@@ -53,7 +53,7 @@ def hq(k):
                 for c in range(m):
                     rnd = random.Random(hash((fl, side, c, int(z * 10))) & 0xffff)
                     q = rnd.random()
-                    col, g = (WARM, 1.5) if q < .3 else ((PHOS, .8) if q < .75 else ('#7fb5b0', .32))
+                    col, g = (WARM, 1.1) if q < .3 else ((PHOS, .5) if q < .5 else ('#7fb5b0', .07 if q < .85 else .2))
                     k.box(-L / 2 + (c + .5) * L / m, -D / 2 - .02, fl * fh + .22, L / m - .14, .06, fh - .4, col, 0, glow=g)
                 k.box(0, -D / 2 - .05, fl * fh, L + .16, .18, .16, CARB, .02)
                 k.base = b2
@@ -110,10 +110,10 @@ def exchange(k):
         k.box(x, -3.2, z + 4, .8, .8, .24, CREAM)
     k.box(0, -.3, z + 4.24, 10, 7.6, .8, CREAM)
     k.box(0, -4.14, z + 4.36, 9.4, .08, .56, '#0f1a2c', 0)
-    k.text('NAMEKART · RBP FINIVIS', 0, -4.22, z + 4.64, .46, GOLD, 1.7)
+    k.text('RBP FINIVIS × MEGOFOREX', 0, -4.22, z + 4.64, .46, '#9cc9ff', 1.9)
     k.prism(0, -.3, z + 5.04, 10.4, 8, 1.9, '#d8ceb4', 'Y')
     k.cyl(0, -4.36, z + 5.72, .62, .62, .1, '#c48a2c', 24, axis='Y', glow=.8)
-    k.text('K', 0, -4.48, z + 5.72, .7, '#fff0c0', 1.2)
+    k.text('$', 0, -4.48, z + 5.72, .7, '#fff0c0', 1.2)
     k.cyl(0, 1, z + 5.7, 2.1, 2.1, 1.5, '#efe6d0', 24)
     for i in range(8):
         a = i * math.pi / 4
@@ -128,12 +128,37 @@ def exchange(k):
         for j in range(3):
             k.window(s * 4.5, -.9 + j * 1.8, z + 1, .9, 2.1, '#6d5a3a', WARM, 1.9, 'R' if s > 0 else 'L')
     # ticker posts: the daily domain feed
-    for s, t, c in ((-1, '100,000+', '#8fc4ff'), (1, 'DAILY FEED', MOSS)):
+    for s, t, c in ((-1, 'NAMEKART', '#8fc4ff'),):
         k.box(s * 6.9, -4, 0, .22, .22, 2.4, CARB)
         k.box(s * 6.9, -4, 2.2, 2.5, .26, 1, '#0d1626', .04)
         k.text(t, s * 6.9, -4.18, 2.7, .42, c, 2)
-    # coin stacks
-    for cx, cy, n in ((5.4, -5.6, 6), (6.3, -6, 3), (-5.6, -5.7, 4)):
+    # the market, standing in the garden: a candlestick chart taller than a person
+    rnd, lvl = random.Random(5), 2.1
+    k.box(8.4, -1.4, 0, 6.6, .6, .8, '#2a2f33')
+    k.text('USD / INR', 8.4, -1.74, .4, .42, MOSS, 1.8)
+    for i in range(11):
+        step = rnd.uniform(-.55, .8)
+        up, lo, hi = step > 0, min(lvl, lvl + step), max(lvl, lvl + step)
+        c = '#46f08c' if up else '#ff4152'
+        x = 5.6 + i * .56
+        k.box(x, -1.4, max(lo - rnd.uniform(.2, .5), .8), .07, .07, hi - lo + 1, c, 0, glow=1.1)
+        k.box(x, -1.4, max(lo, .9), .36, .3, max(hi - lo, .16), c, 0, glow=1.5)
+        lvl = max(lvl + step, 1.3)
+    # cold email: envelopes pour out of a rooftop slot and climb into the night
+    from mathutils import Matrix
+    root = k.base.copy()
+    for i in range(15):
+        t = i / 14
+        k.base = root @ Matrix.Translation((-5.4 - 5.2 * t + math.sin(t * 7) * .7, -3.6 - 1.2 * math.cos(t * 5), 1.6 + 9.5 * t ** 1.25)) \
+            @ Matrix.Rotation(-.5 + math.sin(i * 1.7) * .5, 4, 'Z') @ Matrix.Rotation(math.sin(i * 2.3) * .4, 4, 'Y')
+        s = .62 + .5 * t
+        k.box(0, 0, 0, 1.5 * s, .07, s, '#e9f3ff', .01, glow=.55)
+        k.poly([(-.75 * s, -.05, s), (.75 * s, -.05, s), (0, -.05, .42 * s)], [(0, 1, 2)], '#5aa2ff', 1.1)
+        k.cyl(0, -.07, .45 * s, .1 * s, .1 * s, .03, MAG, 10, axis='Y', glow=1.6)
+    k.base = root
+    k.box(-5.4, -4.6, 0, 1.5, 1.1, 1.5, '#27313c', .06); k.box(-5.4, -5.17, 1, 1.05, .05, .14, '#9cc9ff', 0, glow=1.8)
+    k.text('@', -5.4, -5.2, .55, .7, '#9cc9ff', 1.6)
+    for cx, cy, n in ((4.4, -5.9, 6), (3.4, -6.2, 3)):
         for i in range(n):
             k.cyl(cx + (i % 2) * .05, cy, i * .2, .5, .5, .17, '#e3b04b', 20)
 

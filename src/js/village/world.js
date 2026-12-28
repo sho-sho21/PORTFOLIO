@@ -3,21 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { STOPS } from '../../content/village-stops.js';
-import { sky, water, koi, halos, smoke, people, birds, boat, beam, v3 } from './life.js';
+import { sky, water, koi, halos, smoke, people, birds, boat, beam, rain, v3 } from './life.js';
+import { air, building, ground, tinted, nearLamps } from './atmosphere.js';
 
 const BASE = import.meta.env.BASE_URL;
 const LIT = ['terrain', 'hq', 'exchange', 'resume', 'lodge', 'toto', 'kiln', 'cinema', 'lighthouse', 'town'];
-
-/** Lightmaps already hold final sRGB colour, so the shader only has to look them up. */
-const baked = (map) => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map } },
-  vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: 'uniform sampler2D map; varying vec2 u; void main(){ gl_FragColor = vec4(texture2D(map, u).rgb, 1.); }',
-});
-const tinted = () => new THREE.ShaderMaterial({
-  vertexShader: 'attribute vec3 tone; varying vec3 c; void main(){ c = tone; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: 'varying vec3 c; void main(){ gl_FragColor = vec4(mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.); }',
-});
 
 /** Frozen petals around a rose heart. */
 const petals = (g) => {
@@ -30,25 +20,25 @@ const petals = (g) => {
   return new THREE.BufferAttribute(c, 3);
 };
 
-export async function createWorld(renderer, { small, onProgress }) {
-  const clock = { value: 0 };
+export async function createWorld(renderer, { small, calm, onProgress }) {
+  const clock = air.time;
   const scene = new THREE.Scene();
   const manager = new THREE.LoadingManager();
-  manager.onProgress = (_, n, all) => onProgress?.(n / Math.max(all, LIT.length + 2));
+  manager.onProgress = (_, n, all) => onProgress?.(n / Math.max(all, LIT.length + 3));
   const texLoader = new THREE.TextureLoader(manager);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const loadTex = async (name) => {
-    const big = name === 'terrain' && (small || renderer.capabilities.maxTextureSize < 4096) ? '-2k' : '';
-    const t = await texLoader.loadAsync(`${BASE}village/lm-${name}${big}.webp`);
+    const t = await texLoader.loadAsync(`${BASE}village/${name === 'albedo' ? '' : 'lm-'}${name}${small && name !== 'albedo' ? '-s' : ''}.webp`);
     t.flipY = false;
     t.anisotropy = aniso;
     t.colorSpace = THREE.NoColorSpace;
     return t;
   };
   const gltf = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
-  const [glb, data, ...maps] = await Promise.all([
+  const [glb, data, albedo, ...maps] = await Promise.all([
     gltf.loadAsync(`${BASE}village/village.glb`),
     fetch(`${BASE}village/village.json`).then((r) => { if (!r.ok) throw new Error('village.json ' + r.status); return r.json(); }),
+    loadTex('albedo'),
     ...LIT.map(loadTex),
   ]);
 
@@ -59,10 +49,12 @@ export async function createWorld(renderer, { small, onProgress }) {
     const name = LIT.concat('flora', 'flower').find((n) => o.name.startsWith(n) || o.parent?.name.startsWith(n));
     mesh[name] = o;
     const i = LIT.indexOf(name);
-    if (i >= 0) o.material = baked(maps[i]);
+    if (name === 'terrain') {
+      o.geometry.computeVertexNormals();
+      o.material = ground(maps[i], albedo, small);
+    } else if (i >= 0) o.material = building(maps[i]);
     else {
-      o.geometry.setAttribute('tone', name === 'flower' ? petals(o.geometry) : o.geometry.attributes.color);
-      o.geometry.deleteAttribute('color');
+      if (name === 'flower') o.geometry.setAttribute('color', petals(o.geometry));
       o.material = tinted();
     }
   });
@@ -93,9 +85,9 @@ export async function createWorld(renderer, { small, onProgress }) {
     };
   }
 
-  const { sea, pond } = water(data, clock);
+  const { sea, pond } = water(data);
   const fish = koi(data);
-  const folk = people(data, terrainAt, small ? 12 : 20);
+  const folk = people(data, terrainAt, small ? 10 : 18);
   const flock = birds();
   const sail = boat();
   const light = beam();
@@ -107,19 +99,30 @@ export async function createWorld(renderer, { small, onProgress }) {
     { at: places.lodge.local(6.8, 0.4, 7), size: 0.9, rise: 6 },
   ], clock);
   const glows = halos([
-    ...data.lamps.map(([x, y, z]) => ({ at: v3(x, y, z), col: '#ffb765', size: 3.2 })),
+    ...data.lamps.map(([x, y, z]) => ({ at: v3(x, y, z), col: '#ffb765', size: 4.4 })),
     { at: places.lighthouse.local(0, 1.5, 12), col: '#ffd98a', size: 9 },
     { at: v3(...data.flower), col: '#F25AA8', size: 7 },
     { at: places.lodge.local(1.6, -6, 0.6), col: '#ff8a3a', size: 4.5 },
-    { at: places.kiln.local(0, 1.8, 17), col: '#ff7a2a', size: 5 },
+    { at: places.kiln.local(0, 1.8, 17), col: '#ff5a1c', size: 9 },
+    { at: places.kiln.local(0, -4, 1.4), col: '#ff4a12', size: 9 },
+    { at: places.cinema.local(-1.5, -5, 4), col: '#ffa040', size: 8 },
+    { at: places.exchange.local(8.4, -1.6, 3), col: '#2fbf6a', size: 6 },
+    { at: places.exchange.local(-7.5, -4, 5), col: '#4b93ff', size: 7 },
+    { at: places.resume.local(0, -4, 8), col: '#ffcf8a', size: 5 },
+    { at: places.toto.local(3.4, -4.6, 2), col: '#7fcf5a', size: 6 },
+    { at: v3(0, -36.4, 5), col: '#F25AA8', size: 9 },
     ...[-1, 1].map((s) => ({ at: places.hq.local(s * 2.4, -4.8, 4.2), col: '#F25AA8', size: 4 })),
   ], clock);
   const dome = sky();
-  scene.add(dome, sea, pond, fish.group, folk.group, flock.mesh, sail, light, puffs, glows);
+  const wet = calm ? null : rain(small ? 260 : 620);
+  if (wet) scene.add(wet);
+  const lampAt = data.lamps.map(([x, y, z]) => v3(x, y, z));
+  let ranked = -1;
+  scene.add(dome, sea, pond, fish.group, folk.mesh, folk.glow, flock.mesh, sail, light, puffs, glows);
 
   /* clock on the résumé tower keeps Indian time */
   const hands = [[0.62, 0.11], [0.92, 0.07]].map(([len, w]) => {
-    const h = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.04).translate(0, len / 2 - 0.1, 0), new THREE.MeshBasicMaterial({ color: '#20221B' }));
+    const h = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.04).translate(0, len / 2 - 0.1, 0), new THREE.MeshBasicMaterial({ color: '#0c0d0b' }));
     h.position.copy(places.resume.local(0, -3.79, 8));
     h.rotation.order = 'YXZ';
     h.rotation.y = places.resume.rot;
@@ -133,7 +136,7 @@ export async function createWorld(renderer, { small, onProgress }) {
     new THREE.ShaderMaterial({
       uniforms: { a: { value: null }, b: { value: null }, k: { value: 0 }, time: clock },
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform sampler2D a, b; uniform float k, time; varying vec2 u; void main(){ vec3 c = mix(texture2D(a, u).rgb, texture2D(b, u).rgb, k); gl_FragColor = vec4(c * (1.08 + .04 * sin(time * 17.)), 1.); }',
+      fragmentShader: 'uniform sampler2D a, b; uniform float k, time; varying vec2 u; void main(){ vec3 c = mix(texture2D(a, u).rgb, texture2D(b, u).rgb, k); c *= .82 + .06 * sin(u.y * 420.) ; vec2 e = u - .5; gl_FragColor = vec4(c * (1. - dot(e, e) * .9), 1.); }',
     }),
   );
   screen.position.copy(places.cinema.local(8.2, 0.95, 3.75));
@@ -155,10 +158,15 @@ export async function createWorld(renderer, { small, onProgress }) {
   const flower = mesh.flower;
 
   return {
-    scene, clock, places, mesh, solid, terrainAt, boards, data, glows, puffs, backdrop: [dome, sea, glows, puffs, light, sail],
-    setPixels(h) { glows.material.uniforms.px.value = puffs.material.uniforms.px.value = h / 2; },
-    update(t) {
-      clock.value = t;
+    scene, clock, places, mesh, solid, terrainAt, boards, data, glows, puffs, backdrop: [dome, sea, glows, puffs, light, sail, folk.glow, ...(wet ? [wet] : [])],
+    setPixels(h) { glows.material.uniforms.px.value = folk.glow.material.uniforms.px.value = puffs.material.uniforms.px.value = h / 2; },
+    /** `eye` is where the visitor's attention is: the camera on foot, the subject while zooming. */
+    update(t, eye) {
+      clock.value = t % 3600;
+      if (eye && t - ranked > 0.12) { ranked = t; nearLamps(lampAt, eye); }
+      // a slow bloom of far-off lightning about every 25 s: one soft swell, never a strobe
+      const bolt = t % 25.7;
+      air.flash.value = calm || bolt > 1.6 ? 0 : Math.sin((bolt / 1.6) * Math.PI) ** 2 * 0.55;
       fish.update(t);
       folk.update(t);
       flock.update(t);

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { STOPS } from '../content/village-stops.js';
 import { CONTACT_INTENTS, PROFILE } from '../content/site.js';
 import { createWorld } from './village/world.js';
+import { air } from './village/atmosphere.js';
 import { createAscii } from './village/ascii.js';
 import { createWalker, fillBoards, vrInput } from './village/walk.js';
 import { createInterior, contactIntents } from './village/ui.js';
@@ -34,6 +35,7 @@ let orbit = { x: 0, y: 0, tx: 0, ty: 0 };
 let near = { x: 0, y: 0, tx: 0, ty: 0 }; // pointer parallax
 let inside = null, into = 0; // place being entered, and how far through the door
 let lastInput = 0, settled = -1, base = 0; // base = the stop a scroll gesture began at
+let torchOn = true;
 let world, walker, renderer, camera, rig, ascii;
 let W = innerWidth, H = innerHeight;
 const move = { x: 0, y: 0 };
@@ -64,7 +66,7 @@ function showStop(i, force) {
     else b.removeAttribute('aria-current');
   }
   hint.textContent = walking
-    ? coarse ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag to look, Shift to run'
+    ? coarse ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag to look, F for the torch'
     : i === 0 ? (coarse ? 'Swipe up or pinch to zoom in' : 'Scroll to zoom in')
       : i === 1 ? (coarse ? 'Swipe sideways to turn, tap a building' : 'Drag to turn the island, click a building') : '';
   if (!walking) {
@@ -337,6 +339,7 @@ addEventListener('keydown', (e) => {
   if (inside) return;
   if (mode === 'walk') {
     if (WALK.includes(e.code)) { keys.add(e.code); e.preventDefault(); }
+    else if (e.code === 'KeyF') toggleTorch();
     else if (e.key === 'Escape') stopWalking();
     else if ((e.key === 'Enter' || e.code === 'KeyE') && !onControl && !doorBtn.hidden) { e.preventDefault(); enter(doorBtn.dataset.id); } // or the same press would hit Leave
     return;
@@ -363,6 +366,7 @@ document.addEventListener('click', (e) => {
   else if ('roomNext' in d) interior.next();
   else if ('roomPrev' in d) interior.prev();
   else if ('walk' in d) (mode === 'walk' ? stopWalking : startWalking)();
+  else if ('torch' in d) toggleTorch();
   else if ('walkExit' in d) stopWalking();
   else if ('door' in d) enter(d.id);
 });
@@ -385,7 +389,7 @@ stick.addEventListener('pointerup', offStick);
 stick.addEventListener('pointercancel', offStick);
 
 /* ── running it ─────────────────────────────────────────────────── */
-let ratio = Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2);
+let ratio = Math.min(devicePixelRatio || 1, 1.5);
 function resize() {
   W = innerWidth;
   H = innerHeight;
@@ -412,7 +416,8 @@ function frame(now) {
     const head = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ').y;
     walker.step(dt, m, false, walker.yaw + head);
     walker.applyRig();
-    world.update(t);
+    shineTorch(dt);
+    world.update(t, rig.position);
     renderer.render(world.scene, camera);
     return;
   }
@@ -426,7 +431,8 @@ function frame(now) {
     if (!inside) showStop(Math.round(lastInput ? p : goal)); // on the way somewhere, name the destination, not what it passes
     zoomCamera(dt, t);
   } else walkCamera(dt);
-  world.update(t);
+  shineTorch(dt);
+  world.update(t, mode === 'walk' ? camera.position : pose.look);
   renderer.render(world.scene, camera);
   if (mode === 'zoom' && p < 0.96) {
     tmp.set(0, 4, -8).project(camera);
@@ -442,6 +448,21 @@ function frame(now) {
     timer.n = timer.sum = 0;
   }
 }
+
+/** The torch follows the eyes a beat late, the way a hand does. */
+const beamTo = new THREE.Vector3();
+function shineTorch(dt) {
+  const vr = renderer.xr.isPresenting;
+  const on = torchOn && (vr || mode === 'walk') ? 1 : 0;
+  air.torch.value = Math.abs(on - air.torch.value) < 0.01 ? on : air.torch.value + (on - air.torch.value) * Math.min(1, dt * 7);
+  if (!air.torch.value) return;
+  camera.updateMatrixWorld();
+  camera.getWorldPosition(air.torchAt.value);
+  camera.getWorldDirection(beamTo);
+  air.torchDir.value.lerp(beamTo, reduced ? 1 : 1 - Math.exp(-dt * 9)).normalize();
+  air.torchAt.value.y -= 0.25;
+}
+function toggleTorch() { torchOn = !torchOn; $('[data-torch]').setAttribute('aria-pressed', torchOn); }
 
 async function vrButton() {
   const b = $('[data-vr]');
@@ -494,7 +515,7 @@ addEventListener('hashchange', () => { const i = STOPS.findIndex((s) => '#' + s.
     rig = new THREE.Group();
     rig.add(camera);
     const bar = $('[data-load-bar]');
-    world = await createWorld(renderer, { small: coarse || Math.min(W, H) < 700, onProgress: (k) => { bar.style.transform = `scaleX(${k})`; } });
+    world = await createWorld(renderer, { small: coarse || Math.min(W, H) < 700 || (navigator.deviceMemory || 8) <= 4, calm: reduced, onProgress: (k) => { bar.style.transform = `scaleX(${k})`; } });
     world.scene.add(rig);
     walker = createWalker(world, camera, rig);
     ascii = createAscii(renderer);

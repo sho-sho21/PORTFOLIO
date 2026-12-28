@@ -24,8 +24,8 @@ MODE = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 ONLY = sys.argv[2:]
 DRAFT = 'draft' in ONLY  # `bake draft`: quarter-cost bake for checking the site
 ONLY = [n for n in ONLY if n != 'draft']
-SIZE = {'terrain': 1536, 'hq': 1024, 'town': 1024} if DRAFT else {'terrain': 3072, 'hq': 2048, 'town': 2048}
-SPP = 16 if DRAFT else 36
+SIZE = {'terrain': 1024} if DRAFT else {'terrain': 2048, 'hq': 2048, 'town': 2048, 'resume': 1536, 'cinema': 1536, 'kiln': 1536}
+SPP = 16 if DRAFT else 48
 EXPOSURE = 1.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -41,24 +41,78 @@ coll = sc.collection
 
 
 # ── materials ────────────────────────────────────────────────────
-def mat(name, emit):
-    m = bpy.data.materials.new(name)
+def paint():
+    """Weathered paint. Vertex colour picks the hue; nodes add brick courses, plaster stains,
+    rain streaks and dirt in the corners. All of it is baked, so it costs the browser nothing."""
+    m = bpy.data.materials.new('paint')
     m.use_nodes = True
     nt = m.node_tree
     nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputMaterial')
-    at = nt.nodes.new('ShaderNodeVertexColor')
+
+    def N(kind, *ins, **props):
+        n = nt.nodes.new('ShaderNode' + kind)
+        for a, v in props.items():
+            setattr(n, a, v)
+        for i, v in enumerate(ins):
+            if v is None:
+                continue
+            if isinstance(v, bpy.types.NodeSocket):
+                nt.links.new(v, n.inputs[i])
+            else:
+                n.inputs[i].default_value = v
+        return n
+    M = lambda op, *a: N('Math', *a, operation=op).outputs[0]
+    V = lambda op, *a: N('VectorMath', *a, operation=op)
+    ramp = lambda x, lo, hi: N('MapRange', x, lo, hi, 0., 1.).outputs[0]
+    col = N('VertexColor', layer_name='Col').outputs['Color']
+    geo = N('NewGeometry')
+    P, G = geo.outputs['Position'], geo.outputs['True Normal']
+    nz = N('SeparateXYZ', G).outputs[2]
+    wall = ramp(M('ABSOLUTE', nz), .5, .3)
+    # flat wall coordinates whatever way the wall faces
+    side = V('NORMALIZE', V('CROSS_PRODUCT', G, (0, 0, 1)).outputs[0]).outputs[0]
+    uv = N('CombineXYZ', V('DOT_PRODUCT', P, side).outputs['Value'], N('SeparateXYZ', P).outputs[2], 0.).outputs[0]
+    rgb = N('SeparateColor', col)
+    r, g = rgb.outputs[0], rgb.outputs[1]
+    red = M('MULTIPLY', ramp(M('DIVIDE', r, M('ADD', g, .001)), 2.6, 3.4), M('MULTIPLY', wall, ramp(r, .12, .2)))
+    bk = N('TexBrick', uv, (1, 1, 1, 1), (.55, .5, .5, 1), (.9, .85, .78, 1), 1.)
+    bk.inputs['Mortar Size'].default_value = .022
+    bk.inputs['Brick Width'].default_value, bk.inputs['Row Height'].default_value = .46, .17
+    n1 = N('TexNoise', P); n1.inputs['Scale'].default_value = .55; n1.inputs['Detail'].default_value = 6
+    n2 = N('TexNoise', P); n2.inputs['Scale'].default_value = 7; n2.inputs['Detail'].default_value = 5
+    st = N('TexNoise', V('MULTIPLY', P, (1.3, 1.3, .12)).outputs[0]); st.inputs['Detail'].default_value = 5
+    f = lambda n: n.outputs[0]
+    hsv = N('HueSaturation', .5, .82, .8, 1., col).outputs[0]
+    mul = lambda c, k, fac=1.: N('MixRGB', fac, c, k, blend_type='MULTIPLY').outputs[0]
+    grey = lambda x: N('CombineColor', x, x, x).outputs[0]
+    c = mul(hsv, bk.outputs[0], red)
+    c = mul(c, grey(N('MapRange', f(n1), .3, .7, .55, 1.12).outputs[0]))
+    c = mul(c, grey(N('MapRange', f(n2), .3, .7, .74, 1.12).outputs[0]))
+    c = mul(c, grey(N('MapRange', f(st), .36, .64, .68, 1.06).outputs[0]), wall)
+    ao = N('AmbientOcclusion', samples=6); ao.inputs['Distance'].default_value = .7
+    c = N('MixRGB', N('MapRange', ao.outputs['AO'], .35, .95, .82, 0.).outputs[0], c, (.012, .013, .01, 1)).outputs[0]
+    bump = N('Bump', .45, .05); bump.inputs['Height'].default_value = 0
+    h = M('ADD', M('MULTIPLY', f(n2), .6), M('MULTIPLY', M('SUBTRACT', 1., bk.outputs[1]), M('MULTIPLY', red, 1.)))
+    nt.links.new(h, bump.inputs['Height'])
+    d = N('BsdfDiffuse', c)
+    nt.links.new(bump.outputs[0], d.inputs['Normal'])
+    nt.links.new(d.outputs[0], N('OutputMaterial').inputs['Surface'])
+    return m
+
+
+def glow():
+    m = bpy.data.materials.new('glow')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out, at, sh = (nt.nodes.new(k) for k in ('ShaderNodeOutputMaterial', 'ShaderNodeVertexColor', 'ShaderNodeEmission'))
     at.layer_name = 'Col'
-    if emit:
-        sh = nt.nodes.new('ShaderNodeEmission')
-    else:
-        sh = nt.nodes.new('ShaderNodeBsdfDiffuse')
     nt.links.new(at.outputs['Color'], sh.inputs['Color'])
     nt.links.new(sh.outputs[0], out.inputs['Surface'])
     return m
 
 
-MATS = [mat('paint', False), mat('glow', True)]
+MATS = [paint(), glow()]
 
 
 # ── terrain ──────────────────────────────────────────────────────
@@ -80,7 +134,7 @@ def ground_albedo(n):
     a = a * (.84 + .3 * n3[..., None])
     # flower meadows
     fl = (L.vnoise(x * 5, y * 5, 21) > .86) & (L.fbm(x * .15, y * .15, 31) > .5)
-    a = mix(a, c('#f7a8cf'), fl * .75)
+    a = mix(a, c('#c06a8e'), fl * .4)
     a = mix(a, c('#e5cf9a') * (.9 + .15 * n3[..., None]), 1 - L.smooth(.6, 1.05, h + (n1 - .5) * .7))
     a = mix(a, c('#7f8076') * (.75 + .5 * n2[..., None]), L.smooth(.75, 1.15, slope + (n2 - .5) * .3))
     a = mix(a, c('#74766f') * (.7 + .6 * n2[..., None]), L.smooth(11, 14, h + n1 * 4) * .85)
@@ -105,7 +159,12 @@ def ground_albedo(n):
     qx, qy, qr, ql = L.POND
     a = mix(a, c('#1f4a44'), (np.hypot(x - qx, y - qy) < qr + 2) * (1 - L.smooth(ql - .5, ql + .02, h)))
     a = mix(a, c('#2f6b6a'), 1 - L.smooth(-1.6, -.1, h))
-    return a
+    # drain it: wet grass, dark earth, only the snow and the cobbles keep their light
+    lum = a @ np.array([.3, .59, .11])
+    a = lum[..., None] * .42 + a * .58
+    mud = L.smooth(.44, .62, L.fbm(x * .5, y * .5, 51)) * (h > 1) * (h < 9)
+    a = mix(a, c('#3a3127') * (.7 + .5 * n2[..., None]), mud * .6 * L.smooth(1.3, 1.8, pd))
+    return a * .72
 
 
 def terrain():
@@ -137,7 +196,7 @@ def terrain():
     m = bpy.data.materials.new('ground')
     m.use_nodes = True
     nt = m.node_tree
-    N = 3072 if MODE != 'preview' else 1536
+    N = 2048 if MODE != 'preview' else 1536
     alb = ground_albedo(N)
     global GROUND_ALBEDO
     GROUND_ALBEDO = alb
@@ -188,14 +247,28 @@ def flora():
         k.base = Matrix.Translation((x, y, h - .1)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z')
         s = rnd.uniform(.8, 1.45)
         if north or rnd.random() < .22:
-            cols = ['#2f5d3f', '#3b6e46', '#477c4a']
+            cols = ['#1f3b2c', '#26442f', '#2c4a33']
             k.cyl(0, 0, 0, .16 * s, .12 * s, .9 * s, B.WOODD, 5, smooth=False)
             for i in range(3):
                 k.cyl(0, 0, (.7 + i * .95) * s, (1.35 - i * .34) * s, .04, 1.5 * s, B.SNOW if h > 8 and i == 2 else cols[i], 7, smooth=False, rot=i * .4)
         else:
-            c = rnd.choice(['#6f9f45', '#86b552', '#5b8a3f', '#9dc266', '#d58ab0', '#e7b05a'] if rnd.random() < .8 else ['#F2a0c8'])
-            k.cyl(0, 0, 0, .17 * s, .11 * s, 1.5 * s, B.WOODD, 5, smooth=False)
-            k.ball(0, 0, 2.2 * s, 1.15 * s, c, 1, smooth=False, sz=1.05); k.ball(.62 * s, .2 * s, 1.75 * s, .7 * s, c, 1, smooth=False); k.ball(-.5 * s, -.32 * s, 1.85 * s, .74 * s, c, 1, smooth=False)
+            root = k.base.copy()
+
+            def branch(m, length, rad, depth):
+                k.base = m
+                k.cyl(0, 0, 0, rad, rad * .55, length, '#4a4038', 5 if depth else 6, smooth=False)
+                if depth == 0:
+                    return
+                for q in range(3 if depth > 1 else 2):
+                    at = length * rnd.uniform(.55, .97)
+                    branch(m @ Matrix.Translation((0, 0, at)) @ Matrix.Rotation(q * 2.1 + rnd.uniform(-.5, .5), 4, 'Z') @ Matrix.Rotation(rnd.uniform(.45, .95), 4, 'X'),
+                           length * rnd.uniform(.5, .72), rad * .52, depth - 1)
+            branch(root @ Matrix.Rotation(rnd.uniform(-.1, .1), 4, 'X'), 2.3 * s, .17 * s, 2)
+            if rnd.random() < .3:  # a few keep their last leaves
+                lc = rnd.choice(['#8a3a2c', '#7c2f4e', '#8a5a2a'])
+                for q in range(3):
+                    k.base = root
+                    k.ball(rnd.uniform(-.8, .8) * s, rnd.uniform(-.8, .8) * s, rnd.uniform(2.4, 3.4) * s, .55 * s, lc, 1, smooth=False)
     for _ in range(150):
         x, y = rnd.uniform(-60, 60), rnd.uniform(-52, 72)
         h = float(L.height(x, y))
@@ -270,7 +343,7 @@ coll.objects.link(sea)
 sm = bpy.data.materials.new('sea')
 sm.use_nodes = True
 bs = sm.node_tree.nodes['Principled BSDF']
-bs.inputs['Base Color'].default_value = hexc('#1d5358')
+bs.inputs['Base Color'].default_value = hexc('#0a1a20')
 bs.inputs['Roughness'].default_value = .16
 wm.materials.append(sm)
 
@@ -286,14 +359,33 @@ def light(kind, loc, energy, col, **kw):
     return o
 
 
-sun = light('SUN', (0, 0, 50), 3.4, '#ffb877', angle=.035)
-sun.rotation_euler = Vector((.72, .55, -.52)).to_track_quat('-Z', 'Y').to_euler()  # low, from the south-west
+# moon: high behind the north-west peaks, so roofs get a cold rim and the fronts belong to the lamps
+sun = light('SUN', (0, 0, 50), 1.15, '#9fc0ee', angle=.012)
+MOON = Vector((-.58, .42, .62)).normalized()
+sun.rotation_euler = (-MOON).to_track_quat('-Z', 'Y').to_euler()
 for lx, ly, lz in lamps:
-    light('POINT', (lx, ly, lz + .55), 26, '#ffb765', shadow_soft_size=.2)
-hx, hy, hz = L.PLACES['hq'][:3]
-light('POINT', (hx, hy - 8, hz + 4), 120, '#F25AA8', shadow_soft_size=.8)
-kx, ky, kz, kr, _ = L.PLACES['kiln']
-light('POINT', (kx, ky, kz + 7), 60, '#ff8a3a', shadow_soft_size=1)
+    light('POINT', (lx, ly, lz + .55), 62, '#ff9d4a', shadow_soft_size=.14)
+
+
+def at(name, x, y, z, energy, col, size=.5):
+    px, py, pz, r, _ = L.PLACES[name]
+    light('POINT', (px + x * math.cos(r) - y * math.sin(r), py + x * math.sin(r) + y * math.cos(r), pz + z), energy, col, shadow_soft_size=size)
+
+
+# every building is lit in its own colour
+at('hq', 0, -7.5, 5.5, 420, '#ff3f9a'); at('hq', -7, -7, 2.5, 150, '#7ff5ef'); at('hq', 7.5, -5.5, 2.5, 130, '#8dff6a')
+at('exchange', 0, -6.6, 2.6, 260, '#5aa2ff'); at('exchange', 6.6, -6.2, 2, 90, '#5dff9a'); at('exchange', 0, -7.4, 6.5, 120, '#6fb2ff')
+at('resume', 0, -6.4, 3.4, 260, '#ffb861'); at('resume', -5, -6, 1.4, 90, '#ff9d4a'); at('resume', 5, -6, 1.4, 90, '#ff9d4a')
+at('lodge', 1.6, -6, 1.3, 330, '#ff6a24', .3); at('lodge', -2, -5.6, 3.6, 70, '#ffb861')
+at('toto', -2.4, -4.6, 2.6, 90, '#ffb861'); at('toto', 3.2, -7, 1.8, 170, '#a6ff7a'); at('toto', -6, -6, 1.6, 70, '#a6ff7a')
+for i in range(6):
+    q = i * math.tau / 6 + .5
+    at('kiln', 9.6 * math.cos(q), 1.8 + 6.6 * math.sin(q), 1.1, 150, '#ff5a1c', .3)
+at('kiln', 0, 1.8, 21.5, 120, '#ff5a1c')
+at('cinema', -1.5, -6.6, 3, 330, '#ffae52'); at('cinema', 8.2, -2.6, 3.4, 170, '#8fb4ff', 1); at('cinema', -8.6, -5, 6, 120, '#ff3a4a')
+at('lighthouse', 0, -3.4, 2, 90, '#ffb861'); at('lighthouse', 4.2, -5.2, 2, 130, '#7ff5ef')
+gx, gy = L.GATE
+light('POINT', (gx, gy - 4, 5), 260, '#ff5aa8', shadow_soft_size=.5)
 
 w = bpy.data.worlds.new('sky')
 w.use_nodes = True
@@ -304,13 +396,13 @@ tc, sep, ramp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSepa
 nt.links.new(tc.outputs['Generated'], sep.inputs[0])
 nt.links.new(sep.outputs['Z'], ramp.inputs[0])
 nt.links.new(ramp.outputs[0], bg.inputs[0])
-SKY = [(0, '#f7b98d'), (.1, '#e59aa5'), (.28, '#8f8fb5'), (.6, '#4b6d92'), (1, '#2f4f73')]
+SKY = [(0, '#2c4350'), (.1, '#223744'), (.28, '#182a38'), (.6, '#101c29'), (1, '#0a121c')]
 els = ramp.color_ramp.elements
 els[0].position, els[0].color = SKY[0][0], hexc(SKY[0][1])
 els[1].position, els[1].color = SKY[-1][0], hexc(SKY[-1][1])
 for p, c in SKY[1:-1]:
     els.new(p).color = hexc(c)
-bg.inputs[1].default_value = .85
+bg.inputs[1].default_value = 1.6
 tris = {n: sum(len(p.vertices) - 2 for p in o.data.polygons) for n, o in objs.items()}
 print('built in %.1fs' % (time.time() - t0), tris, 'total', sum(tris.values()), 'lamps', len(lamps), flush=True)
 
@@ -366,7 +458,7 @@ def front(name, dist, up, look=3.5, side=0.0):
 VIEW = {'hq': (30, 7, 8), 'exchange': (22, 6, 4.2), 'resume': (25, 7, 7), 'lodge': (22, 5, 4), 'toto': (21, 6, 3), 'kiln': (28, 9, 6), 'cinema': (24, 6, 4.5), 'lighthouse': (24, 5, 5.5)}
 if MODE in ('preview', 'stills'):
     pk = Kit('pond')
-    pk.cyl(L.POND[0], L.POND[1], L.POND[3] - .02, L.POND[2] + 1, L.POND[2] + 1, .02, '#1d5358', 40)
+    pk.cyl(L.POND[0], L.POND[1], L.POND[3] - .02, L.POND[2] + 1, L.POND[2] + 1, .02, '#0a1a20', 40)
     pond = pk.build([sm, sm], coll)
     objs['pond'] = pond
 if MODE == 'preview':
@@ -384,6 +476,8 @@ if MODE == 'preview':
 if MODE == 'stills':
     camera((14, -128, 74), (0, 6, 0), 42)
     render(os.path.join(OUT, 'poster.png'), 2000, 1250, 160)
+    key = light('SUN', (0, 0, 60), 1.6, '#cfe2ff', angle=.1)
+    key.rotation_euler = Vector((-.35, .75, -.6)).to_track_quat('-Z', 'Y').to_euler()
     for n in VIEW:
         for o in list(objs.values()) + [sea, flower]:
             o.hide_render = not (o.name == n or (n == 'hq' and o is flower))
@@ -563,14 +657,27 @@ if MODE in ('bake', 'export'):
     one = bpy.data.materials.new('baked')
     for n, o in list(objs.items()) + [('flower', flower)]:
         o.select_set(True)
-        if n not in ('flora', 'flower'):
+        if n == 'terrain':
             for c in list(o.data.color_attributes):
                 o.data.color_attributes.remove(c)
+        elif n not in ('flora', 'flower'):
+            mi = np.empty(len(o.data.polygons), np.int32)
+            o.data.polygons.foreach_get('material_index', mi)
+            ca = o.data.color_attributes['Col']
+            v = np.empty(len(o.data.loops) * 4, np.float32)
+            ca.data.foreach_get('color', v)
+            v = np.clip(v.reshape(-1, 4), 0, 1)
+            tot = np.empty(len(mi), np.int32)
+            o.data.polygons.foreach_get('loop_total', tot)
+            v[np.repeat(mi == 1, tot)] = (0, 0, 0, 1)  # things that glow ignore the torch
+            ca.data.foreach_set('color', v.ravel())
+            o.data.color_attributes.active_color = ca
         o.data.materials.clear()
         o.data.materials.append(one)
         o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'village.glb'), use_selection=True, export_normals=False, export_materials='NONE',
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_yup=True)
+    Image.fromarray((np.clip(GROUND_ALBEDO[::-1][::4, ::4] ** (1 / 2.2), 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'albedo.png'))
     # walkable ground + footprints, in three.js axes (x, z = -y)
     m = 153
     gx, gy = np.meshgrid(np.linspace(X0, X1, m), np.linspace(Y0, Y1, m))

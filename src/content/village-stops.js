@@ -9,7 +9,7 @@ export const STOPS = [
     door: [0, 3.2], cam: [41, 9, 10.6, 3], tint: '#20221B', lamp: '#F25AA8', tall: 1,
   },
   {
-    id: 'exchange', hash: 'exchange', project: 'rbp-megoforex', short: 'Exchange', title: 'Namekart and RBP Finivis', enter: 'Step inside',
+    id: 'exchange', hash: 'exchange', project: 'rbp-megoforex', short: 'MegoForex', title: 'MegoForex exchange', enter: 'Step inside',
     door: [0, 2.4], cam: [23, 5.5, 4.4, 3], tint: '#172231', lamp: '#8fc4ff', tall: 0.66,
   },
   {
