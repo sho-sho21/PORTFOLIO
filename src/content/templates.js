@@ -3,11 +3,12 @@
 import IMAGES from './images.json';
 import {
   SITE, PROFILE, ASOTERIK, WALKTHROUGH_CHAPTERS, SHOSHO_FLOW, SHOSHO_STACK, LENSES, PROJECTS, FILMS,
-  STATS, MANIFESTO, TIMELINE, LAB, CONTACT_INTENTS, PAGES, projectById, nextProject,
+  TIMELINE, LAB, PAGES, projectById, nextProject,
 } from './site.js';
+import { renderVillage } from './village.js';
 import { DISCIPLINES } from '../js/core/ledger-marks.js';
 import { renderAsciiMount } from '../js/core/ascii-scenes.js';
-import { ASOTERIK_FLOWER_SVG, renderIllustration, renderLedgerEmblem } from '../js/core/illustrations.js';
+import { ASOTERIK_FLOWER_SVG, renderIllustration } from '../js/core/illustrations.js';
 import { renderCareerWorktree, renderShoshoFlowchart } from '../js/core/systems-diagrams.js';
 import { renderVillageFooter } from '../js/core/village-footer.js';
 
@@ -73,14 +74,6 @@ export function pic(name, { alt = '', sizes = '100vw', cls = '', eager = false, 
 
 const btn = (label, url, { kind = 'primary', icon: ic = 'r', external = false, attrs = '' } = {}) =>
   `<a class="btn btn--${kind}" href="${href(url)}" ${external ? ext : ''} ${attrs}><span class="btn__label">${label}</span>${ic ? icon(ic, 'btn__icon') : ''}</a>`;
-
-const formatStat = (s) => {
-  const dec = s.decimals || 0;
-  return `${s.prefix}${s.value.toLocaleString(s.locale || 'en-IN', {
-    minimumFractionDigits: dec,
-    maximumFractionDigits: dec,
-  })}${s.suffix}`;
-};
 
 const siteFooter = ({ cta = true } = {}) =>
   renderVillageFooter({
@@ -173,24 +166,6 @@ function header(current) {
   <div class="toast mono" role="status" aria-live="polite" data-toast></div>`;
 }
 
-function contactLines() {
-  return `
-    <div class="contact-line">
-      <span class="mono contact-line__k">Email</span>
-      <a class="contact-line__v" href="mailto:${PROFILE.email}">${PROFILE.email}</a>
-      <button class="copy" type="button" data-copy="${PROFILE.email}" aria-label="Copy email address">${icon('copy')}<span>Copy</span></button>
-    </div>
-    <div class="contact-line">
-      <span class="mono contact-line__k">Phone · WhatsApp</span>
-      <a class="contact-line__v" href="${PROFILE.phoneHref}">${PROFILE.phoneDisplay}</a>
-      <button class="copy" type="button" data-copy="${PROFILE.phoneDisplay}" aria-label="Copy phone number">${icon('copy')}<span>Copy</span></button>
-    </div>
-    <div class="contact-line">
-      <span class="mono contact-line__k">Company</span>
-      <a class="contact-line__v" href="${ASOTERIK.url}" ${ext}>${ASOTERIK.display} ${icon('ne')}</a>
-    </div>`;
-}
-
 const secHead = (left, right = '') =>
   `<div class="sec-head" data-reveal="fade"><span class="mono">${left}</span>${right ? `<span class="mono sec-head__r">${right}</span>` : ''}</div>`;
 
@@ -259,185 +234,6 @@ function routingLab() {
   return `<div class="routing-lab-wrap" data-routing-lab>
     <p class="mono">Interactive SHOSHO routing schematic · ${SHOSHO_FLOW.map((s) => s.title).join(' → ')}</p>
   </div>`;
-}
-
-function atlasCard(p, i) {
-  const w = CASE_WORLD[p.id] || 'ai';
-  const isLead = i === 0;
-  return `
-  <a class="atlas-card${isLead ? ' atlas-card--lead' : ''}" href="${B}${p.slug}" data-world="${w}" data-reveal>
-    <span class="atlas-card__art" aria-hidden="true">${decorativeSvg(renderIllustration(p.id, { mode: 'card', idPrefix: `atlas-${p.id}` }))}</span>
-    <span class="atlas-card__body">
-      <span class="atlas-card__meta">
-        <span class="atlas-card__world"><i class="atlas-card__swatch" aria-hidden="true"></i>${esc(p.no)} · ${esc(p.discipline)}</span>
-        <span>${esc(p.period)}</span>
-      </span>
-      <span class="atlas-card__title">${esc(p.cardTitle || p.title)}</span>
-      <span class="atlas-card__sub">${esc(p.kicker)}</span>
-      <span class="atlas-card__foot">
-        <span class="atlas-card__metric"><b>${esc(p.metric.value)}</b> ${esc(p.metric.label)}</span>
-        <span class="atlas-card__cta">Open world ${icon('r')}</span>
-      </span>
-    </span>
-  </a>`;
-}
-
-/* ───────────────────────── home ───────────────────────── */
-function home() {
-  return `
-  <main id="main" class="home" data-world="ai">
-    <section class="hero" id="top">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <p class="hero__eyebrow">Portfolio · ${YEAR} · ${PROFILE.education.short}</p>
-          <h1 class="hero__title">Shaurya Thakur</h1>
-          <p class="hero__lede">Co-founder &amp; MD of <a href="${ASOTERIK.url}" ${ext} class="u-link">Asoterik</a>, building <em>SHOSHO</em> &amp; <em>ASU</em></p>
-          <p class="hero__bio">I take ideas from zero to one across applied AI systems, ground operations, and brand strategy, then make them repeatable.</p>
-          <div class="hero__ctas">
-            ${btn('Explore SHOSHO', '#walkthrough', { icon: 'd', attrs: 'data-scroll' })}
-            ${btn('See ecosystem', '#ecosystem', { kind: 'ghost', icon: 'r', attrs: 'data-scroll' })}
-          </div>
-        </div>
-        <div class="hero__art">
-          ${renderAsciiMount('hero-orrery', { label: 'Interactive 3D ASCII botanical orrery representing six ventures' })}
-        </div>
-      </div>
-      <div class="container hero__meta">
-        <span>0→1 · AI systems · Ground ops · Brand</span>
-        <span>${PROFILE.based}</span>
-        <span><span data-clock>IST --:--</span> · Kharagpur</span>
-      </div>
-    </section>
-
-    <section class="venture" id="asoterik" data-world="ai">
-      <div class="container">
-        <div class="venture__head">
-          <div class="venture__intro">
-            <p class="venture__kicker">01 · The company · <a href="${ASOTERIK.url}" ${ext} class="u-link">${ASOTERIK.display}</a></p>
-            <h2 class="venture__title">Practical AI for <em>growing</em> businesses.</h2>
-            <div class="venture__ctas">
-              ${btn('Explore Asoterik', ASOTERIK.url, { icon: 'ne', external: true })}
-              ${btn('Read case study', 'work/shosho-asu.html', { kind: 'ghost', icon: 'r' })}
-            </div>
-          </div>
-          <div class="venture__summary">
-            <p class="lead">${esc(ASOTERIK.pitch)} Our flagship, <strong>SHOSHO</strong>, puts customer acquisition and delivery in one workspace with human approval on every step. <strong>ASU</strong>, our internal operator, tests and improves it in isolation.</p>
-            <dl class="facts venture__facts">
-              <div><dt class="mono">Role</dt><dd>Co-founder &amp; Managing Director</dd></div>
-              <div><dt class="mono">Flagship</dt><dd>SHOSHO</dd></div>
-              <div><dt class="mono">Operator</dt><dd>ASU (internal)</dd></div>
-              <div><dt class="mono">Status</dt><dd>Opening to first clients</dd></div>
-            </dl>
-          </div>
-        </div>
-
-        <div class="venture__flowchart" data-reveal="fade">
-          ${renderAsciiMount('shosho-wordmark', { label: 'Interactive 3D ASCII SHOSHO wordmark' })}
-        </div>
-
-        <div class="venture__walkthrough" id="walkthrough" data-reveal>
-          ${player()}
-        </div>
-
-        <div class="venture__flowchart" data-reveal>
-          ${renderShoshoFlowchart()}
-        </div>
-
-        ${stackRow()}
-      </div>
-    </section>
-
-    <section class="ecosystem" id="ecosystem">
-      <div class="container">
-        <div class="ecosystem__head">
-          <div>
-            <p class="venture__kicker">02 · Operating lineage</p>
-            <h2 class="ecosystem__title">Ecosystem &amp; lineage.</h2>
-          </div>
-          <p class="lead">Every venture, internship, and thesis branched from IIT Kharagpur '27. Select a branch to trace verified roles and outcomes.</p>
-        </div>
-        <div class="worktree">
-          <div class="worktree__inner">
-            ${renderCareerWorktree({ base: B })}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="atlas" id="work">
-      <div class="container">
-        <div class="atlas__head">
-          <div class="atlas__head-copy">
-            <p class="venture__kicker">03 · Selected work</p>
-            <h2 class="atlas__title">Six productions. <em>One habit.</em></h2>
-          </div>
-          ${btn('Full archive', 'work.html', { kind: 'ghost', icon: 'r' })}
-        </div>
-        <div class="atlas__grid">
-          ${PROJECTS.map(atlasCard).join('')}
-        </div>
-      </div>
-    </section>
-
-    <section class="ledger" data-world="ops">
-      <div class="container">
-        ${secHead('04 · The ledger', 'Verified record · 2022 – 2026')}
-        <h2 class="ledger__title">Numbers I can <em>stand behind.</em></h2>
-        <ol class="ledger__rows">
-          ${STATS.map(
-            (s, i) => `<li class="ledger__row" data-reveal>
-              <span class="ledger__i">${String(i + 1).padStart(2, '0')}</span>
-              <span class="ledger__num">${esc(formatStat(s))}</span>
-              <span class="ledger__label">
-                <b>${esc(s.label)}</b>
-                <span>${esc(s.where)}</span>
-              </span>
-              <span class="ledger__mark" aria-hidden="true">${renderLedgerEmblem(i)}</span>
-            </li>`,
-          ).join('')}
-        </ol>
-        <div class="ledger__award" data-reveal>
-          <span class="ledger__seal" aria-hidden="true">★</span>
-          <p><span class="mono">Recognition</span><b>Hidden Gem of the Year</b> MakeMyTrip · for Amarys &amp; Hygge Home, Manali</p>
-        </div>
-        <div class="manifesto">
-          <span class="mono manifesto__k">Manifesto</span>
-          <p class="manifesto__text">${esc(MANIFESTO)}</p>
-          <span class="manifesto__sig">Shaurya</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing" id="contact" data-world="ai">
-      <div class="container">
-        ${secHead('05 · Contact', 'Replies within a day')}
-        <h2 class="closing__title">Let's build something <em>real</em></h2>
-        <div class="composer" data-composer>
-          <div class="composer__main" data-reveal>
-            <p class="mono composer__k" id="intent-label">I'm reaching out about</p>
-            <div class="chips" role="radiogroup" aria-labelledby="intent-label">
-              ${CONTACT_INTENTS.map(
-                (c, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === 0}" data-intent="${c.id}">${esc(c.label)}</button>`,
-              ).join('')}
-            </div>
-            <label class="composer__field">
-              <span class="mono">Your message <small>(edit freely)</small></span>
-              <textarea rows="8" data-composer-body spellcheck="true">${esc(CONTACT_INTENTS[0].body)}</textarea>
-            </label>
-            <div class="composer__actions">
-              ${btn('Send by email', `mailto:${PROFILE.email}`, { icon: 'ne', attrs: 'data-send="email"' })}
-              ${btn('Send on WhatsApp', `https://wa.me/${PROFILE.whatsapp}`, { kind: 'ghost', icon: 'ne', external: true, attrs: 'data-send="wa"' })}
-            </div>
-          </div>
-          <div class="composer__side contact-lines" data-reveal>
-            ${contactLines()}
-            <div class="contact-line"><span class="mono contact-line__k">Based</span><span class="contact-line__v">${esc(PROFILE.based)}</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-  ${siteFooter({ cta: false })}`;
 }
 
 /* ───────────────────────── work index ───────────────────────── */
@@ -957,7 +753,7 @@ function dossier() {
 
 /* ───────────────────────── entry ───────────────────────── */
 export function renderBody(key) {
-  if (key === 'index.html') return header('home') + home();
+  if (key === 'index.html') return renderVillage({ esc, pic, icon, flower: decorativeSvg(ASOTERIK_FLOWER_SVG) });
   if (key === 'work.html') return header('work') + work();
   if (key === 'dossier.html') return header('dossier') + dossier();
   const p = PROJECTS.find((x) => x.slug === key);

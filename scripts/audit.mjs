@@ -1,7 +1,7 @@
 // Stage audit: every route at three viewports, in the installed Microsoft Edge.
 //   npm run build && npm run preview   (in one terminal)
 //   npm run audit                      (in another)
-// Options: AUDIT_URL=http://127.0.0.1:4173/PORTFOLIO/  AUDIT_SHOTS=<folder for screenshots>
+// Options: AUDIT_URL=http://127.0.0.1:4173/PORTFOLIO/  AUDIT_SHOTS=<folder for screenshots>  BROWSER_PATH=<another Chromium>  AUDIT_VIEW=<one viewport name>
 // Checks: console errors + warnings, page errors, failed requests, horizontal
 // overflow, headline text cut off by its box, every <img> loaded, content left
 // hidden after scrolling, internal links and in-page anchors, and the
@@ -35,7 +35,7 @@ const internalLinks = new Set();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: 'msedge' });
 
 async function scrollThrough(page, vp) {
   // Real wheel input on desktop (goes through Lenis); native steps on touch.
@@ -82,6 +82,7 @@ async function auditRoute(route, vp) {
   let playerPhase = false;
   page.on('console', (m) => {
     if (m.type() !== 'error' && m.type() !== 'warning') return;
+    if (/GPU stall due to ReadPixels/.test(m.text())) return; // software rendering, headless only
     const where = m.location()?.url || '';
     const entry = `[${m.type()}] ${m.text()}${where ? ` (${where})` : ''}`;
     const own = where.startsWith(origin) || (!playerPhase && !THIRD_PARTY.test(where));
@@ -188,7 +189,7 @@ async function auditRoute(route, vp) {
 }
 
 try {
-  for (const vp of VIEWPORTS) {
+  for (const vp of VIEWPORTS.filter((v) => !process.env.AUDIT_VIEW || v.name === process.env.AUDIT_VIEW)) {
     for (const route of ROUTES) {
       const r = await auditRoute(route, vp);
       results.push(r);

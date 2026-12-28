@@ -1,84 +1,35 @@
-// Renders the 1200x630 share card (public/og-preview.png) and the home-screen
-// icon (public/apple-touch-icon.png) with the site's own fonts, using the
-// installed Microsoft Edge through playwright-core.  Run with:  npm run og
+// Renders the 1200x630 share card (public/og-preview.png) from the village still, and the
+// home-screen icon (public/apple-touch-icon.png).  Run with:  npm run og
+// Uses the installed Microsoft Edge; set BROWSER_CHANNEL=chromium to use Playwright's own.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const nm = (p) => join(root, 'node_modules', p);
-const b64 = async (p) => (await readFile(p)).toString('base64');
+const b64 = async (p) => (await readFile(join(root, p))).toString('base64');
+const font = await b64('node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+const poster = await b64('public/village/poster.webp');
+const flower = (fill) => `<svg viewBox="-60 -60 120 120">${[0, 60, 120, 180, 240, 300].map((a) => `<path fill="${fill}" transform="rotate(${a})" d="M0,-14 C11,-22 15,-39 0,-55 C-15,-39 -11,-22 0,-14Z"/>`).join('')}<circle r="8.8" fill="#CC0074"/></svg>`;
+const base = `@font-face{font-family:Geist;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}*{box-sizing:border-box;margin:0}body{font-family:Geist}`;
 
-const fonts = {
-  syne: await b64(nm('@fontsource-variable/syne/files/syne-latin-wght-normal.woff2')),
-  serif: await b64(nm('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2')),
-  serifItalic: await b64(nm('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')),
-  mono: await b64(nm('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')),
-};
-const portrait = await b64(join(root, 'media-src', 'portrait-hero.jpg'));
+const card = `<style>${base}
+  .card{position:relative;width:1200px;height:630px;overflow:hidden;background:#20221b}
+  .card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+  .name{position:absolute;left:0;bottom:0;padding:34px 46px 40px 48px;background:#20221b;border-radius:0 12px 0 0;color:#b3c0d0;font-size:27px}
+  .name b{display:block;color:#d6fffd;font-size:76px;font-weight:600;letter-spacing:-.05em;line-height:1;margin-bottom:12px}
+</style><div class="card"><img src="data:image/webp;base64,${poster}"><div class="name"><b>Shaurya Thakur</b>Co-founder of Asoterik. Walk around my work.</div></div>`;
+const icon = `<style>${base}.icon{width:180px;height:180px;background:#20221b;padding:26px}</style><div class="icon">${flower('#D6FFFD')}</div>`;
 
-const fontFaces = `
-  @font-face{font-family:Syne;src:url(data:font/woff2;base64,${fonts.syne}) format('woff2');font-weight:400 800}
-  @font-face{font-family:ISerif;src:url(data:font/woff2;base64,${fonts.serif}) format('woff2')}
-  @font-face{font-family:ISerif;font-style:italic;src:url(data:font/woff2;base64,${fonts.serifItalic}) format('woff2')}
-  @font-face{font-family:Mono;src:url(data:font/woff2;base64,${fonts.mono}) format('woff2');font-weight:100 800}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:#070706}`;
-
-const card = `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces}
-  .card{position:relative;width:1200px;height:630px;overflow:hidden;background:#070706;color:#ece7dc;font-family:Syne}
-  .plate{position:absolute;top:44px;right:44px;bottom:44px;width:640px;overflow:hidden;border-radius:3px}
-  .plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 40%}
-  .plate::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,6,.55),rgba(7,7,6,0) 38%)}
-  .corner{position:absolute;width:16px;height:16px;border:0 solid #ece7dc;opacity:.85}
-  .c1{top:34px;right:674px;border-top-width:1px;border-left-width:1px}
-  .c2{top:34px;right:34px;border-top-width:1px;border-right-width:1px}
-  .c3{bottom:34px;right:674px;border-bottom-width:1px;border-left-width:1px}
-  .c4{bottom:34px;right:34px;border-bottom-width:1px;border-right-width:1px}
-  .mono{font-family:Mono;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(236,231,220,.62)}
-  .top{position:absolute;left:56px;top:52px;display:flex;align-items:center;gap:12px}
-  .dot{width:9px;height:9px;border-radius:50%;background:#e63926}
-  .name{position:absolute;left:50px;top:132px;font-weight:800;font-size:132px;line-height:.84;letter-spacing:-.05em;z-index:2}
-  .name span{display:block}
-  .name span+span{margin-left:64px}
-  .line{position:absolute;left:56px;top:400px;width:470px;font-family:ISerif;font-size:38px;line-height:1.1;z-index:2}
-  .line em{color:#e63926}
-  .bottom{position:absolute;left:56px;bottom:52px;display:grid;gap:8px}
-  .rule{position:absolute;left:56px;top:96px;width:440px;height:1px;background:rgba(236,231,220,.14)}
-  .slate{position:absolute;right:56px;top:58px;z-index:2;color:rgba(9,9,8,.72)}
-</style></head><body>
-  <div class="card">
-    <div class="plate"><img src="data:image/jpeg;base64,${portrait}" alt=""></div>
-    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-    <div class="top mono"><span class="dot"></span><span>Portfolio · 2026</span></div>
-    <span class="rule"></span>
-    <span class="slate mono">Plate 01 · 35mm</span>
-    <div class="name"><span>SHAURYA</span><span>THAKUR</span></div>
-    <p class="line">Co-founder &amp; MD of Asoterik, building <em>SHOSHO</em>.</p>
-    <div class="bottom mono"><span>IIT Kharagpur '27 · AI systems · Data &amp; Ops · Brand</span><span style="color:#ece7dc">sho-sho21.github.io/PORTFOLIO</span></div>
-  </div>
-</body></html>`;
-
-const icon = `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces}
-  .icon{position:relative;width:180px;height:180px;background:#070706;color:#ece7dc;font-family:Syne;overflow:hidden}
-  .icon b{position:absolute;left:0;right:0;top:58px;text-align:center;font-weight:800;font-size:70px;line-height:.84;letter-spacing:-.06em;padding-right:.06em}
-  .icon i{position:absolute;left:50%;margin-left:-7px;bottom:34px;width:14px;height:14px;border-radius:50%;background:#e63926}
-  .icon span{position:absolute;left:28px;right:28px;top:30px;height:1px;background:rgba(236,231,220,.2)}
-</style></head><body><div class="icon"><span></span><b>ST</b><i></i></div></body></html>`;
-
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: 'msedge' });
 try {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  await page.setContent(card, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.locator('.card').screenshot({ path: join(root, 'public', 'og-preview.png') });
-
-  await page.setViewportSize({ width: 180, height: 180 });
-  await page.setContent(icon, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.locator('.icon').screenshot({ path: join(root, 'public', 'apple-touch-icon.png') });
-  console.log('Wrote public/og-preview.png (1200x630) and public/apple-touch-icon.png (180x180)');
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  for (const [html, sel, file] of [[card, '.card', 'og-preview.png'], [icon, '.icon', 'apple-touch-icon.png']]) {
+    await page.setContent(html, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator(sel).screenshot({ path: join(root, 'public', file) });
+  }
+  console.log('Wrote public/og-preview.png and public/apple-touch-icon.png');
 } finally {
   await browser.close();
 }
