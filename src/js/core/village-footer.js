@@ -145,7 +145,7 @@ export function renderVillageFooter({
       <div class="vf-container">
         <div class="vf-dir-head">
           <span class="vf-dir-head__k">Ecosystem Directory · 6 Landmarks</span>
-          <span class="vf-dir-head__hint">Pick a building above, or a name below.</span>
+          <span class="vf-dir-head__hint">Every building has a story. Pick one.</span>
         </div>
 
         <nav class="vf-dir-grid" aria-label="Ventures and institutions directory">

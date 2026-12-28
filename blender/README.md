@@ -18,6 +18,7 @@ python blender/build_village.py preview         # quick stills into blender/out/
 python blender/build_village.py bake            # lightmaps and village.glb (about 45 minutes on 4 cores)
 python blender/build_village.py export          # village.glb again from finished lightmaps
 python blender/build_village.py stills          # poster and the footer miniatures
+python blender/build_village.py shots           # cinematic stills for the case pages and footer (add "small" for quick previews, or names: hq lodge ...)
 npm run village                                 # compress it all into public/village/
 ```
 

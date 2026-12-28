@@ -487,6 +487,9 @@
 @media (max-width: 760px) {
   .vf-photo { aspect-ratio: 16 / 10; }
   .vf-spots { display: none; } /* too small to tap; the names are listed below */
+  .vf-panorama::after { display: none; }
+  .vf-visit { position: static; display: flex; width: fit-content; margin: 18px auto 4px; }
+  .vf-panorama { background: var(--vf-earth); }
   .vf-cols {
     grid-template-columns: 1fr;
     gap: 28px;

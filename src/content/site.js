@@ -427,7 +427,6 @@ export const PROJECTS = [
       { img: 'tfps-production-night', cap: 'Night shoot on water' },
       { img: 'tfps-railtrack-study', cap: 'Overhead study, railway tracks' },
       { img: 'mood-tfps-mascot-02', cap: 'Production still' },
-      { img: 'tfps-illustration', cap: 'Poster artwork' },
       { img: 'mood-tfps-mascot-01', cap: 'Production still' },
       { img: 'tfps-core', cap: 'Core team', wide: true },
     ],
