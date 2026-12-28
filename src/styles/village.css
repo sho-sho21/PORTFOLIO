@@ -156,6 +156,7 @@ canvas:focus-visible { outline-offset: -4px; }
 .is-walking .shelf { transform: translateY(110%); }
 .shelf { transition: transform 0.5s var(--ease); }
 .is-walking .hint { top: 78px; bottom: auto; }
+@media (pointer: fine) and (min-width: 860px) { .is-walking .hint { left: var(--gutter); top: auto; bottom: 26px; transform: none; } }
 .walk__bar { position: absolute; z-index: 6; right: var(--gutter); bottom: 22px; display: flex; gap: 8px; }
 .walk__door { position: absolute; z-index: 6; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 90vw; }
 .walk__door:active { transform: translateX(-50%) translateY(1px); }
