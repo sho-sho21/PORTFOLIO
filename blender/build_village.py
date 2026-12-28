@@ -456,7 +456,7 @@ def front(name, dist, up, look=3.5, side=0.0):
 
 
 VIEW = {'hq': (30, 7, 8), 'exchange': (22, 6, 4.2), 'resume': (25, 7, 7), 'lodge': (22, 5, 4), 'toto': (21, 6, 3), 'kiln': (28, 9, 6), 'cinema': (24, 6, 4.5), 'lighthouse': (24, 5, 5.5)}
-if MODE in ('preview', 'stills'):
+if MODE in ('preview', 'stills', 'shots'):
     pk = Kit('pond')
     pk.cyl(L.POND[0], L.POND[1], L.POND[3] - .02, L.POND[2] + 1, L.POND[2] + 1, .02, '#0a1a20', 40)
     pond = pk.build([sm, sm], coll)
@@ -504,6 +504,208 @@ if MODE == 'stills':
             H, W = int(640 * hh / ww), 640
         render(os.path.join(OUT, f'mini_{n}.png'), W, H, 96, True)
         print('mini', n, W, H, flush=True)
+
+
+# ── shots: the pictures on the case-study pages ──────────────────
+# Same buildings, but with what a browser cannot afford: light scattering in mist, wet reflections, a real lens.
+SHOTS = {  # eye and target in the building's own axes (x right, -y in front), height, field of view
+    'hq': ((-3.6, -25.5, 1.5), (.4, 0, 7.6), 56),
+    'exchange': ((-5, -21, 1.6), (1.4, -2, 4.6), 54),
+    'lodge': ((-5, -18, 5.6), (2.4, -1, 3), 52),
+    'kiln': ((-7, -25, 7.5), (1.2, 0, 6.6), 56),
+    'toto': ((-4, -19.5, 1.8), (.3, -1, 3.1), 52),
+    'cinema': ((-3.4, -21.5, 1.7), (.4, -2, 4.9), 58),
+}
+
+
+FILM = (8.2, .95, 3.75, 3.05, 1.83)  # centre and half size of the open-air screen
+
+
+def gloss():
+    """Everything has just been rained on."""
+    for m in {m for o in objs.values() for m in o.data.materials} - {MATS[1], sm}:
+        nt = m.node_tree
+        out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        base = out.inputs['Surface'].links[0].from_socket
+        new, ln = nt.nodes.new, nt.links.new
+        geo, nz = new('ShaderNodeNewGeometry'), new('ShaderNodeSeparateXYZ')
+        ln(geo.outputs['True Normal'], nz.inputs[0])
+        up = new('ShaderNodeMapRange'); up.inputs['From Min'].default_value, up.inputs['From Max'].default_value = .8, .97
+        ln(nz.outputs[2], up.inputs['Value'])
+        no = new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = .42, 5
+        ln(geo.outputs['Position'], no.inputs['Vector'])
+        pud = new('ShaderNodeMapRange'); pud.inputs['From Min'].default_value, pud.inputs['From Max'].default_value = .47, .6
+        ln(no.outputs[0], pud.inputs['Value'])
+        wet = new('ShaderNodeMath'); wet.operation = 'MULTIPLY'
+        ln(up.outputs[0], wet.inputs[0]); ln(pud.outputs[0], wet.inputs[1])
+        fr = new('ShaderNodeLayerWeight'); fr.inputs['Blend'].default_value = .32
+        rough = new('ShaderNodeMapRange'); rough.inputs['To Min'].default_value, rough.inputs['To Max'].default_value = .38, .05
+        ln(wet.outputs[0], rough.inputs['Value'])
+        k = new('ShaderNodeMapRange'); k.inputs['To Min'].default_value, k.inputs['To Max'].default_value = .25, 1.
+        ln(wet.outputs[0], k.inputs['Value'])
+        fac = new('ShaderNodeMath'); fac.operation = 'MULTIPLY'
+        ln(fr.outputs['Fresnel'], fac.inputs[0]); ln(k.outputs[0], fac.inputs[1])
+        gl, mix = new('ShaderNodeBsdfGlossy'), new('ShaderNodeMixShader')
+        ln(rough.outputs[0], gl.inputs['Roughness'])
+        ln(fac.outputs[0], mix.inputs[0]); ln(base, mix.inputs[1]); ln(gl.outputs[0], mix.inputs[2])
+        ln(mix.outputs[0], out.inputs['Surface'])
+    # rooms behind the lit windows are not evenly bright
+    nt = MATS[1].node_tree
+    em = next(n for n in nt.nodes if n.type == 'EMISSION')
+    geo, no, mr = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeMapRange')
+    no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = 1.1, 3
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (4.5, 4.5, .55)  # curtains
+    nt.links.new(geo.outputs['Position'], mp.inputs[0])
+    mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .3, .7
+    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = .2, .82
+    nt.links.new(mp.outputs[0], no.inputs['Vector'])
+    nt.links.new(no.outputs[0], mr.inputs['Value'])
+    nt.links.new(mr.outputs[0], em.inputs['Strength'])
+
+
+def local(name, x, y, z):
+    p = places[name]
+    c, s_ = math.cos(p['rot']), math.sin(p['rot'])
+    return Vector((p['x'] + x * c - y * s_, p['y'] + x * s_ + y * c, z))
+
+
+def clear_view(eye, to):
+    """Take trees out of the way, as a location scout would."""
+    if 'whole' not in clear_view.__dict__:
+        clear_view.whole = objs['flora'].data
+    me = clear_view.whole.copy()
+    bm = bmesh.new(); bm.from_mesh(me)
+    a = (to - eye).to_2d(); D = a.length; a.normalize()
+    gone = []
+    for f in bm.faces:
+        q = f.calc_center_median().to_2d() - eye.to_2d()
+        t, u = q.dot(a), abs(q.x * a.y - q.y * a.x)
+        if -6 < t < D + 4 and u < 5 + t * .55:
+            gone.append(f)
+    bmesh.ops.delete(bm, geom=gone, context='FACES')
+    bm.to_mesh(me); bm.free()
+    objs['flora'].data = me
+
+
+def rain(eye, to):
+    rng = np.random.default_rng(5)
+    a = (to - eye).normalized()
+    side = a.cross(Vector((0, 0, 1))).normalized()
+    vs, fs = [], []
+    for _ in range(900):
+        t = rng.uniform(3, 26)
+        c = eye + a * t + side * rng.uniform(-.8, .8) * t + Vector((0, 0, rng.uniform(-.5, .6) * t))
+        h, w = rng.uniform(.25, .6), .0022 + .00045 * t
+        k = len(vs)
+        vs += [c - side * w, c + side * w, c + side * (w + h * .09) + Vector((0, 0, h)), c + side * (h * .09 - w) + Vector((0, 0, h))]
+        fs.append((k, k + 1, k + 2, k + 3))
+    me = bpy.data.meshes.new('rain'); me.from_pydata(vs, [], fs)
+    m = bpy.data.materials.get('rain')
+    if not m:
+        m = bpy.data.materials.new('rain'); m.use_nodes = True
+        nt = m.node_tree; nt.nodes.clear()
+        n = [nt.nodes.new(x) for x in ('ShaderNodeBsdfTransparent', 'ShaderNodeEmission', 'ShaderNodeMixShader', 'ShaderNodeOutputMaterial')]
+        n[1].inputs['Color'].default_value = hexc('#bcd4e4'); n[1].inputs['Strength'].default_value = .55
+        n[2].inputs[0].default_value = .2
+        nt.links.new(n[0].outputs[0], n[2].inputs[1]); nt.links.new(n[1].outputs[0], n[2].inputs[2]); nt.links.new(n[2].outputs[0], n[3].inputs[0])
+    me.materials.append(m)
+    o = bpy.data.objects.get('rain') or bpy.data.objects.new('rain', me)
+    o.data = me
+    if o.name not in coll.objects:
+        coll.objects.link(o)
+    o.visible_diffuse = o.visible_glossy = o.visible_shadow = o.visible_volume_scatter = False
+
+
+def clouds():
+    nt = w.node_tree
+    no, mr, mx = nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeMapRange'), nt.nodes.new('ShaderNodeMath')
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.6, 1.6, 5)
+    nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], no.inputs['Vector'])
+    no.inputs['Scale'].default_value, no.inputs['Detail'].default_value, no.inputs['Roughness'].default_value = 1.5, 9, .58
+    mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .36, .68
+    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = .35, 3.2
+    nt.links.new(no.outputs[0], mr.inputs['Value']); nt.links.new(mr.outputs[0], bg.inputs[1])
+
+
+def grade(path):
+    """Lens and film: bloom, contrast, cool shadows, falloff to the corners, grain."""
+    from PIL import ImageFilter
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32) / 255
+    h_, w_ = a.shape[:2]
+    hi = np.clip((a - .6) / .4, 0, 1) * a
+    bloom = sum(np.asarray(Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w_ * r))).astype(np.float32) / 255 for r in (.006, .022, .06))
+    a = 1 - (1 - a) * (1 - np.clip(bloom * .3, 0, 1))
+    a = a * 1.16
+    a = np.clip(a + (a - .32) * .3 * np.clip(1.4 - a, 0, 1), 0, 1)
+    l = a.mean(-1, keepdims=True)
+    a = l + (a - l) * 1.16
+    a += (1 - np.clip(l * 3, 0, 1)) * np.array([-.004, .004, .012], np.float32)
+    y, x = np.mgrid[-1:1:h_ * 1j, -1:1:w_ * 1j]
+    a *= (1 - .3 * np.clip(x * x * .7 + y * y * .7 - .25, 0, 1))[..., None]
+    a += np.random.default_rng(1).normal(0, .009, (h_, w_, 1))
+    Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path)
+
+
+def film_on_screen():
+    me = bpy.data.meshes.new('film')
+    x, y, z, a, b = FILM
+    z += places['cinema']['z']
+    me.from_pydata([local('cinema', *q) for q in ((x - a, y, z - b), (x + a, y, z - b), (x + a, y, z + b), (x - a, y, z + b))], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name='uv')
+    for i, q in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+        uv.data[i].uv = q
+    m = bpy.data.materials.new('film'); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    im, em, out = nt.nodes.new('ShaderNodeTexImage'), nt.nodes.new('ShaderNodeEmission'), nt.nodes.new('ShaderNodeOutputMaterial')
+    im.image = bpy.data.images.load(os.path.join(HERE, '..', 'media-src', 'film-afsanay.jpg'))
+    em.inputs['Strength'].default_value = .8
+    nt.links.new(im.outputs[0], em.inputs['Color']); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    me.materials.append(m)
+    o = bpy.data.objects.new('film', me)
+    coll.objects.link(o)
+
+
+if MODE == 'shots':
+    small = 'small' in ONLY
+    gloss()
+    clouds()
+    film_on_screen()
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 11))
+    mist = bpy.context.object
+    mist.scale = (170, 170, 24)
+    m = bpy.data.materials.new('mist'); m.use_nodes = True
+    m.node_tree.nodes.clear()
+    v, out = m.node_tree.nodes.new('ShaderNodeVolumeScatter'), m.node_tree.nodes.new('ShaderNodeOutputMaterial')
+    v.inputs['Density'].default_value, v.inputs['Anisotropy'].default_value = .011, .55
+    v.inputs['Color'].default_value = hexc('#c4d8e6')
+    m.node_tree.links.new(v.outputs[0], out.inputs['Volume'])
+    mist.data.materials.append(m)
+    sc.cycles.volume_bounces = 1
+    sc.cycles.max_bounces = 6
+    for n in [n for n in [*SHOTS, 'village'] if n in ONLY] or [*SHOTS, 'village']:
+        t1 = time.time()
+        if n == 'village':  # the footer: the whole place, wide
+            v.inputs['Density'].default_value = .0035
+            objs['flora'].data = clear_view.whole if 'whole' in clear_view.__dict__ else objs['flora'].data
+            if 'rain' in bpy.data.objects:
+                bpy.data.objects['rain'].hide_render = True
+            camera((10, -112, 40), (1, 0, 7), 50)
+            sc.camera.data.dof.use_dof = False
+            render(os.path.join(OUT, 'shot_village.png'), *((800, 320) if small else (2200, 880)), samples=40 if small else 110)
+            grade(os.path.join(OUT, 'shot_village.png'))
+            print('shot village', round(time.time() - t1), 's', flush=True)
+            continue
+        (ex, ey, eh), (tx, ty, th), fov = SHOTS[n]
+        eye, to = local(n, ex, ey, 0), local(n, tx, ty, places[n]['z'] + th)
+        eye.z = float(L.height(eye.x, eye.y)) + eh
+        clear_view(eye, local(n, 0, 0, places[n]['z']))
+        rain(eye, to)
+        camera(eye, to, fov)
+        dof = sc.camera.data.dof
+        dof.use_dof, dof.focus_distance, dof.aperture_fstop = True, (eye - local(n, 0, -5, places[n]['z'] + 3)).length, .6
+        render(os.path.join(OUT, f'shot_{n}.png'), *((560, 315) if small else (1600, 900)), samples=40 if small else 110)
+        grade(os.path.join(OUT, f'shot_{n}.png'))
+        print('shot', n, round(time.time() - t1), 's', flush=True)
 
 
 # ── bake ─────────────────────────────────────────────────────────

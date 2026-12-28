@@ -29,7 +29,11 @@ for (const f of await readdir(IN)) {
     await writeFile(`${OUT}mini-${name}.webp`, data);
     minis[name] = [info.width, info.height];
   } else if (f === 'albedo.png') await sharp(IN + f).webp({ quality: 74 }).toFile(OUT + 'albedo.webp');
-  else if (f === 'poster.png') await sharp(IN + f).webp({ quality: 84 }).toFile(OUT + 'poster.webp');
+  else if (/^shot_.*\.png$/.test(f)) {
+    const name = f.slice(5, -4), wide = name === 'village' ? 1000 : 800;
+    await sharp(IN + f).webp({ quality: 80, smartSubsample: true }).toFile(`${OUT}shot-${name}.webp`);
+    await sharp(IN + f).resize(wide).webp({ quality: 78, smartSubsample: true }).toFile(`${OUT}shot-${name}-${wide}.webp`);
+  } else if (f === 'poster.png') await sharp(IN + f).webp({ quality: 84 }).toFile(OUT + 'poster.webp');
 }
 if (Object.keys(minis).length === 8) await writeFile('src/content/minis.json', JSON.stringify(minis) + '\n');
 let sum = 0;

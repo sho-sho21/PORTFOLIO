@@ -8,7 +8,7 @@ import {
 import { renderVillage } from './village.js';
 import { DISCIPLINES } from '../js/core/ledger-marks.js';
 import { renderAsciiMount } from '../js/core/ascii-scenes.js';
-import { ASOTERIK_FLOWER_SVG, renderIllustration } from '../js/core/illustrations.js';
+import { ASOTERIK_FLOWER_SVG } from '../js/core/flower.js';
 import { renderCareerWorktree, renderShoshoFlowchart } from '../js/core/systems-diagrams.js';
 import { renderVillageFooter } from '../js/core/village-footer.js';
 
@@ -44,6 +44,12 @@ const CURATED_GALLERY = {
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
+// A render of the project's own building in the village.
+const BUILDING = { 'shosho-asu': 'hq', 'rbp-megoforex': 'exchange', 'amarys-hygge': 'lodge', 'laxmi-eent': 'kiln', 'toto-infotainment': 'toto', tfps: 'cinema' };
+const scene = (id, sizes, { alt = '', eager = false } = {}) => {
+  const f = `${B}village/shot-${BUILDING[id]}`;
+  return `<img class="scene" src="${f}.webp" srcset="${f}-800.webp 800w, ${f}.webp 1600w" sizes="${sizes}" width="1600" height="900" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
 const decorativeSvg = (svg) => svg.replace(/\s+(?:role|aria-label)="[^"]*"/g, '');
 
 const href = (path) => (/^(https?:|mailto:|tel:|#)/.test(path) ? path : B + path);
@@ -247,7 +253,7 @@ function work() {
         ${renderAsciiMount('genre-band', { variant: 'ops', mode: 'dark', label: 'Domain signal wave' })}
       </div>
       <div class="index-hero__row">
-        <p class="lead">Ventures, operations, growth and leadership. Each one started at zero. Hover a title for an illustrated preview, or filter by discipline.</p>
+        <p class="lead">Ventures, operations, growth and leadership. Each one started at zero. Hover a title to see its building, or filter by discipline.</p>
         <div class="filters" role="group" aria-label="Filter projects">
           ${LENSES.map((l, i) => {
             const n = l.id === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.lenses.includes(l.id)).length;
@@ -273,7 +279,7 @@ function work() {
               <span class="index__disc">${esc(p.discipline)}</span>
               <span class="index__role">${esc(p.roleShort)}</span>
               <span class="index__year mono">${esc(p.year)}</span>
-              <span class="index__thumb" aria-hidden="true">${decorativeSvg(renderIllustration(p.id, { mode: 'card', idPrefix: `thumb-${p.id}` }))}</span>
+              <span class="index__thumb" aria-hidden="true">${scene(p.id, '96px')}</span>
               ${icon('r', 'index__arrow')}
             </a>
           </li>`;
@@ -286,7 +292,7 @@ function work() {
         const w = CASE_WORLD[p.id] || 'ai';
         const swatch = WORLD_SWATCH[w] || '#D6FFFD';
         return `<div class="preview__item" data-preview-item="${i}" data-world="${w}" style="--world-swatch:${swatch}">
-          ${decorativeSvg(renderIllustration(p.id, { mode: 'card', idPrefix: `pv-${p.id}` }))}
+          ${scene(p.id, '400px')}
           <div class="preview__cap mono"><span>${esc(p.no)} · ${esc(p.discipline)}</span><b>${esc(p.metric.value)}</b></div>
         </div>`;
       }).join('')}</div>
@@ -366,22 +372,13 @@ function caseFeature(p) {
       <section class="feature feature--hospitality section">
         <div class="container">
           ${secHead('04 · The spread', 'Every touchpoint, one voice')}
-          <h2 class="display-m">From the menu <em>to the map</em></h2>
-          <div class="clab-wrap" data-hospitality-map>
+          <h2 class="display-m">Everything <em>a guest touches</em></h2>
+          <div class="clab-wrap">
             <div class="spread">
-              <div class="spread__award" data-reveal>
-                <div class="award-plaque">
-                  <span class="award-plaque__star" aria-hidden="true">★</span>
-                  <div>
-                    <p class="spread__award-k mono">Recognition</p>
-                    <p class="spread__award-v">Hidden Gem <em>of the Year</em></p>
-                    <p class="spread__award-by mono">MakeMyTrip</p>
-                  </div>
-                </div>
-              </div>
+              <p class="spread__award" data-reveal>Hidden Gem<br>of the Year <small>MakeMyTrip</small></p>
               <ol class="touchpoints">
                 ${p.touchpoints
-                  .map((t, i) => `<li data-reveal><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(t.k)}</b><span>${esc(t.v)}</span></li>`)
+                  .map((t) => `<li data-reveal><b>${esc(t.k)}</b><span>${esc(t.v)}</span></li>`)
                   .join('')}
               </ol>
             </div>
@@ -504,7 +501,7 @@ function caseStudy(id) {
         <p class="case-hero__logline">${esc(p.logline)}</p>
       </div>
       <div class="container case-hero__media">
-        ${renderIllustration(p.id, { mode: 'hero', idPrefix: `hero-${p.id}` })}
+        ${scene(p.id, '(max-width: 1440px) 94vw, 1360px', { alt: `${p.title}: its building in the village, at night in the rain`, eager: true })}
       </div>
       <div class="container case-hero__band" aria-hidden="true">
         ${renderAsciiMount('genre-band', { variant: w, mode: asciiMode, label: null })}
@@ -562,7 +559,7 @@ function caseStudy(id) {
     </section>
 
     <a class="next" href="${B}${n.slug}">
-      <span class="next__media" aria-hidden="true">${decorativeSvg(renderIllustration(n.id, { mode: 'hero', idPrefix: `next-${n.id}` }))}</span>
+      <span class="next__media" aria-hidden="true">${scene(n.id, '100vw')}</span>
       <span class="next__shade" aria-hidden="true"></span>
       <span class="next__in container">
         <span class="mono next__k">Next feature · ${n.no} / 0${PROJECTS.length}</span>

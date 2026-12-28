@@ -3,12 +3,11 @@ import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/work.css';
 import '../styles/ascii.css';
-import '../styles/illustrations.css';
+import '../styles/scenes.css';
 import '../styles/village-footer.css';
 import { boot } from './core/boot.js';
 import { gsap, ScrollTrigger, Flip, reduced, finePointer, $, $$ } from './core/motion.js';
 import { initAsciiScenes } from './core/ascii-scenes.js';
-import { initVillageFooter } from './core/village-footer.js';
 
 /* Filters: rows re-flow smoothly with Flip; height eases cleanly without jumps. */
 function filters() {
@@ -105,5 +104,4 @@ boot(() => {
   initAsciiScenes();
   filters();
   preview();
-  initVillageFooter();
 });

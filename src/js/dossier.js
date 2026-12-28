@@ -2,13 +2,12 @@ import '../styles/base.css';
 import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/dossier.css';
-import '../styles/illustrations.css';
+import '../styles/scenes.css';
 import '../styles/systems-diagrams.css';
 import '../styles/village-footer.css';
 import { boot } from './core/boot.js';
 import { ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 import { initSystemsDiagrams } from './core/systems-diagrams.js';
-import { initVillageFooter } from './core/village-footer.js';
 
 /* Credits roll: keep items clearly readable, highlighting active rows on scroll. */
 function roll() {
@@ -132,5 +131,4 @@ boot(() => {
   roll();
   disciplines();
   terminal();
-  initVillageFooter();
 });

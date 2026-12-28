@@ -196,10 +196,6 @@
   font-size: 13px;
 }
 
-.index__thumb {
-  display: none;
-}
-
 .index__arrow {
   width: 20px;
   height: 20px;
@@ -220,7 +216,12 @@
   color: var(--muted);
 }
 
-/* Crisp floating illustration preview (fine pointers only) */
+/* Photographs belong to phones here; a mouse gets the floating preview */
+.index__thumb {
+  display: none;
+}
+
+/* Crisp floating preview (fine pointers only) */
 .preview {
   position: fixed;
   top: 0;
@@ -269,12 +270,6 @@
   opacity: 1;
   transform: scale(1);
   z-index: 2;
-}
-
-.preview__item .illo {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
 }
 
 .preview__cap {
@@ -356,8 +351,9 @@
     overflow: hidden;
     border: 1px solid var(--line);
   }
-  .index__thumb .illo {
-    border-radius: 0;
+  .index__thumb .scene {
+    height: 100%;
+    aspect-ratio: auto;
   }
   .index__list:hover .index__row:not(:hover) {
     opacity: 1;

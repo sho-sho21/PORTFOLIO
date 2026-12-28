@@ -1,0 +1,5 @@
+/* Renders of the real 3D buildings (blender/build_village.py shots). */
+.scene { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #10181d; }
+.case-hero__media .scene { border-radius: var(--r-card, 8px); }
+.next__media .scene, .preview__item .scene { height: 100%; aspect-ratio: auto; }
+.next__media .scene { object-position: 50% 72%; }

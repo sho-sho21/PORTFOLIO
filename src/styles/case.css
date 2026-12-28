@@ -86,7 +86,7 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   margin-top: clamp(20px, 2.6vw, 32px);
 }
 
-.case-hero__media .illo--hero {
+.case-hero__media .scene {
   border-radius: var(--r-panel);
   border: 1px solid var(--line-strong);
   background-color: var(--surface);
@@ -497,85 +497,42 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   margin-top: clamp(28px, 4vw, 48px);
 }
 
-/* Amarys recognition plaque (static, zero infinite spinning seal!) */
+/* Amarys: set like the menu card it helped design */
 .spread {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(28px, 5vw, 72px);
-  align-items: center;
+  gap: clamp(28px, 5vw, 88px);
+  align-items: start;
+  margin-top: clamp(28px, 4vw, 56px);
 }
-
-.award-plaque {
+.spread__award {
+  font: italic 400 clamp(44px, 6vw, 92px) / 0.98 var(--f-serif);
+  letter-spacing: -0.035em;
+  color: var(--accent);
+}
+.spread__award small {
+  display: block;
+  margin-top: 18px;
+  font: 500 17px / 1.3 var(--f-body);
+  letter-spacing: 0;
+  color: var(--fg-body);
+}
+.touchpoints li {
   display: flex;
-  align-items: flex-start;
-  gap: var(--s-4);
-  padding: var(--s-6);
-  border-radius: var(--r-card);
-  background-color: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--accent);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
 }
-
-.award-plaque__star {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-ctrl);
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  font-size: 18px;
-}
-
-.spread__award-k {
-  color: var(--dim);
-}
-
-.spread__award-v {
-  margin-top: var(--s-1);
-  font-family: var(--f-serif);
-  font-weight: 400;
-  font-size: clamp(28px, 3vw, 44px);
-  line-height: 1.1;
+.touchpoints li:first-child { padding-top: 0; }
+.touchpoints b {
+  font: italic 400 clamp(27px, 2.7vw, 40px) / 1.1 var(--f-serif);
   letter-spacing: -0.02em;
   color: var(--fg);
 }
-
-.spread__award-by {
-  margin-top: var(--s-2);
-  color: var(--accent);
-}
-
-.touchpoints {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line-strong);
-}
-
-.touchpoints li {
-  display: grid;
-  gap: var(--s-1);
-  padding: var(--s-4) var(--s-4) var(--s-4) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.touchpoints li:nth-child(even) {
-  padding-left: var(--s-4);
-  border-left: 1px solid var(--line);
-}
-
-.touchpoints b {
-  font-family: var(--heading-font);
-  font-weight: 500;
-  font-size: clamp(18px, 1.5vw, 22px);
-  color: var(--fg);
-}
-
-.touchpoints span:last-child {
-  color: var(--muted);
-  font-size: 14.5px;
-}
+.touchpoints span { color: var(--fg-body); font-size: 16px; }
 
 /* Toto browser */
 .browser {
@@ -910,23 +867,15 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   position: absolute;
   inset: 0;
   z-index: -2;
-  opacity: 0.42;
+  opacity: 0.8;
   transform: scale(1.02);
   transition: transform var(--t-med) var(--ease), opacity var(--t-ui) var(--ease);
-}
-
-.next__media .illo,
-.next__media .illo__svg {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .next:hover .next__media {
     transform: scale(1);
-    opacity: 0.65;
+    opacity: 1;
   }
 }
 
@@ -1023,12 +972,5 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   .act__chapters {
     grid-column: 1;
     grid-row: auto;
-  }
-  .touchpoints {
-    grid-template-columns: 1fr;
-  }
-  .touchpoints li:nth-child(even) {
-    padding-left: 0;
-    border-left: 0;
   }
 }
