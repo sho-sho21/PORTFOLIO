@@ -827,7 +827,7 @@ function dossier() {
       <div class="d-bio__grid">
         <p class="d-bio__lead">Shaurya Thakur is the co-founder and Managing Director of Asoterik, an applied-AI company based in India.</p>
         <div class="d-bio__body" data-reveal>
-          <p>At Asoterik he is building SHOSHO, an AI-first workspace that helps growing businesses win and serve clients with a person approving every important step, and ASU, the internal AI operator that tests and improves it. He studies Bioscience &amp; Biotechnology at IIT Kharagpur, class of 2027.</p>
+          <p>At Asoterik he is building SHOSHO, an AI-first workspace that helps growing businesses win and serve clients with a person approving every important step, and ASU, the internal AI operator that tests and improves it. He is studying for a B.Tech in Biotechnology &amp; Biochemical Engineering in the Department of Bioscience &amp; Biotechnology at IIT Kharagpur, class of 2027.</p>
           <p>Alongside Asoterik and in earlier roles, he filtered 100,000+ daily expiring domain records as an Operations Consultant for Namekart, ran a 70–80 person brick-kiln floor at 15,000+ units a day in Pilani, led IIT Kharagpur's 100-member film and photography society as Governor &amp; Head, rebuilt two Manali boutique stays into a MakeMyTrip &ldquo;Hidden Gem of the Year&rdquo;, and built the outbound pipeline and two web launches for an RBI-licensed forex firm.</p>
           <p>He works where AI systems, commercial operations and brand meet, focusing on getting ideas from zero to reliable daily execution.</p>
         </div>

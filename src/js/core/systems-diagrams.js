@@ -64,7 +64,7 @@ function buildWorktreeNodes() {
       glyph: '●',
       badge: 'TRUNK',
       title: `${PROFILE.education.school} ${PROFILE.education.year}`,
-      cardFact: 'B.Tech · Bioscience & Biotech',
+      cardFact: 'B.Tech · Biotech & Biochemical',
       period: `Class of ${PROFILE.education.year}`,
       role: PROFILE.education.degree,
       location: PROFILE.based,

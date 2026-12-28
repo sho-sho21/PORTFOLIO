@@ -19,7 +19,7 @@ export const PROFILE = {
   roleShort: 'Co-founder & MD, Asoterik',
   education: {
     school: 'IIT Kharagpur',
-    degree: 'B.Tech, Bioscience & Biotechnology',
+    degree: 'B.Tech, Biotechnology & Biochemical Engineering',
     year: "'27",
     short: "IIT Kharagpur '27",
   },
@@ -465,7 +465,7 @@ export const TIMELINE = [
   { when: '2024 – 25', what: 'Governor & Head', where: 'TFPS, IIT Kharagpur', href: 'work/tfps.html' },
   { when: 'Summer 2024', what: 'Operations Manager Intern', where: 'Laxmi Eent Udyog, Pilani', href: 'work/laxmi-eent.html' },
   { when: '2022 – now', what: 'Brand & Marketing Strategist', where: 'Amarys & Hygge Home, Manali', href: 'work/amarys-hygge.html' },
-  { when: "Class of '27", what: 'B.Tech, Bioscience & Biotechnology', where: 'IIT Kharagpur', href: null },
+  { when: "Class of '27", what: 'B.Tech, Biotechnology & Biochemical Engineering', where: 'IIT Kharagpur', href: null },
 ];
 
 export const LAB = {
