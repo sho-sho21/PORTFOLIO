@@ -223,7 +223,7 @@ export const PROJECTS = [
     location: 'Remote · Panchkula, Haryana',
     theme: 'dark',
     poster: 'rbp',
-    logline: 'Filtering 100,000+ daily domain records and wiring outbound growth for an RBI-licensed forex firm.',
+    logline: 'Cold-email outreach and two launches for an RBI-licensed forex firm, after filtering 100,000+ domain records a day.',
     summary:
       'Two commercial-operations roles: built structured data extraction and buyer-signal models for Namekart across 100,000+ daily expiring domain records, and engineered the outbound CRM pipeline and two website launches for RBP Finivis × MegoForex.',
     context:

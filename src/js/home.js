@@ -98,11 +98,12 @@ function stopPose(i, out) {
   const s = STOPS[i], tall = H > W;
   if (!s.cam) {
     const far = i === 0;
-    const k = (far ? 1.5 : 1) * (tall ? 1.42 : clamp(1.75 / (W / H), 1, 1.4));
+    const short = !tall && H < 480; // a phone on its side: leave the menu some sky
+    const k = (far ? 1.5 : short ? 1.16 : 1) * (tall ? 1.42 : clamp(1.75 / (W / H), 1, 1.4));
     out.pos.set(14 * k, (far ? 66 : 70) * k, 6 + 124 * k - 6);
     out.look.set(tall ? 0 : 2, 0, -4);
     out.shift = far && !tall ? 0.2 : 0;
-    out.lift = far && tall ? -0.13 : tall ? 0.02 : 0.05;
+    out.lift = far && tall ? -0.13 : tall ? 0.02 : short ? -0.03 : 0.05;
     out.fov = 40;
     return out;
   }
@@ -172,13 +173,28 @@ function placePins() {
   $('[data-pins]').style.opacity = a;
   $('[data-pins]').classList.toggle('is-on', a > 0.6);
   if (!a) return;
+  const put = [], roof = H > 480 ? 84 : 66;
   for (const el of pins) {
     const q = world.places[el.dataset.pin];
     const top = q.mesh.geometry.boundingBox.max.y;
     tmp.copy(q.at);
     tmp.y = q.mesh.localToWorld(new THREE.Vector3(0, top, 0)).y + (q.id === 'hq' ? 6 : 1.6);
     tmp.project(camera);
-    el.style.transform = `translate(${((tmp.x + 1) / 2 * W).toFixed(1)}px,${((1 - tmp.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`;
+    // stay on the screen, below the menu, and off each other
+    const w = (el.w ||= el.offsetWidth) + 6, h = (el.h ||= el.offsetHeight) + 4;
+    const sx = (tmp.x + 1) / 2 * W, away = sx < -40 || sx > W + 40; // too far off to point at
+    const x = clamp(sx, w / 2 + 4, W - w / 2 - 4);
+    const own = Math.max((1 - tmp.y) / 2 * H, roof + h);
+    let y = own;
+    for (let i = 0; i < 4; i++) {
+      const hit = put.find((o) => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < h);
+      if (!hit) break;
+      y = hit.y + h;
+    }
+    const gone = away || y - own > h * 1.5;
+    el.style.visibility = gone ? 'hidden' : '';
+    if (!gone) put.push({ x, y, w });
+    el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
   }
 }
 
@@ -391,6 +407,7 @@ stick.addEventListener('pointercancel', offStick);
 /* ── running it ─────────────────────────────────────────────────── */
 let ratio = Math.min(devicePixelRatio || 1, 1.5);
 function resize() {
+  for (const el of pins) el.w = el.h = 0;
   W = innerWidth;
   H = innerHeight;
   renderer.setPixelRatio(ratio);

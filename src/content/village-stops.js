@@ -10,7 +10,7 @@ export const STOPS = [
   },
   {
     id: 'exchange', hash: 'exchange', project: 'rbp-megoforex', short: 'MegoForex', title: 'MegoForex exchange', enter: 'Step inside',
-    door: [0, 2.4], cam: [23, 5.5, 4.4, 3], tint: '#172231', lamp: '#8fc4ff', tall: 0.66,
+    door: [0, 2.4], cam: [27, 6, 4.8, 1.2], tint: '#172231', lamp: '#8fc4ff', tall: 0.66,
   },
   {
     id: 'resume', hash: 'resume', short: 'Résumé', title: 'Résumé hall', enter: 'Read my résumé',

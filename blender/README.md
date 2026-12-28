@@ -1,7 +1,9 @@
 # The village, in Blender
 
 The home page's 3D village is modelled in Blender by script and lit with Cycles. The light is baked
-into textures, so phones only have to draw a finished picture.
+into textures, so phones only have to draw a finished picture. The browser adds what moves or has to
+stay sharp up close: fog, rain, moonlight on water, the torch, and brick, timber and stone grain
+(`src/js/village/atmosphere.js`).
 
 | File | What it holds |
 |---|---|
@@ -13,7 +15,8 @@ into textures, so phones only have to draw a finished picture.
 ```bash
 pip install bpy pillow numpy                    # Blender 5.3 as a Python module (Python 3.13)
 python blender/build_village.py preview         # quick stills into blender/out/ (add names, e.g. `preview hq`)
-python blender/build_village.py bake            # lightmaps and village.glb (about 20 minutes on 4 cores)
+python blender/build_village.py bake            # lightmaps and village.glb (about 45 minutes on 4 cores)
+python blender/build_village.py export          # village.glb again from finished lightmaps
 python blender/build_village.py stills          # poster and the footer miniatures
 npm run village                                 # compress it all into public/village/
 ```

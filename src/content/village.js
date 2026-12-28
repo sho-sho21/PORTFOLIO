@@ -167,7 +167,8 @@ export function renderVillage({ esc, pic, icon, flower }) {
       <p>I build AI products, the growth engines around them and the teams that run them. Co-founder of Asoterik, IIT Kharagpur '27.</p>
       <div class="opening__go">
         <button type="button" class="v-btn v-btn--main" data-go="island">Enter the village${icon('r')}</button>
-        <a class="v-btn" href="${B}${PROFILE.cv}" download>Download my CV${icon('d')}</a>
+        <a class="v-btn" href="${B}${PROFILE.cv}" download>Download CV${icon('d')}</a>
+        <noscript><a class="v-btn" href="${B}work.html">See my work</a> <a class="v-btn" href="${B}dossier.html">Résumé and contact</a></noscript>
       </div>
     </section>
     <div class="pins" data-pins aria-hidden="true">${places.map((s) => `<button type="button" class="pin" data-pin="${s.id}" tabindex="-1">${esc(s.short)}</button>`).join('')}</div>
@@ -185,5 +186,5 @@ export function renderVillage({ esc, pic, icon, flower }) {
     <ul>${shelf}</ul>
   </footer>
   ${interiors}
-  <noscript><style>.card[hidden],.interior[hidden]{display:block!important}</style></noscript>`;
+  <noscript><style>.load,.shelf,.interior,.cards,.pins,.hint,.top__nav button{display:none!important}.opening{opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important;background:var(--carbon);padding:24px;border-radius:10px}.opening__go button{display:none}</style></noscript>`;
 }

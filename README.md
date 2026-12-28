@@ -47,6 +47,7 @@ horizontal overflow, headline text cut off by its box, broken images, content le
 hidden after scrolling, internal links and anchors, and both video players.
 Messages from inside the Google Drive and YouTube players are listed separately.
 
-## Publishing a CV
-Put the PDF in `public/` and set `PROFILE.cv` in `src/content/site.js` to its file
-name; the résumé hall and the Dossier then show a download button instead of "Request my CV".
+## The CV
+`npm run cv` prints `public/Shaurya_Thakur_CV.pdf` from `src/content/site.js`, so the CV and the site
+always agree. Run it after changing a role, date or number. To use a different PDF, put it in
+`public/` and set `PROFILE.cv` to its file name.
