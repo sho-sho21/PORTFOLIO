@@ -52,12 +52,12 @@ export function createAscii(renderer) {
         r += (hash(id) - .5) * .22;
         if (open > .001 && r < 1.) discard;
         vec4 px = texture2D(tScene, uv);
-        vec3 c = pow(px.rgb, vec3(.62)) * 1.12; // the scene is dark; characters need more light than pixels do
+        vec3 c = pow(px.rgb, vec3(.8)) * 1.45; // the scene is dark; characters need more light than pixels do
         float l = dot(c, vec3(.3, .59, .11));
         float m = dot(px.rgb, vec3(.3, .59, .11));
         float e = abs(m - dot(texture2D(tScene, uv + vec2(1.2, 0.) / grid).rgb, vec3(.3, .59, .11)))
                 + abs(m - dot(texture2D(tScene, uv + vec2(0., 1.2) / grid).rgb, vec3(.3, .59, .11)));
-        float v = clamp(l * 1.15 + e * 1.1, 0., 1.);
+        float v = clamp((l - .1) * 1.35 + e * 2., .09, 1.);
         v += .05 * sin(time * 1.3 + hash(id) * 6.28);
         v *= px.a;
         float star = hash(id + 7.); // stray dots and plus signs drifting in the dark
@@ -65,7 +65,7 @@ export function createAscii(renderer) {
         float n = ${RAMP.length}., gi = clamp(floor(v * n), 0., n - 1.);
         float g = texture2D(tGlyph, vec2((gi + clamp(f.x, .04, .96)) / n, f.y)).r;
         vec3 carbon = vec3(.1255, .1333, .1059);
-        vec3 ink = c * 1.5 + .06;
+        vec3 ink = c * 1.7 + .05;
         float rim = open > .001 ? smoothstep(1.35, 1., r) : 0.;
         ink = mix(ink, vec3(.95, .353, .659), rim * .9);
         vec3 glow = carbon + c * c * .34 * px.a;

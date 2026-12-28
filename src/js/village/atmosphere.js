@@ -37,7 +37,8 @@ export const AIR = /* glsl */ `
     vec3 v = w - cameraPosition; float d = length(v); v /= d;
     float low = exp(-max(w.y - 1., 0.) * .26);
     float drift = noise(w.xz * .045 + vec2(time * .05, time * .02)) * .7 + noise(w.xz * .13 - time * .06) * .3;
-    float f = 1. - exp(-d * (.0011 + low * .0125 * drift * drift));
+    float layer = min(d, 9. / max(abs(v.y), .03)); // how much of the ray is really inside the low bank
+    float f = 1. - exp(-(d * .0007 + layer * low * .021 * drift * drift));
     return mix(c, skyBase(normalize(vec3(v.x, .03, v.z))) * 1.15, min(f, .97));
   }
   // The torch: a real spotlight with a soft edge, used on foot.
@@ -64,6 +65,7 @@ const VERT = 'varying vec2 u; varying vec3 w; varying vec3 n; varying vec3 a;';
 export const building = (map) => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, ...air },
   vertexColors: true,
+  side: THREE.DoubleSide,
   vertexShader: `${VERT} void main(){ u = uv; a = color.rgb; vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }`,
   fragmentShader: `uniform sampler2D map; varying vec2 u; varying vec3 w; varying vec3 a; ${AIR}
     void main(){
@@ -71,14 +73,29 @@ export const building = (map) => new THREE.ShaderMaterial({
       vec3 n = normalize(cross(dFdx(w), dFdy(w)));
       float glow = step(a.r + a.g + a.b, .0005);
       // lit glass is never flat: brighter low down, uneven, and a few rooms have a bad bulb
+      vec3 v = cameraPosition - w; float d = length(v); v /= d;
+      float close = exp(-d * .035);
+      vec2 wall = vec2(dot(w, normalize(cross(n, vec3(0., 1., .001)))), w.y);
+      float upright = step(abs(n.y), .4);
+      // brick courses, stone grain and rain streaks, computed here so they stay sharp at any distance
+      float red = smoothstep(2.4, 3.4, a.r / (a.g + .001)) * step(.1, a.r) * upright * (1. - glow);
+      vec2 b = wall / vec2(.44, .155); b.x += .5 * mod(floor(b.y), 2.); vec2 bf = abs(fract(b) - .5);
+      vec2 fw = fwidth(wall / vec2(.44, .155)) + .015;
+      float mortar = max(smoothstep(.47 - fw.x, .47 + fw.x, bf.x), smoothstep(.43 - fw.y, .43 + fw.y, bf.y));
+      float brick = mix(.72 + .5 * hash(floor(b)), .42, mortar);
+      vec2 flat2 = mix(w.xz, wall, upright);
+      float grain = noise(flat2 * vec2(5., 5.)) * .5 + noise(flat2 * vec2(19., 17.)) * .5;
+      float streak = noise(vec2(wall.x * 3.2, wall.y * .28));
+      float detail = mix(1., mix(.62 + .76 * grain, brick * (.8 + .4 * grain), red) * mix(1., .72 + .5 * streak, upright), max(close, red * .75));
+      c *= mix(detail * 1.28, 1., glow);
       float room = noise(vec2(w.x + w.z, w.y) * .9);
+      float curtain = noise(vec2(wall.x * 5.5, wall.y * .5));
       float bulb = hash(floor(w.xz * .5)); 
       float bad = bulb > .93 ? .72 + .28 * step(.35, noise(vec2(time * 7., bulb * 90.))) : 1.;
-      c *= mix(1., (.55 + .75 * room) * bad, glow);
-      vec3 v = normalize(cameraPosition - w);
+      c *= mix(1., (.42 + .7 * room + .42 * curtain) * bad, glow);
       float rim = pow(1. - max(dot(n, v), 0.), 4.) * max(dot(n, MOON), 0.);
       c += vec3(.10, .14, .2) * rim * (1. - glow);
-      if (torch > 0.) c += torchlight(w, n, a * .75 + .012);
+      if (torch > 0.) c += torchlight(w, n, (a * .75 + .012) * detail) * (1. - glow);
       gl_FragColor = graded(fogged(c, w));
     }`,
 });
@@ -92,9 +109,11 @@ export const ground = (map, albedo, few) => new THREE.ShaderMaterial({
     void main(){
       vec3 c = pow(texture2D(map, u).rgb, vec3(2.2));
       vec3 v = cameraPosition - w; float d = length(v); v /= d;
-      float near = exp(-d * .05);
+      float near = exp(-d * .06);
       float g1 = noise(w.xz * 9.), g2 = noise(w.xz * 31.);
-      c *= 1. + ((g1 - .5) * .55 + (g2 - .5) * .7) * near;
+      float g3 = noise(w.xz * 3.1), fine = exp(-d * .22);
+      float grit = (g3 - .5) * .5 + (g1 - .5) * .45 * near + (g2 - .5) * .45 * fine;
+      c *= 1. + grit * min(near * 1.6, 1.);
       vec3 N = normalize(n + vec3(g1 - .5, 0., noise(w.zx * 9. + 40.) - .5) * .55 * near);
       // water lies where the ground is flat
       float pool = smoothstep(.52, .66, noise(w.xz * .42) * .75 + noise(w.xz * 1.7) * .25) * smoothstep(.985, .998, n.y) * step(w.y, 9.);
@@ -108,7 +127,7 @@ export const ground = (map, albedo, few) => new THREE.ShaderMaterial({
         vec3 l = lamps[i].xyz - w; float e = length(l); l /= e;
         c += vec3(1., .55, .22) * pow(max(dot(r, l), 0.), shine * .6) * gain * lamps[i].w * 3. / (1. + e * .35);
       }
-      if (torch > 0.) { vec3 al = pow(texture2D(alb, u).rgb, vec3(2.2)); c += torchlight(w, N, al * (.6 + .8 * g2)) + torch * vec3(1., .93, .8) * pow(max(dot(r, normalize(torchAt - w)), 0.), shine) * pool * .4; }
+      if (torch > 0.) { vec3 al = pow(texture2D(alb, u).rgb, vec3(2.2)); c += torchlight(w, N, al * .8 * (1. + grit * 1.2)) + torch * vec3(1., .93, .8) * pow(max(dot(r, normalize(torchAt - w)), 0.), shine) * pool * .4; }
       gl_FragColor = graded(fogged(c, w));
     }`,
 });

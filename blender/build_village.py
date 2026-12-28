@@ -598,14 +598,17 @@ def cull(ob):
     for f in bm.faces:
         c = f.calc_center_median()
         pts = [c] + [c.lerp(v.co, k) for v in f.verts for k in (.5, .94)]
-        n = f.normal
-        buried = True
-        for q in pts:
-            if q.z < float(L.height(q.x, q.y)) - .02 and q.z > .1:
-                continue
-            hit = tree.ray_cast(q + n * .012, n + Vector((.031, .017, .023)))
-            if hit[0] is None or hit[1].dot(n) < 0:
-                buried = False
+        # a letter's face can come out of the font pointing inwards, so things that glow are tested both ways
+        for n in (f.normal, -f.normal) if f.material_index == 1 else (f.normal,):
+            buried = True
+            for q in pts:
+                if q.z < float(L.height(q.x, q.y)) - .02 and q.z > .1:
+                    continue
+                hit = tree.ray_cast(q + n * .012, n + Vector((.031, .017, .023)))
+                if hit[0] is None or hit[1].dot(n) < 0:
+                    buried = False
+                    break
+            if not buried:
                 break
         if buried:
             gone.append(f)
@@ -672,6 +675,7 @@ if MODE in ('bake', 'export'):
             v[np.repeat(mi == 1, tot)] = (0, 0, 0, 1)  # things that glow ignore the torch
             ca.data.foreach_set('color', v.ravel())
             o.data.color_attributes.active_color = ca
+            o.data.color_attributes.render_color_index = list(o.data.color_attributes).index(ca)  # the one glTF exports
         o.data.materials.clear()
         o.data.materials.append(one)
         o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
