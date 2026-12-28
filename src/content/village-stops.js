@@ -14,7 +14,7 @@ export const STOPS = [
   },
   {
     id: 'resume', hash: 'resume', short: 'Résumé', title: 'Résumé hall', enter: 'Read my résumé',
-    role: "B.Tech Biotechnology, IIT Kharagpur '27", line: 'The whole record in one building: roles since 2022, the numbers, and the tools I work with.',
+    role: "IIT Kharagpur '27, CV to download", line: 'Why hire me, every role since 2022, the numbers behind them, and the tools I work with.',
     door: [0, 3.9], cam: [30, 6.5, 7.8, 3], tint: '#1c2b27', lamp: '#ffcf83', tall: 0.92,
   },
   {

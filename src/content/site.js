@@ -19,7 +19,8 @@ export const PROFILE = {
   roleShort: 'Co-founder & MD, Asoterik',
   education: {
     school: 'IIT Kharagpur',
-    degree: 'B.Tech, Bioscience & Biotechnology',
+    degree: 'B.Tech, Biotechnology & Biochemical Engineering',
+    department: 'Department of Bioscience & Biotechnology',
     year: "'27",
     short: "IIT Kharagpur '27",
   },
@@ -29,7 +30,7 @@ export const PROFILE = {
   phoneDisplay: '+91 82190 27417',
   phoneHref: 'tel:+918219027417',
   whatsapp: '918219027417',
-  cv: null, // set to 'Shaurya_Thakur_CV.pdf' once the file is in public/
+  cv: 'Shaurya_Thakur_CV.pdf', // built from this file by `npm run cv`
 };
 
 export const ASOTERIK = {
@@ -453,6 +454,13 @@ export const STATS = [
   { value: 5.7, prefix: '', suffix: 'K+', label: 'Organic audience built', where: '@tfps.iitkgp', decimals: 1 },
 ];
 
+// Why someone should hire him, each claim resting on work shown elsewhere on this site.
+export const OFFER = [
+  { k: 'I ship AI people can trust', v: 'SHOSHO went from an idea to a priced product where AI drafts and a person approves. I set its direction, its three rules and its plans.' },
+  { k: 'I build the growth engine too', v: 'Outbound and CRM pipelines for an RBI-licensed forex firm, and repeatable filters over 100,000+ domain records a day at Namekart.' },
+  { k: 'I can run the floor', v: 'A 70–80 person kiln at 15,000+ bricks a day, and a 100+ member film society on a ₹2L+ budget I pitched for and won.' },
+];
+
 export const MANIFESTO =
   "I work across functions on purpose. I've filtered 100,000+ daily domain records for an acquisition desk, run a brick-kiln floor at 15,000 units a day, led a 100-person film society, rebuilt a hotel brand and wired outbound growth for an RBI-licensed forex firm. Now I'm building Asoterik, an applied AI company. The job stays the same: get something working from zero, then make it repeatable.";
 
@@ -464,7 +472,7 @@ export const TIMELINE = [
   { when: '2024 – 25', what: 'Governor & Head', where: 'TFPS, IIT Kharagpur', href: 'work/tfps.html' },
   { when: 'Summer 2024', what: 'Operations Manager Intern', where: 'Laxmi Eent Udyog, Pilani', href: 'work/laxmi-eent.html' },
   { when: '2022 – now', what: 'Brand & Marketing Strategist', where: 'Amarys & Hygge Home, Manali', href: 'work/amarys-hygge.html' },
-  { when: "Class of '27", what: 'B.Tech, Bioscience & Biotechnology', where: 'IIT Kharagpur', href: null },
+  { when: "Class of '27", what: 'B.Tech, Biotechnology & Biochemical Engineering', where: 'IIT Kharagpur · Dept. of Bioscience & Biotechnology', href: null },
 ];
 
 export const LAB = {

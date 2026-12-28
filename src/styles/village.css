@@ -111,6 +111,14 @@ canvas:focus-visible { outline-offset: -4px; }
 .card__role { margin-top: 12px; color: var(--rose); font-size: 16px; font-weight: 500; line-height: 1.35; }
 .card__line { margin: 12px 0 22px; }
 
+/* two buttons side by side: go in, or move on */
+.card__go { display: flex; gap: 8px; }
+.card__go > :first-child { flex: 1; }
+.card .card__go .v-btn { width: auto; }
+.room__offer { display: grid; gap: calc(20px * var(--k)); }
+.room__offer dt { color: var(--frozen); font-size: 1.35em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.room__offer dd { margin-top: 5px; max-width: 38em; }
+
 /* ── names over the island ─────────────────────────────────────── */
 .pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; }
 .pin {

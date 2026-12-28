@@ -3,7 +3,7 @@
 // Rendered to plain HTML at build time, so every word is there without WebGL.
 import {
   SITE, PROFILE, ASOTERIK, FILMS, STATS, TIMELINE, LAB, CONTACT_INTENTS, WALKTHROUGH,
-  WALKTHROUGH_CHAPTERS, projectById,
+  WALKTHROUGH_CHAPTERS, OFFER, projectById,
 } from './site.js';
 import { DISCIPLINES } from '../js/core/ledger-marks.js';
 import { STOPS } from './village-stops.js';
@@ -72,13 +72,14 @@ export function renderVillage({ esc, pic, icon, flower }) {
         <div class="room__words">
           <h2>${esc(PROFILE.name)}</h2>
           <p class="room__meta">${esc(PROFILE.role)}<br>${esc(PROFILE.education.degree)}, ${esc(PROFILE.education.short)}</p>
-          <p class="room__lead">I take ideas from zero to one across applied AI systems, ground operations and brand strategy, then make them repeatable.</p>
+          <p class="room__lead">I get things working from zero, then make them repeatable: AI products, the growth engine around them, and the people who run them.</p>
           <div class="room__links">${link(cv)}${link({ label: 'Full résumé page', url: 'dossier.html' })}</div>
         </div>
         <div class="room__picture room__picture--tall">${pic('portrait-dossier', { alt: 'Shaurya Thakur, seated, smiling, in an auditorium', sizes: '(max-width: 700px) 80vw, 34vw', pos: '50% 25%' })}</div>`),
+      room('room--solo', words('Why hire me', `<dl class="room__offer">${OFFER.map((o) => `<div><dt>${esc(o.k)}</dt><dd>${esc(o.v)}</dd></div>`).join('')}</dl><div class="room__links"><button type="button" class="v-btn v-btn--main" data-go="lighthouse">Talk to me${icon('r')}</button></div>`)),
       room('room--solo', words('Experience', `<ol class="room__timeline">${TIMELINE.map((t) => `<li><span>${esc(t.when)}</span><b>${esc(t.what)}</b><em>${esc(t.where)}</em></li>`).join('')}</ol>`)),
       room('room--solo', words('In numbers', `<dl class="room__stats">${STATS.map((s) => `<div><dt>${stat(s)}</dt><dd>${esc(s.label)}<small>${esc(s.where)}</small></dd></div>`).join('')}</dl>`)),
-      room('room--solo', words('What I work with', `<dl class="room__facts">${DISCIPLINES.map((d) => `<div><dt>${esc(d.name)}</dt><dd>${esc(d.tools)}</dd></div>`).join('')}<div><dt>My own lab</dt><dd>${esc(LAB.tools.join(' · '))}</dd></div></dl><div class="room__links">${link(cv)}${link({ label: 'Full résumé page', url: 'dossier.html' })}</div>`)),
+      room('room--solo', words('What I work with', `<dl class="room__facts">${DISCIPLINES.map((d) => `<div><dt>${esc(d.name)}</dt><dd>${esc(d.tools)}</dd></div>`).join('')}<div><dt>My own AI lab</dt><dd>Local models first, cloud only when a task needs it, behind tools I wrote: ${esc(LAB.tools.join(' · '))}</dd></div></dl><div class="room__links">${link(cv)}${link({ label: 'Full résumé page', url: 'dossier.html' })}</div>`)),
     ];
   }
 
@@ -116,6 +117,7 @@ export function renderVillage({ esc, pic, icon, flower }) {
       <p class="card__line">${esc(p ? p.logline : s.line)}</p>
       <div class="card__go">
         <button type="button" class="v-btn v-btn--main" data-enter="${s.id}">${esc(s.enter)}${icon('r')}</button>
+        <button type="button" class="v-btn" data-go="${places[(places.indexOf(s) + 1) % places.length].id}" aria-label="Next: ${esc(places[(places.indexOf(s) + 1) % places.length].title)}">Next</button>
       </div>
     </article>`;
   }).join('');
@@ -162,10 +164,10 @@ export function renderVillage({ esc, pic, icon, flower }) {
   <main id="main">
     <section class="opening" data-opening>
       <h1>Shaurya Thakur</h1>
-      <p>Co-founder of Asoterik. Everything I have built lives in one village. Zoom in and walk around.</p>
+      <p>I build AI products, the growth engines around them and the teams that run them. Co-founder of Asoterik, IIT Kharagpur '27.</p>
       <div class="opening__go">
-        <button type="button" class="v-btn v-btn--main" data-go="island">Zoom in${icon('r')}</button>
-        <button type="button" class="v-btn" data-go="resume">Go to my résumé</button>
+        <button type="button" class="v-btn v-btn--main" data-go="island">Enter the village${icon('r')}</button>
+        <a class="v-btn" href="${B}${PROFILE.cv}" download>Download my CV${icon('d')}</a>
       </div>
     </section>
     <div class="pins" data-pins aria-hidden="true">${places.map((s) => `<button type="button" class="pin" data-pin="${s.id}" tabindex="-1">${esc(s.short)}</button>`).join('')}</div>

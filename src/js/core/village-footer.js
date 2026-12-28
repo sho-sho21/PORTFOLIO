@@ -697,7 +697,7 @@ export function renderVillageFooter({
   const asoterikDisplay = asoterik.display || 'asoterik.pages.dev';
   const name = profile.name || 'Shaurya Thakur';
   const eduShort = profile.education?.short || "IIT Kharagpur '27";
-  const eduDegree = profile.education?.degree || 'B.Tech, Bioscience & Biotechnology';
+  const eduDegree = profile.education?.degree || 'B.Tech, Biotechnology & Biochemical Engineering';
   const based = profile.based || 'Kharagpur · Himachal Pradesh · Remote';
 
   const ctaStrip = cta

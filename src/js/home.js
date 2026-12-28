@@ -359,7 +359,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
-  if (d.go) goTo(d.go);
+  if (d.go) { if (interior.open) interior.hide(); goTo(d.go); }
   else if (d.pin) goTo(d.pin);
   else if (d.enter) enter(d.enter);
   else if ('leave' in d) interior.hide();
