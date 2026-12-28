@@ -29,7 +29,7 @@ export const PROFILE = {
   phoneDisplay: '+91 82190 27417',
   phoneHref: 'tel:+918219027417',
   whatsapp: '918219027417',
-  cv: null, // set to 'Shaurya_Thakur_CV.pdf' once the file is in public/
+  cv: 'Shaurya_Thakur_CV.pdf', // public/Shaurya_Thakur_CV.pdf
 };
 
 export const ASOTERIK = {
@@ -185,7 +185,7 @@ export const PROJECTS = [
     poster: 'shosho',
     logline: 'Practical AI that does the busywork and leaves the decisions to people.',
     summary:
-      "SHOSHO is Asoterik's flagship: one AI-first workspace for winning and serving clients. It checks your contacts, runs careful outreach, stops the moment someone replies and keeps every deal in one place, with a person approving each important step. ASU is our internal AI operator: it tests and improves SHOSHO in an isolated workspace.",
+      "SHOSHO is Asoterik's flagship: one AI-first workspace for winning and serving clients. It checks your contacts, runs careful outreach, stops the moment someone replies and keeps every deal in one place, with a person approving each important step. Clients work in the browser or install it as an app on a phone or computer. ASU is our internal AI operator: it tests and improves SHOSHO in an isolated workspace.",
     context:
       "Growing businesses lose deals in the gaps between tools: enquiries in one inbox, outreach in another, proposals in documents and follow-ups in someone's head. They don't need another chatbot. They need one system they can trust, where AI drafts and a person decides.",
     execution: [
@@ -194,6 +194,7 @@ export const PROJECTS = [
       "Set SHOSHO's product direction around three rules: human approvals, operational clarity, measurable outcomes.",
       'Designed the three-plan model (Base, Pro, Max, priced in INR) with UPI and Razorpay billing, prepaid token top-ups and Specialist Handover: fixed-price work from our team, paid in tokens once a client admin approves.',
       'Work with my co-founder and CTO on the architecture: client AI on paid, metered models with one fallback and a hard 20% cost cap (or on our own server), and each client walled off from the others with PostgreSQL row-level security.',
+      'Shaped how a client gets started: a private invitation link, a passkey instead of a password, and an app that installs straight from the browser with nothing to download from a store.',
       'Direct ASU, our internal AI operator, which tests and improves SHOSHO in an isolated workspace. Nothing ships without a human sign-off.',
     ],
     outcome:
