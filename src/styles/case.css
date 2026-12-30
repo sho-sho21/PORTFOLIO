@@ -716,12 +716,24 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
 
 .lightbox__bar {
   display: flex;
-  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
   align-items: center;
   color: var(--fg);
 }
 
+.lightbox__bar > span {
+  margin-right: auto;
+}
+
+.lightbox__note {
+  color: var(--fg);
+  font-size: 16px;
+}
+
+.lightbox__out,
 .lightbox__close {
+  white-space: nowrap;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -735,6 +747,8 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   transition: background-color var(--t-micro) var(--ease), color var(--t-micro) var(--ease);
 }
 
+.lightbox__out:hover,
+.lightbox__out:focus-visible,
 .lightbox__close:hover,
 .lightbox__close:focus-visible {
   background-color: var(--fg);

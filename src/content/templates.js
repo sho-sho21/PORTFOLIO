@@ -394,8 +394,9 @@ function caseFeature(p) {
       <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Film player" hidden>
         <div class="lightbox__backdrop" data-lightbox-close></div>
         <div class="lightbox__box">
-          <div class="lightbox__bar mono"><span data-lightbox-title>Now showing</span><button type="button" class="lightbox__close" data-lightbox-close aria-label="Close player">${icon('close')}<span>Close</span></button></div>
+          <div class="lightbox__bar mono"><span data-lightbox-title>Now showing</span><a class="lightbox__out" data-lightbox-out href="https://www.youtube.com/@TFPSIITKgp" ${ext}>Watch on YouTube</a><button type="button" class="lightbox__close" data-lightbox-close aria-label="Close player">${icon('close')}<span>Close</span></button></div>
           <div class="lightbox__frame" data-lightbox-frame></div>
+          <p class="lightbox__note" data-lightbox-note role="status" hidden></p>
         </div>
       </div>`;
     default:

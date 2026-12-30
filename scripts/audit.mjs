@@ -168,7 +168,8 @@ async function auditRoute(route, vp) {
     const frame = await page.waitForSelector('[data-lightbox-frame] iframe', { timeout: 5000 }).catch(() => null);
     const src = frame ? await frame.getAttribute('src') : null;
     await sleep(2500);
-    const loaded = page.frames().some((f) => f.url().startsWith('https://www.youtube-nocookie.com/'));
+    const player = page.frames().find((f) => f.url().startsWith('https://www.youtube-nocookie.com/'));
+    const loaded = !!player && (await player.waitForFunction(() => document.querySelector('video')?.duration > 0 && !document.querySelector('.ytp-error'), null, { timeout: 15000 }).then(() => true, () => false));
     await page.keyboard.press('Escape');
     await sleep(600);
     const closed = await page.evaluate(() => document.querySelector('[data-lightbox]').hidden);
