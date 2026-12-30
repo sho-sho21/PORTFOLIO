@@ -149,15 +149,17 @@ async function auditRoute(route, vp) {
   // Players
   const players = [];
   playerPhase = true;
-  if (await page.$('[data-player] .screen__poster')) {
-    const poster = page.locator('[data-player] .screen__poster').first();
-    await poster.scrollIntoViewIfNeeded();
-    await poster.click();
-    const frame = await page.waitForSelector('[data-player] iframe', { timeout: 5000 }).catch(() => null);
-    const src = frame ? await frame.getAttribute('src') : null;
-    await sleep(2500);
-    const loaded = page.frames().some((f) => f.url().startsWith('https://drive.google.com/'));
-    players.push({ kind: 'walkthrough', ok: !!src && src.includes('/preview') && loaded, src, loaded });
+  if (await page.$('[data-tour]:not([hidden])') && route.includes('shosho')) {
+    const tour = page.locator('[data-tour]');
+    await tour.scrollIntoViewIfNeeded();
+    const total = await page.locator('[data-tour-step]').count();
+    let good = 0;
+    for (let i = 0; i < total; i++) {
+      const loaded = await page.waitForFunction(() => [...document.querySelectorAll('.is-on[data-tour-step] img')].every((m) => !m.offsetParent || (m.complete && m.naturalWidth)), null, { timeout: 8000 }).catch(() => null);
+      if (loaded) good++;
+      if (i < total - 1) await page.locator('[data-tour-next]').click();
+    }
+    players.push({ kind: 'tour', ok: total === 14 && good === total, loaded: good });
   }
   if (await page.$('[data-film]')) {
     const film = page.locator('[data-film]').first();

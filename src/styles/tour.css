@@ -1,0 +1,56 @@
+/* The SHOSHO walkthrough: a computer and a phone, side by side in a dark room. */
+.tour {
+  --sh: min(100svh - 396px, 46cqw);
+  container-type: inline-size; width: 100%; color: #c9d4d6; text-align: center; font-size: 17px; line-height: 1.45;
+}
+.tour__parts { display: flex; justify-content: center; gap: 4px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.tour__parts button { flex: none; min-height: 44px; padding: 0 14px; color: inherit; border-bottom: 2px solid transparent; font-size: 16px; cursor: pointer; }
+.tour__parts button:hover { color: #d6fffd; }
+.tour__parts [aria-current] { color: #d6fffd; border-color: #f25aa8; font-weight: 500; }
+.tour__steps { list-style: none; margin: 0; padding: 0; }
+.tour__steps li { display: none; }
+.tour__steps li.is-on { display: block; }
+.tour__screens {
+  --h: max(150px, var(--sh)); display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--h) * 0.05); padding: 20px 0 20px;
+  background: radial-gradient(46% 62% at 50% 56%, rgba(242, 90, 168, 0.2), transparent 100%);
+}
+.tour__screens button { display: block; flex: none; padding: 0; overflow: hidden; background: #f0f3ee; cursor: zoom-in; box-shadow: 0 0 0 1px #4b4f42, 0 0 0 7px #0e0f0b, 0 0 0 8px #3a3e33, 0 26px 50px -14px #000; }
+.tour__desktop { height: var(--h); aspect-ratio: 1500 / 938; border-radius: 6px; }
+.tour__phone { height: var(--h); aspect-ratio: 780 / 1688; border-radius: calc(var(--h) * 0.05); }
+.tour__screens button:hover { filter: brightness(1.04); }
+.tour__screens img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: tour-in 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.tour__words { min-height: 92px; animation: tour-words 0.4s ease-out; }
+.tour__words h4 { margin: 0; color: #d6fffd; font-size: clamp(21px, 2vw, 27px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.tour__words p { max-width: 62ch; margin: 7px auto 0; text-wrap: balance; }
+.tour__bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+.tour__count { min-width: 5.2em; font-variant-numeric: tabular-nums; }
+.tour__btn { white-space: nowrap; min-height: 46px; min-width: 116px; padding: 0 16px; border: 1px solid rgba(214, 255, 253, 0.28); border-radius: 4px; color: #d6fffd; font-size: 16px; font-weight: 500; cursor: pointer; }
+.tour__btn:hover { border-color: #d6fffd; }
+.tour__btn:disabled { opacity: 0.35; cursor: default; }
+.tour__btn--main { background: #d6fffd; border-color: #d6fffd; color: #20221b; }
+.tour__btn--main:hover { background: #fff; }
+.tour__note { margin: 12px auto 0; font-size: 14px; }
+.tour :focus-visible, .tour-zoom :focus-visible { outline: 3px solid #f25aa8; outline-offset: 3px; }
+@keyframes tour-in { from { opacity: 0; transform: scale(1.07); } }
+@keyframes tour-words { from { opacity: 0; } }
+
+.tour-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; overflow: auto; overscroll-behavior: contain; background: rgba(14, 15, 11, 0.95); cursor: zoom-out; }
+.tour-zoom::backdrop { background: none; }
+.tour-zoom button { position: sticky; z-index: 1; top: 0; display: block; margin: 0 0 12px auto; }
+.tour-zoom img { display: block; width: auto; height: auto; max-width: 100%; margin: 0 auto; border-radius: 10px; }
+.tour-zoom.is-phone img { max-width: min(100%, 440px); }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .tour { --sh: min(100svh - 440px, 150cqw); font-size: 16px; }
+  .tour__parts { justify-content: flex-start; margin-inline: -20px; padding-inline: 20px; }
+  .tour__desktop { display: none !important; }
+  .tour__words { min-height: 118px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .tour { --sh: min(100svh - 200px, 27cqw); }
+  .tour__parts, .tour__note { display: none; }
+  .tour__steps li.is-on { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; text-align: left; }
+  .tour__words { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tour__screens img, .tour__words { animation: none; } }
+@media print { .tour__parts, .tour__bar { display: none; } }

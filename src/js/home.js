@@ -1,4 +1,5 @@
 import '../styles/village.css';
+import '../styles/tour.css';
 import * as THREE from 'three';
 import { STOPS } from '../content/village-stops.js';
 import { CONTACT_INTENTS, PROFILE } from '../content/site.js';
@@ -6,6 +7,7 @@ import { createWorld } from './village/world.js';
 import { air } from './village/atmosphere.js';
 import { createAscii } from './village/ascii.js';
 import { createWalker, fillBoards, vrInput } from './village/walk.js';
+import { initTours } from './core/tour.js';
 import { createInterior, contactIntents } from './village/ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -16,6 +18,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const { clamp, lerp } = THREE.MathUtils;
 const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 html.classList.add('is-booted');
+initTours();
 const LAST = STOPS.length - 1;
 const indexOf = (id) => STOPS.findIndex((s) => s.id === id);
 
@@ -348,8 +351,8 @@ addEventListener('keydown', (e) => {
   if (interior.open) {
     if (e.key === 'Escape') { e.preventDefault(); interior.hide(); }
     else if (e.key === 'Tab') interior.trap(e);
-    else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); interior.next(true); }
-    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); interior.prev(true); }
+    else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); interior.step(1, true); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); interior.step(-1, true); }
     return;
   }
   if (inside) return;
@@ -379,6 +382,7 @@ document.addEventListener('click', (e) => {
   else if (d.pin) goTo(d.pin);
   else if (d.enter) enter(d.enter);
   else if ('leave' in d) interior.hide();
+  else if ('roomGo' in d) interior.goTour();
   else if ('roomNext' in d) interior.next();
   else if ('roomPrev' in d) interior.prev();
   else if ('walk' in d) (mode === 'walk' ? stopWalking : startWalking)();

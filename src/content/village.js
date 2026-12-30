@@ -2,10 +2,10 @@
 // along its foot, and the rooms you zoom through inside each building.
 // Rendered to plain HTML at build time, so every word is there without WebGL.
 import {
-  SITE, PROFILE, ASOTERIK, FILMS, STATS, TIMELINE, LAB, CONTACT_INTENTS, WALKTHROUGH,
-  WALKTHROUGH_CHAPTERS, OFFER, projectById,
+  SITE, PROFILE, ASOTERIK, FILMS, STATS, TIMELINE, LAB, CONTACT_INTENTS, OFFER, projectById,
 } from './site.js';
 import { DISCIPLINES } from '../js/core/ledger-marks.js';
+import { renderTour } from './tour.js';
 import { STOPS } from './village-stops.js';
 import MINIS from './minis.json';
 
@@ -29,15 +29,17 @@ export function renderVillage({ esc, pic, icon, flower }) {
 
   function projectRooms(p) {
     const rooms = [];
-    const heroImg = { 'shosho-asu': 'shosho-ask-desktop', 'rbp-megoforex': null, 'amarys-hygge': null, 'laxmi-eent': 'laxmi-01', 'toto-infotainment': 'toto-infotainment', tfps: 'tfps-crew' }[p.id];
-    rooms.push(room(heroImg ? 'room--split' : 'room--solo', `
+    const heroImg = { 'shosho-asu': null, 'rbp-megoforex': null, 'amarys-hygge': null, 'laxmi-eent': 'laxmi-01', 'toto-infotainment': 'toto-infotainment', tfps: 'tfps-crew' }[p.id];
+    const shosho = p.id === 'shosho-asu';
+    rooms.push(room(heroImg || shosho ? 'room--split' : 'room--solo', `
       <div class="room__words">
         <h2>${esc(p.title)}</h2>
         <p class="room__meta">${esc(p.role)}<br>${esc(p.period)} · ${esc(p.location)}</p>
         <p class="room__lead">${esc(p.logline)}</p>
-        ${p.id === 'shosho-asu' ? '' : `<p class="room__figure"><b>${esc(p.metric.value)}</b> ${esc(p.metric.label)}</p>`}
+        ${shosho ? `<div class="room__links"><button type="button" class="v-btn v-btn--main" data-room-go="tour">See SHOSHO at work${icon('r')}</button></div>` : `<p class="room__figure"><b>${esc(p.metric.value)}</b> ${esc(p.metric.label)}</p>`}
       </div>
-      ${heroImg ? `<div class="room__picture">${pic(heroImg, { alt: '', sizes: '(max-width: 700px) 92vw, 46vw' })}</div>` : ''}`));
+      ${heroImg ? `<div class="room__picture">${pic(heroImg, { alt: '', sizes: '(max-width: 700px) 92vw, 46vw' })}</div>` : ''}
+      ${shosho ? `<div class="room__picture room__picture--app"><img src="${B}tour/04-filled-desktop.webp" width="1500" height="938" alt="SHOSHO writing a quote from one sentence" loading="lazy" decoding="async"></div>` : ''}`));
     rooms.push(room('room--solo', words('Why it was needed', `<p>${esc(p.context)}</p>`)));
     const work = p.chapters
       ? p.chapters.map((c) => ({ title: c.org, sub: `${c.role} · ${c.meta}`, items: c.items }))
@@ -45,9 +47,7 @@ export function renderVillage({ esc, pic, icon, flower }) {
     for (const w of work) {
       rooms.push(room('room--solo', words(esc(w.title), `${w.sub ? `<p class="room__meta">${esc(w.sub)}</p>` : ''}<ul class="room__list">${w.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)));
     }
-    if (p.id === 'shosho-asu') {
-      rooms.push(room('room--wall', `<h3>Inside SHOSHO</h3><p class="room__note">Real screens from the release build, filled with demo data.</p><div class="wall wall--4">${WALKTHROUGH_CHAPTERS.slice(1).map((c) => shot({ img: c.desktop, cap: c.title }, '(max-width: 700px) 46vw, 40vw')).join('')}</div>`));
-    }
+    if (shosho) rooms.push(room('room--tour', `${renderTour(esc)}`));
     if (p.id === 'tfps') {
       rooms.push(room('room--wall', `<h3>Now showing</h3><div class="wall wall--4">${FILMS.map((f) => `<a class="shot shot--film" href="https://www.youtube.com/watch?v=${f.id}" ${ext}>${pic(f.img, { alt: '', sizes: '(max-width: 700px) 46vw, 40vw' })}<span class="shot__cap"><b>${esc(f.title)}</b> ${esc(f.note)}</span></a>`).join('')}</div>`));
     }
@@ -57,7 +57,6 @@ export function renderVillage({ esc, pic, icon, flower }) {
       rooms.push(room('room--solo', words('Everything a guest touches', `<dl class="room__facts">${p.touchpoints.map((t) => `<div><dt>${esc(t.k)}</dt><dd>${esc(t.v)}</dd></div>`).join('')}</dl>`)));
     }
     const links = [{ label: 'Read the full case study', url: p.slug, main: true }, ...p.links.filter((l) => l.external)];
-    if (p.id === 'shosho-asu') links.push({ label: 'Watch the walkthrough', url: WALKTHROUGH.share });
     rooms.push(room('room--solo', words('How it turned out', `<p class="room__lead">${esc(p.outcome)}</p><ul class="room__tags">${p.credits.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><div class="room__links">${links.map(link).join('')}</div>`)));
     return rooms;
   }

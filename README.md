@@ -15,6 +15,7 @@ miniatures that takes you to any building. Without WebGL a still of the village 
 - `public/village/`: the packed result. Do not edit by hand; run `npm run village`.
 - `src/content/village-stops.js`: order of the zoom, camera distances, card text.
 - `src/content/village.js`: the page's markup, including every room, filled from `site.js`.
+- `src/content/tour.js` + `public/tour/`: the 14-step SHOSHO walkthrough, shown in the headquarters and on the SHOSHO case page.
 - `src/js/home.js` and `src/js/village/`: camera, input, sea, koi, people, walking, VR.
 
 ## Stack

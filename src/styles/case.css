@@ -283,7 +283,7 @@ body:has(main[data-world='cinema']) { background-color: #19120E; }
   line-height: 1.08;
 }
 
-.feature__screen {
+.feature__tour {
   margin-top: clamp(28px, 4vw, 48px);
   max-width: 1320px;
 }

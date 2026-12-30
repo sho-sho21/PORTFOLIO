@@ -2,7 +2,7 @@ import '../styles/base.css';
 import '../styles/themes.css';
 import '../styles/components.css';
 import '../styles/case.css';
-import '../styles/walkthrough.css';
+import '../styles/tour.css';
 import '../styles/shosho-labs.css';
 import '../styles/ops-labs.css';
 import '../styles/craft-labs.css';
@@ -16,7 +16,7 @@ import { gsap, ScrollTrigger, reduced, $, $$ } from './core/motion.js';
 import { initAsciiScenes } from './core/ascii-scenes.js';
 import { initSystemsDiagrams } from './core/systems-diagrams.js';
 import { initLightbox } from './core/player.js';
-import { initWalkthroughs } from './core/walkthrough.js';
+import { initTours } from './core/tour.js';
 import { initRoutingLabs, initAsuSandboxes } from './core/shosho-labs.js';
 import { initDomainFunnels, initGrowthPipelines } from './core/ops-labs.js';
 import { initKilnOpsLabs } from './core/craft-labs.js';
@@ -100,7 +100,7 @@ function opsToggle() {
 boot(() => {
   initAsciiScenes();
   initSystemsDiagrams();
-  initWalkthroughs();
+  initTours();
   initRoutingLabs();
   initAsuSandboxes();
   initDomainFunnels();

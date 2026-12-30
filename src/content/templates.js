@@ -2,10 +2,11 @@
 // for every entry so each of the 9 routes ships as complete, crawlable HTML.
 import IMAGES from './images.json';
 import {
-  SITE, PROFILE, ASOTERIK, WALKTHROUGH_CHAPTERS, SHOSHO_FLOW, SHOSHO_STACK, LENSES, PROJECTS, FILMS,
+  SITE, PROFILE, ASOTERIK, SHOSHO_FLOW, SHOSHO_STACK, LENSES, PROJECTS, FILMS,
   TIMELINE, LAB, PAGES, projectById, nextProject,
 } from './site.js';
 import { renderVillage } from './village.js';
+import { renderTour } from './tour.js';
 import { DISCIPLINES } from '../js/core/ledger-marks.js';
 import { renderAsciiMount } from '../js/core/ascii-scenes.js';
 import { ASOTERIK_FLOWER_SVG } from '../js/core/flower.js';
@@ -182,60 +183,6 @@ const stackRow = () =>
   </div>`;
 
 /* ───────────────────────── shared blocks ───────────────────────── */
-function player() {
-  const first = WALKTHROUGH_CHAPTERS[0];
-  return `
-  <section class="wt" data-walkthrough data-wt-view="desktop" aria-label="Interactive high-resolution SHOSHO OS product walkthrough">
-    <div class="wt__top">
-      <span class="wt__brand mono"><span class="wt__dot" aria-hidden="true"></span><span>SHOSHO OS · Live UI Tour (<span data-wt-res>2880×1800</span>)</span></span>
-      <div class="wt__controls">
-        <div class="wt__toggle" role="group" aria-label="Preview viewport">
-          <button type="button" class="wt__mode is-active" aria-pressed="true" data-wt-mode="desktop">Desktop</button>
-          <button type="button" class="wt__mode" aria-pressed="false" data-wt-mode="mobile">Phone</button>
-        </div>
-        <button type="button" class="wt__icon-btn is-playing" aria-pressed="true" aria-label="Pause walkthrough tour" data-wt-play><span data-wt-play-label>Pause</span></button>
-        <button type="button" class="wt__icon-btn" aria-label="Open full-resolution screenshot" data-wt-zoom>Inspect ↗</button>
-      </div>
-    </div>
-    <div class="wt__stage" data-wt-stage>
-      ${WALKTHROUGH_CHAPTERS.map(
-        (ch, i) => `<div class="wt__slide${i === 0 ? ' is-active' : ''}" data-wt-slide="${ch.id}" data-wt-title="${esc(ch.title)}" data-wt-line="${esc(ch.line)}" data-wt-alt="${esc(`SHOSHO OS ${ch.title} screen (synthetic Pinewood Retreat demo data)`)}" data-wt-desktop-full="${B}img/${ch.desktop}-1920.webp" data-wt-mobile-full="${B}img/${ch.mobile}.jpg" aria-hidden="${i !== 0}">
-          <div class="wt__media--desktop">${pic(ch.desktop, { alt: `SHOSHO OS ${ch.title} desktop UI (synthetic demo data)`, sizes: '(max-width: 900px) 100vw, 80vw', eager: i === 0, low: false, pos: '50% 0%' })}</div>
-          <div class="wt__media--mobile"><div class="wt__phone-shell">${pic(ch.mobile, { alt: `SHOSHO OS ${ch.title} mobile UI (synthetic demo data)`, sizes: '(max-width: 900px) 62vw, 240px', eager: false, low: false, pos: '50% 0%' })}</div></div>
-          <div class="wt__pins" aria-label="${esc(ch.title)} interface callouts">
-            ${ch.pins
-              .map(
-                (pin, k) => `<button type="button" class="wt__pin${k === 0 ? ' is-active' : ''}" style="--x:${pin.x};--y:${pin.y}" aria-pressed="${k === 0}" aria-label="${esc(`${pin.label}: ${pin.text}`)}" data-wt-pin data-wt-pin-label="${esc(pin.label)}" data-wt-pin-text="${esc(pin.text)}">${pin.n}</button>`,
-              )
-              .join('')}
-          </div>
-        </div>`,
-      ).join('')}
-    </div>
-    <div class="wt__progress" aria-hidden="true"><i data-wt-progress></i></div>
-    <div class="wt__meta">
-      <div class="wt__copy">
-        <div class="wt__title-row"><h3 class="wt__title" data-wt-title>${esc(first.title)}</h3><span class="wt__counter mono" data-wt-counter>01 / 0${WALKTHROUGH_CHAPTERS.length}</span></div>
-        <p class="wt__line" data-wt-line>${esc(first.line)}</p>
-        <p class="wt__hotspot" data-wt-hotspot-text aria-live="polite">${esc(`${first.pins[0].label}: ${first.pins[0].text}`)}</p>
-      </div>
-      <div class="wt__arrows">
-        <button type="button" class="wt__arrow" aria-label="Previous screen" data-wt-prev>${icon('r', 'flip')}</button>
-        <button type="button" class="wt__arrow" aria-label="Next screen" data-wt-next>${icon('r')}</button>
-      </div>
-    </div>
-    <div class="wt__tabs" role="tablist" aria-label="SHOSHO OS walkthrough chapters">
-      ${WALKTHROUGH_CHAPTERS.map(
-        (ch, i) => `<button type="button" role="tab" class="wt__tab${i === 0 ? ' is-active' : ''}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-wt-tab="${ch.id}"><span class="wt__tab-n mono">${ch.n}</span><span class="wt__tab-t">${esc(ch.short)}</span></button>`,
-      ).join('')}
-    </div>
-    <div class="wt__foot mono">
-      <span>Actual release-build captures · synthetic demo data (Pinewood Retreat)</span>
-      <span>Click numbered pins to inspect UI · Inspect ↗ for full resolution</span>
-    </div>
-  </section>`;
-}
-
 function routingLab() {
   return `<div class="routing-lab-wrap" data-routing-lab>
     <p class="mono">Interactive SHOSHO routing schematic · ${SHOSHO_FLOW.map((s) => s.title).join(' → ')}</p>
@@ -312,9 +259,9 @@ function caseFeature(p) {
       return `
       <section class="feature feature--shosho section" id="walkthrough">
         <div class="container">
-          ${secHead('04 · Screening', 'Product walkthrough')}
+          ${secHead('04 · Walkthrough', 'From an invitation to money in the bank')}
           <h2 class="display-m">See it <em>work</em></h2>
-          <div class="feature__screen" data-reveal="screen">${player()}</div>
+          <div class="feature__tour" data-reveal>${renderTour(esc)}</div>
           <div class="feature__block" data-reveal>${renderShoshoFlowchart()}</div>
           ${routingLab()}
           <div class="principles">

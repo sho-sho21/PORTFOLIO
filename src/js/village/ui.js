@@ -43,6 +43,12 @@ export function createInterior({ reduced, onLeave }) {
     if (focus) rooms[goal].focus({ preventScroll: true });
   };
 
+  // A scroll, swipe or arrow key walks through a tour first, then on to the next room.
+  const step = (dir, focus) => {
+    if (rooms[Math.round(goal)].querySelector('[data-tour]')?.moveTour?.(dir)) return;
+    go(Math.round(goal) + dir, focus);
+  };
+
   return {
     get open() { return !!el; },
     show(id) {
@@ -79,8 +85,10 @@ export function createInterior({ reduced, onLeave }) {
       }
       if (now - moved < 520 || Math.abs(dy) < 8) return;
       moved = now;
-      go(Math.round(goal) + Math.sign(dy));
+      step(Math.sign(dy));
     },
+    step,
+    goTour() { go(rooms.findIndex((r) => r.querySelector('[data-tour]')), true); },
     next(focus) { go(Math.round(goal) + 1, focus); },
     prev(focus) { go(Math.round(goal) - 1, focus); },
     resize() { if (el) { fit(); paint(); } },

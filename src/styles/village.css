@@ -220,6 +220,8 @@ canvas:focus-visible { outline-offset: -4px; }
 .room__picture .pic, .room__picture img { width: 100%; }
 .room__picture img { height: auto; max-height: 62vh; object-fit: cover; object-position: var(--pos, 50% 50%); border-radius: 8px; }
 .room__picture--tall { justify-self: center; width: min(400px, 100%); }
+.room--tour { gap: 0; }
+.room__picture--app img { max-height: none; border-radius: 6px; box-shadow: 0 0 0 7px #0e0f0b, 0 0 0 8px #3a3e33, 0 0 90px rgba(242, 90, 168, 0.28), 0 30px 60px -10px #000; }
 .room--wall { justify-items: center; text-align: center; }
 .wall { display: grid; gap: 14px; width: 100%; text-align: left; }
 .wall--4 { grid-template-columns: 1fr 1fr; max-width: 900px; }

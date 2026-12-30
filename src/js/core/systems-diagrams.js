@@ -12,7 +12,6 @@ import {
   ASOTERIK,
   SHOSHO_FLOW,
   SHOSHO_STACK,
-  WALKTHROUGH_CHAPTERS,
   projectById,
 } from '../../content/site.js';
 
@@ -273,9 +272,6 @@ function buildWorktreeNodes() {
 
 // 8-step verified SHOSHO execution loop (grounded strictly in site.js)
 function buildFlowSteps() {
-  const outreachChapter = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'outreach');
-  const crmChapter = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'crm');
-  const workChapter = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'work');
   const stackAi = SHOSHO_STACK.slice(0, 3).join(' · ');
 
   return [
@@ -329,9 +325,7 @@ function buildFlowSteps() {
       tag: 'HASH GATE',
       title: '04 Human Gate',
       sub: 'Approve advances · Reject loops',
-      detail: outreachChapter
-        ? `${outreachChapter.line} Sequences stay in Draft until a person approves enrollment.`
-        : SHOSHO_FLOW[1].line,
+      detail: 'Hash-bound approval before any contact enrols or a sequence activates. Sequences stay in Draft until a person approves enrollment.',
       rule: 'Gate rule: hash-bound approval required · Reject loops back to 03 AI Draft',
       validRoute: 'ok',
       validLabel: 'Approved',
@@ -377,9 +371,7 @@ function buildFlowSteps() {
       tag: 'CRM + TASKS',
       title: '07 CRM Pipeline',
       sub: 'Deal moves + team tasks',
-      detail: crmChapter
-        ? `${crmChapter.line} Shared tasks, owners, and blockers keep follow-ups visible.`
-        : 'Deals move into the pipeline alongside shared team tasks and owners.',
+      detail: 'Deals move into the pipeline alongside shared team tasks and owners.',
       rule: 'Stages: New, Contacted, Replied, Proposal sent, Negotiating',
       validRoute: 'ok',
       validLabel: 'Active path',
@@ -394,9 +386,7 @@ function buildFlowSteps() {
       tag: 'TOKENS',
       title: '08 Handover',
       sub: 'Optional Specialist Handover',
-      detail: workChapter
-        ? `${workChapter.line} Priced cleanly in tokens via UPI / Razorpay top-ups.`
-        : 'Optional fixed-price Specialist Handover paid in tokens after admin approval.',
+      detail: 'Optional fixed-price Specialist Handover paid in tokens after admin approval.',
       rule: 'Billing: fixed-price work paid in tokens only after a client admin approves',
       validRoute: 'ok',
       validLabel: 'Optional path',

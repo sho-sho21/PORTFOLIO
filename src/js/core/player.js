@@ -1,53 +1,5 @@
-// The 35mm walkthrough player (click-to-load Google Drive embed) and the
-// TFPS film lightbox (YouTube, privacy-enhanced domain).
+// The TFPS film lightbox (YouTube, privacy-enhanced domain).
 import { gsap, reduced, stopScroll, startScroll, $, $$ } from './motion.js';
-
-/* ── Timecode: a cosmetic 24 fps counter that runs while the player is on screen ── */
-function timecode(el) {
-  if (reduced || !('IntersectionObserver' in window)) return;
-  let raf = 0;
-  let t0 = 0;
-  let acc = 0;
-  const pad = (n) => String(n).padStart(2, '0');
-  const draw = (now) => {
-    const ms = acc + (now - t0);
-    const f = Math.floor((ms / 1000) * 24);
-    el.textContent = `${pad(Math.floor(f / 86400))}:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
-    raf = requestAnimationFrame(draw);
-  };
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !raf) {
-      t0 = performance.now();
-      raf = requestAnimationFrame(draw);
-    } else if (!e.isIntersecting && raf) {
-      cancelAnimationFrame(raf);
-      acc += performance.now() - t0;
-      raf = 0;
-    }
-  }).observe(el);
-}
-
-export function initPlayers() {
-  for (const player of $$('[data-player]')) {
-    const poster = $('.screen__poster', player);
-    const frame = $('.screen__frame', player);
-    const tc = $('[data-timecode]', player);
-    if (tc) timecode(tc);
-    poster?.addEventListener('click', () => {
-      if (player.classList.contains('is-playing')) return;
-      const embed = String(player.dataset.embed || '').trim();
-      if (!/^https:\/\/drive\.google\.com\//i.test(embed)) return;
-      const iframe = document.createElement('iframe');
-      iframe.src = embed;
-      iframe.title = 'SHOSHO customer walkthrough (Google Drive player)';
-      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.appendChild(iframe);
-      player.classList.add('is-playing');
-      iframe.focus({ preventScroll: true });
-    });
-  }
-}
 
 /* ── Film lightbox ─────────────────────────────────────────────── */
 export function initLightbox() {
